@@ -173,7 +173,8 @@ performance and much larger memory.
 The default `sd-private-fog-gzip-v1` remains. Clients may advertise both v1 and
 `sd-private-fog-f64-gzip-v2` in X-ShadowSpawner-Visibility-Encoding. Only if v1
 exceeds the unchanged 1 MiB wire cap may a capable peer receive/use v2. It stores
-partial-cell coordinates as little-endian IEEE Float64 before gzip, preserving
+partial-cell coordinates as little-endian IEEE Float64, grouped into byte planes
+before gzip so equal-significance bytes compress together, preserving
 every coordinate, polygon, hole, route, completion flag and ring order. No
 rounding, geometry simplification, visibility inference or exploration truncation
 occurs. Small payloads and legacy clients retain their existing behavior.

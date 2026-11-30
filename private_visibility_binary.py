@@ -51,7 +51,7 @@ def pack_coordinates(value, limit):
                 counts.append(rings)
             descriptors.append([route_id, cell, counts])
             route["partial"][cell] = None
-    meta = json.dumps({"value": template, "shapes": descriptors}, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+    meta = json.dumps({"value": template, "shapes": descriptors, "layout": "float64-byteplanes-le"}, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
     size = 12 + len(meta) + len(coordinates) * 8
     if size > limit:
         raise ValueError("Player exploration exceeds the supported decoded size.")
@@ -59,8 +59,11 @@ def pack_coordinates(value, limit):
     output[:8] = MAGIC
     struct.pack_into("<I", output, 8, len(meta))
     output[12:12+len(meta)] = meta
+    # Group equal-significance bytes so gzip can exploit shared exponents and
+    # nearby coordinates without changing a single floating-point bit.
     for index, number in enumerate(coordinates):
-        struct.pack_into("<d", output, 12+len(meta)+index*8, number)
+        for plane, byte in enumerate(struct.pack("<d", number)):
+            output[12+len(meta)+plane*len(coordinates)+index] = byte
     return bytes(output)
 
 
@@ -76,7 +79,7 @@ def unpack_coordinates(raw, limit):
     except (UnicodeError, json.JSONDecodeError) as error:
         raise ValueError("Invalid binary exploration metadata.") from error
     validate_json(meta, max_bytes=limit)
-    if not isinstance(meta, dict) or set(meta) != {"value", "shapes"} or not isinstance(meta["value"], dict) or not isinstance(meta["shapes"], list):
+    if not isinstance(meta, dict) or set(meta) != {"value", "shapes", "layout"} or meta.get("layout") != "float64-byteplanes-le" or not isinstance(meta["value"], dict) or not isinstance(meta["shapes"], list):
         raise ValueError("Invalid binary exploration metadata.")
     value, shapes = meta["value"], meta["shapes"]
     routes = _routes(value)
@@ -114,6 +117,11 @@ def unpack_coordinates(raw, limit):
         raise ValueError("Invalid binary exploration coordinate count.")
     if len(seen) != sum(len(route.get("partial", {})) for route in routes.values() if isinstance(route, dict)):
         raise ValueError("Missing binary exploration geometry.")
+    count = points * 2
+    coordinate_bytes = bytearray(len(raw)-offset)
+    for plane in range(8):
+        coordinate_bytes[plane::8] = raw[offset+plane*count:offset+(plane+1)*count]
+    offset = 0
     for route_id, cell, polygons in shapes:
         shape = []
         for rings in polygons:
@@ -121,7 +129,7 @@ def unpack_coordinates(raw, limit):
             for count in rings:
                 ring = []
                 for _ in range(count):
-                    x, y = struct.unpack_from("<dd", raw, offset)
+                    x, y = struct.unpack_from("<dd", coordinate_bytes, offset)
                     offset += 16
                     if any(not math.isfinite(v) or abs(v) > 2**53-1 for v in (x, y)):
                         raise ValueError("Invalid binary exploration coordinate.")

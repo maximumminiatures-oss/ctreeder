@@ -11,7 +11,7 @@ test('Float64 numeric container preserves exact values, all ring/route structure
 });
 
 test('binary decoder rejects corrupt headers, impossible lengths, count mismatches and nonfinite coordinates',()=>{
- for(const mutate of [b=>b[0]=0,b=>new DataView(b.buffer).setUint32(8,b.length+1,true),b=>new DataView(b.buffer).setFloat64(12+new DataView(b.buffer).getUint32(8,true),NaN,true)]){
+ for(const mutate of [b=>b[0]=0,b=>new DataView(b.buffer).setUint32(8,b.length+1,true),b=>{const offset=12+new DataView(b.buffer).getUint32(8,true),count=(b.length-offset)/8,n=new DataView(new ArrayBuffer(8));n.setFloat64(0,NaN,true);for(let p=0;p<8;p++)b[offset+p*count]=n.getUint8(p);}]){
   const b=packVisibilityCoordinates(fixture(),LIMIT);mutate(b);assert.throws(()=>unpackVisibilityCoordinates(b,LIMIT));
  }
  const b=packVisibilityCoordinates(fixture(),LIMIT);assert.throws(()=>unpackVisibilityCoordinates(new Uint8Array([...b,0]),LIMIT));

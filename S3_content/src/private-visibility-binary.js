@@ -49,12 +49,16 @@ export function packVisibilityCoordinates(value, limit) {
     }
     shapes.push([routeId, cell, polygons]);route.partial[cell] = null;
   }
-  const meta = encoder.encode(JSON.stringify({value:template,shapes}));
+  const meta = encoder.encode(JSON.stringify({value:template,shapes,layout:'float64-byteplanes-le'}));
   const size = 12 + meta.length + coordinates.length * 8;
   if (size > limit) throw new Error('Player exploration exceeds the supported decoded size.');
   const output = new Uint8Array(size), view = new DataView(output.buffer);
   output.set(MAGIC);view.setUint32(8,meta.length,true);output.set(meta,12);
-  coordinates.forEach((number,index) => view.setFloat64(12+meta.length+index*8,number,true));
+  const numberBytes = new DataView(new ArrayBuffer(8));
+  coordinates.forEach((number,index) => {
+    numberBytes.setFloat64(0,number,true);
+    for (let plane=0;plane<8;plane++) output[12+meta.length+plane*coordinates.length+index]=numberBytes.getUint8(plane);
+  });
   return output;
 }
 
@@ -65,7 +69,7 @@ export function unpackVisibilityCoordinates(bytes, limit) {
   if (offset > bytes.length || (bytes.length-offset)%16) fail();
   const meta = JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(12,offset)));
   boundedNodes(meta);
-  if (!meta || typeof meta !== 'object' || Array.isArray(meta) || Object.keys(meta).sort().join(',') !== 'shapes,value' ||
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta) || Object.keys(meta).sort().join(',') !== 'layout,shapes,value' || meta.layout !== 'float64-byteplanes-le' ||
       !meta.value || typeof meta.value !== 'object' || Array.isArray(meta.value) || !Array.isArray(meta.shapes) || meta.shapes.length > 65536) fail();
   const routes = routesOf(meta.value), seen = new Set();
   let points = 0, expandedNodes = boundedNodes(meta.value);
@@ -89,10 +93,13 @@ export function unpackVisibilityCoordinates(bytes, limit) {
     }
   }
   if (points*16 !== bytes.length-offset || seen.size !== Object.values(routes).reduce((n,r)=>n+Object.keys(r.partial || {}).length,0)) fail();
-  let position = offset;
+  const coordinateBytes = new Uint8Array(bytes.length-offset), count = points*2;
+  for (let plane=0;plane<8;plane++) for (let index=0;index<count;index++) coordinateBytes[index*8+plane]=bytes[offset+plane*count+index];
+  const coordinates = new DataView(coordinateBytes.buffer);
+  let position = 0;
   for (const [routeId,cell,polygons] of meta.shapes) {
     routes[routeId].partial[cell] = polygons.map(rings => rings.map(count => Array.from({length:count},()=>{
-      const x = view.getFloat64(position,true), y = view.getFloat64(position+8,true);position += 16;
+      const x = coordinates.getFloat64(position,true), y = coordinates.getFloat64(position+8,true);position += 16;
       if (![x,y].every(n=>Number.isFinite(n)&&Math.abs(n)<=Number.MAX_SAFE_INTEGER)) fail();
       return [x,y];
     })));

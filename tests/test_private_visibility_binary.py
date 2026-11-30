@@ -35,10 +35,15 @@ def test_large_high_entropy_visibility_falls_back_without_raising_existing_limit
     assert len(json.dumps(packed).encode())<=1024*1024
     assert unpack_private_visibility(packed)[0]==value
 
+def poison_first_coordinate(binary):
+    offset=12+struct.unpack_from('<I',binary,8)[0];count=(len(binary)-offset)//8
+    for plane,byte in enumerate(struct.pack('<d',float('nan'))):binary[offset+plane*count]=byte
+
+
 @pytest.mark.parametrize('change',[
     lambda b:b.__setitem__(0,0),lambda b:struct.pack_into('<I',b,8,len(b)+1),
     lambda b:b.extend(b'\0'),lambda b:b.extend(b'\0'*16),
-    lambda b:struct.pack_into('<d',b,12+struct.unpack_from('<I',b,8)[0],float('nan')),
+    poison_first_coordinate,
 ])
 def test_binary_header_length_counts_and_nonfinite_values_rejected(change):
     binary=bytearray(pack_coordinates(geometry(),LIMIT));change(binary)
