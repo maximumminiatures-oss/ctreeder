@@ -117,13 +117,10 @@ test('Tier 2 visible descriptions match their paragraphs and preserve the existi
     assert.ok(record.duration && record.range && record.rangeBand);
   }
   const byName = Object.fromEntries(records.map(record => [record.name, record]));
-  assert.match(byName['Acid Arrow'].description, /12 squares/);
-  assert.match(byName['Acid Arrow'].description, /2d6/);
-  assert.match(byName['Detect Thoughts'].description, /You peer into the mind of a \[monster_name\] and learn some interesting stuff\./);
-  assert.match(byName['Detect Thoughts'].description, /You learn how this \[monster_name\] fights\./);
-  assert.match(byName['Detect Thoughts'].description, /You really get this \[monster_name\]\./);
-  assert.match(byName['Detect Thoughts'].description, /one luck token per casting/i);
-  assert.match(byName['Hold Person'].description, /level 8/);
-  assert.match(byName.Silence.description, /12-by-12/);
-  assert.match(byName.Invisibility.description, /two distinct creatures/i);
+  assert.equal(byName['Acid Arrow'].rulebook.range, 'Far');
+  assert.match(byName['Acid Arrow'].description, /1d6 damage a round/);
+  assert.match(byName['Detect Thoughts'].description, /immediate thoughts/);
+  assert.match(byName['Hold Person'].description, /LV 4 or less/);
+  assert.match(byName.Silence.description, /near cube/);
+  assert.match(byName.Invisibility.description, /A creature you touch becomes invisible/);
 });

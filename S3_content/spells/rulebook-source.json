@@ -1,0 +1,350 @@
+{
+  "source": "Shadowdark.pdf",
+  "sourceSha256": "1999fcd97f796251fd6939643a1edaecc043483d41b646f8fde0f2d27c042082",
+  "printedPages": [
+    54,
+    73
+  ],
+  "entries": {
+    "alarm": {
+      "page": 54,
+      "sha256": "a6fe162f1b7027e7acd48c6a2efb066813ba3f01b0a2dbc9ffbc59be01868983"
+    },
+    "burning-hands": {
+      "page": 56,
+      "sha256": "5f370bd298ab297920c5d83141575f5c0113e4cb433d3a40343bd7ea0b8db364"
+    },
+    "charm-person": {
+      "page": 56,
+      "sha256": "87ce494aeb278bb507ce450df5741f0c6216dfa2d7d05e260b5472f78fbc5696"
+    },
+    "cure-wounds": {
+      "page": 58,
+      "sha256": "35651281151e27b04b71c20ab2449277fe9da165a97cc54392e1ebd7fba52091"
+    },
+    "detect-magic": {
+      "page": 58,
+      "sha256": "11ba1702303351294a40dc35309ce83f478352253970f18a80370d48c822d8d5"
+    },
+    "feather-fall": {
+      "page": 60,
+      "sha256": "828b06e2b1671c106bf561bc314d4fd09b731bc209d1c57c6f19c8a91bd0b7aa"
+    },
+    "floating-disk": {
+      "page": 61,
+      "sha256": "cf4b32d608485c7a136becf058e98e8554092550c72a4aa8a43a62fbe5aa4494"
+    },
+    "hold-portal": {
+      "page": 62,
+      "sha256": "9da97be0ea7801e5e88487997e818d4b48489752bdf943f8c7f367016cf64943"
+    },
+    "holy-weapon": {
+      "page": 62,
+      "sha256": "487ef89fd0d082766fd9eae8d4ec1992ddaed62f25dcf668fec5be713fce241a"
+    },
+    "light": {
+      "page": 64,
+      "sha256": "b6f5b1674db0481d393293bf594e2413d53e37a351e994089191633cbacf399f"
+    },
+    "mage-armor": {
+      "page": 64,
+      "sha256": "d846cd113c15bb2f2616e3315d608890fdc0faa2c54e745eefc42cd8157313cc"
+    },
+    "magic-missile": {
+      "page": 65,
+      "sha256": "f39bcb11b092806b8c2c3ad1f7f527812a2a3464378668de28ca49bab56f61f3"
+    },
+    "shield-of-faith": {
+      "page": 70,
+      "sha256": "7bc31471a1640af16b417dffcf17e1fcc67fbbe86e55fa35dbbb31d938133dd9"
+    },
+    "sleep": {
+      "page": 71,
+      "sha256": "084610239abd6cf2d01b57e2ee239a6ce3592c443258942916739d9e16a63580"
+    },
+    "protection-from-evil": {
+      "page": 68,
+      "sha256": "c50fffd4e80684d0b9590d99170abf3ddabb7292079e8669766cc100d0a3b0df"
+    },
+    "turn-undead": {
+      "page": 72,
+      "sha256": "5ad1f288477c7c263804126e9b0808a76c6d6b976c4a169e49219ac57d8d553b"
+    },
+    "acid-arrow": {
+      "page": 54,
+      "sha256": "3672d03f6b63fe114b2085d27719d1bf374061483b13ff11c09c79b7b53eb886"
+    },
+    "alter-self": {
+      "page": 54,
+      "sha256": "5073e272e4f8fd89e8f4ca1f446397d151c5981938e67c4ab0873223b42e891c"
+    },
+    "augury": {
+      "page": 55,
+      "sha256": "e2469d9d79ba9e0984b4d83bfa889007152fa9a092e354c37248ce22449c6be4"
+    },
+    "bless": {
+      "page": 55,
+      "sha256": "d2f894c55d13184749fc160f285f582d8ecf1891c33c3c24f5f46acbb7d76ae0"
+    },
+    "blind-deafen": {
+      "page": 55,
+      "sha256": "4f4add758ce4651bc95e6552b11a4b6f9b407161e3be50c4650958c8abb322fa"
+    },
+    "cleansing-weapon": {
+      "page": 56,
+      "sha256": "21692ccfb029f945044a776f352fea3ee94f0bf14f74a49c0540a86d8fa96ab1"
+    },
+    "detect-thoughts": {
+      "page": 58,
+      "sha256": "d4a8a306837a6a8115adec447544ee1e4d35234109c75eacf35f556f508ad08c"
+    },
+    "fixed-object": {
+      "page": 60,
+      "sha256": "71de719c350922dcd6e1bcb37df54dd29df4f5026d74c78411a99cd8d39ea257"
+    },
+    "hold-person": {
+      "page": 62,
+      "sha256": "5afc19481bef289d1e88346a21502ae0b346568de2ac83515c057771cfb64f24"
+    },
+    "invisibility": {
+      "page": 63,
+      "sha256": "c42dc97e69b3ae43b13ddf98e13a2950df4c77c322a64e1b1c781723deec62a5"
+    },
+    "knock": {
+      "page": 63,
+      "sha256": "53ba4a23e113a92af4dacf90de9858f5d73813178b70da1fefad83b53d254844"
+    },
+    "levitate": {
+      "page": 64,
+      "sha256": "68b8f9aadb3e72cb1dd83aff7b81b9d21a13c5e1996d3361a09710b5fbec7eda"
+    },
+    "mirror-image": {
+      "page": 65,
+      "sha256": "641ec5b7234760658de8dfa6d581c17bfa4a5edc17a62297a8618ee39988a439"
+    },
+    "misty-step": {
+      "page": 65,
+      "sha256": "c2d186213c71d2d6f5daadebf239193f8c1527cfc6bec17d92530b23ca638775"
+    },
+    "silence": {
+      "page": 71,
+      "sha256": "0069c72af972e1731c900810f89d6987a3ae6114211c65134d06db79b0a6309d"
+    },
+    "smite": {
+      "page": 71,
+      "sha256": "1b95c7bd240e911b17022bb275e388fb80abdaca4633c9edb55939f683e55f7a"
+    },
+    "web": {
+      "page": 73,
+      "sha256": "277849630fc7f9f2cbeeda99ab4cc46e3e50ef5d605ef21b100beec3993563b6"
+    },
+    "zone-of-truth": {
+      "page": 73,
+      "sha256": "1cd6c42c68e22aec827ec5fa23a4e09aee59bb2ce6221b508ffcebe0570b8f1a"
+    },
+    "animate-dead": {
+      "page": 54,
+      "sha256": "c9af9e9d05f4bb6e3c09ee3a71eca58311a0a62cb25f544670474599af38a29f"
+    },
+    "command": {
+      "page": 57,
+      "sha256": "b6ec639f92f695a618abdfc998f0e02d038f3b8fb5dcb0dc22a87cbb81c2e997"
+    },
+    "dispel-magic": {
+      "page": 59,
+      "sha256": "9d52cd59b6b06b70c7d1fc0996013d353eefaf32fbaefcb1a9386ccfcacca49a"
+    },
+    "fabricate": {
+      "page": 60,
+      "sha256": "686d25381d8fc7fa3912b86158013a65b995411350ff38e9780f98fe87939ed1"
+    },
+    "fireball": {
+      "page": 60,
+      "sha256": "324db634ae1be2009cd6ffc270e2abb99e00197cc47a081954ea15319c8cc20c"
+    },
+    "fly": {
+      "page": 61,
+      "sha256": "223107c9bb46f7530eec11421ac9bb51b9575153b9dfa95cef5f602193fd32a0"
+    },
+    "gaseous-form": {
+      "page": 61,
+      "sha256": "24b6eeb6057c6a1bcbabb3c8ea44f801c64e04997f650f7715a9c03db9dcdc99"
+    },
+    "illusion": {
+      "page": 62,
+      "sha256": "c2e4a835640afbfb1e2815269c0fb1e7dfc06de10b2a47c9a8fb515b74d2ae4f"
+    },
+    "lay-to-rest": {
+      "page": 64,
+      "sha256": "d2d0d6fee0268e69fffee47696d9d32eca372ddf9ef7b48b33579de89a56855f"
+    },
+    "lightning-bolt": {
+      "page": 64,
+      "sha256": "8366414b2af0cfbb407dc459e0e96c68377b5a0da0146ec158925ca105780861"
+    },
+    "magic-circle": {
+      "page": 65,
+      "sha256": "7ca73344e3df83e394ad7b3a8a670ac98e0670b517fdee5ee973fcdc31b7bd15"
+    },
+    "mass-cure": {
+      "page": 65,
+      "sha256": "0928b000478330301fc93d181133b7b2e10e0683003b65eb7d1cf4d8c95ae469"
+    },
+    "protection-from-energy": {
+      "page": 68,
+      "sha256": "dba81ddc6ade355c4c5e5c31d68c4516c55787f1ae745ce078ac9163566ca871"
+    },
+    "rebuke-unholy": {
+      "page": 69,
+      "sha256": "87dfa345d33a8b263115e20cc4704f740982c114a5d6ca67de743cb1281d6100"
+    },
+    "restoration": {
+      "page": 69,
+      "sha256": "05f455dc80d4cc00e3443c066896b927f38ef852447568fdf9ad3e1440a7f0cc"
+    },
+    "sending": {
+      "page": 70,
+      "sha256": "52d61a6c55d37a964c530546110fbe80fc1d53fcace1deebaca769decf7ed63b"
+    },
+    "speak-with-dead": {
+      "page": 71,
+      "sha256": "0a617af6f2ee7ceaffa26b3a8b99a786774083e1c9239c9f0609504d9e555d16"
+    },
+    "arcane-eye": {
+      "page": 55,
+      "sha256": "f9c5644e2631221760b7ee7560d5dca50c9b096040564a92125798a67dbc151a"
+    },
+    "cloudkill": {
+      "page": 56,
+      "sha256": "8e654dfbb89cfb47bc290499ea056a0316acedb5aed1c654c5263e4c3a3661ec"
+    },
+    "commune": {
+      "page": 57,
+      "sha256": "9f4e3280dff70c00b2c899dfd47989baebb6435551ff9fc643ab9664f56fffaa"
+    },
+    "confusion": {
+      "page": 57,
+      "sha256": "2472b5293bf0652bbfc678ddd5032cc38943a0dbf6326c8390687811d76b2f43"
+    },
+    "control-water": {
+      "page": 57,
+      "sha256": "2ff5964a7d4527e5d7f5e71a64ddbde9a1e54e89d3ff7ff0ddcebb337dc2d6d6"
+    },
+    "dimension-door": {
+      "page": 59,
+      "sha256": "851f3aa4e636fcaee70e390c6152bccf4903ed97f5246cc4ab0cc88a15012213"
+    },
+    "divination": {
+      "page": 59,
+      "sha256": "54ba4293124d7b465fe7caa72be3665100db17a07a565ba85763fa48c2965c77"
+    },
+    "flame-strike": {
+      "page": 61,
+      "sha256": "98b7a9874571a3b96fb7aa2fc917cfb2d93e04c3937690da0672f64e48bd66a5"
+    },
+    "passwall": {
+      "page": 66,
+      "sha256": "0412e6155f1e043e9265074c5be62b40a8d1b37aa49f760b76fbe332dd43e353"
+    },
+    "pillar-of-salt": {
+      "page": 66,
+      "sha256": "328a604b7c3f0be936536dc8a74a877fa4f578a89ea50ea8212be3536eb9f4c2"
+    },
+    "polymorph": {
+      "page": 67,
+      "sha256": "7065fcc75c0f144e5997b7009289810d1d80ce5ff66acd5ad6dbf2fb4075adba"
+    },
+    "regenerate": {
+      "page": 69,
+      "sha256": "e5394cd24948fd883bcabb9de14eaa418a4680e0ea66f80992933a9584778045"
+    },
+    "resilient-sphere": {
+      "page": 69,
+      "sha256": "0e54d26043e5221af9f201e4beacd08da4abc23192279a8bc1cbf2fcf85a9fa6"
+    },
+    "stoneskin": {
+      "page": 71,
+      "sha256": "7c7bb7c82b83dd671e345fd00593bb1b90649f902360cda5aa6a0fa4e23eb9ac"
+    },
+    "telekinesis": {
+      "page": 72,
+      "sha256": "b98f909e6f68dc0de1340f4cb8a195b04435efdb0970c38050ea4744eb66a5df"
+    },
+    "wall-of-force": {
+      "page": 73,
+      "sha256": "6d2d2f43c6f242e20e3284f2fa053f4a32f214a30267bcf9b082ff959d9360af"
+    },
+    "wrath": {
+      "page": 73,
+      "sha256": "dbc7138d46ffa840034210e4fd83e80e71f4e4aedc36ef327ce98286a9d6ad79"
+    },
+    "antimagic-shell": {
+      "page": 55,
+      "sha256": "58d73ac8ade6da5542583a3cf571a06b901ac17185d08fd4cea5b4215bee807c"
+    },
+    "create-undead": {
+      "page": 58,
+      "sha256": "d796f8e60ab38e33f230289348f98f56bd817814e2cb9197c524be0901cb789f"
+    },
+    "disintegrate": {
+      "page": 59,
+      "sha256": "915884d23cadc609b7c8e59ba5a95829eca3e6fe835c7bd56b3c1f659acb8b3c"
+    },
+    "divine-vengeance": {
+      "page": 59,
+      "sha256": "cd612fde414076e71c2ba83f02d33e6ffc8048db85ef4cd8de5ce79d73e8fb0e"
+    },
+    "dominion": {
+      "page": 60,
+      "sha256": "442fcf91bebae89c65b7f3e8e00b08cc16673118ef0784d409b2f6701dae65c9"
+    },
+    "extraplanar": {
+      "page": 72,
+      "sha256": "ed187103b353da34204bd68e4f384bfc681bad1d5145f570ff5df7de8469966c"
+    },
+    "heal": {
+      "page": 61,
+      "sha256": "70c6af0f13f1b51a313b2533f01819ced8dea1c97a7093343c49c4b472479863"
+    },
+    "hold-monster": {
+      "page": 62,
+      "sha256": "dc6e034faadaa253cf5e29de92b169f796c3342f8d69eb0065942699552fb0f1"
+    },
+    "judgment": {
+      "page": 63,
+      "sha256": "f36537c40ca671f38174c136140d90d689f19aa8aae30a2a01d95ab2dfeeaf96"
+    },
+    "plane-shift": {
+      "page": 66,
+      "sha256": "eb6ea89f9496731c197c1c59928f7b18d4dbe48da4d4902f2c1250199612ef8d"
+    },
+    "power-word-kill": {
+      "page": 67,
+      "sha256": "150aee2e4a21276d270117a65763ed574d6a659e6c604e05e0402b68fef9ca10"
+    },
+    "prismatic-orb": {
+      "page": 67,
+      "sha256": "e21a9e691239ac9243b00a8fc673e2ceff44444d43939dfd73525d97d59aa74c"
+    },
+    "prophecy": {
+      "page": 68,
+      "sha256": "55054713d27d25998b60dc89ab462a91b58ef92b35ebac040d94c74237deb0f2"
+    },
+    "scrying": {
+      "page": 70,
+      "sha256": "769ac2f703e828331971061b817378b5b04b1c1310dcc37a4fca462761566614"
+    },
+    "shapechange": {
+      "page": 70,
+      "sha256": "7cbc7725940f8e207b038d2481c8d9c9d596fc298251a5503cfaa1062a944ae7"
+    },
+    "teleport": {
+      "page": 72,
+      "sha256": "cd390e976d806d2b2b4c852fd17bc93b54b46521f1d028f328cbc95ffcc31776"
+    },
+    "wish": {
+      "page": 73,
+      "sha256": "384747033e9879ea2d3fd49c1c891bf1b7a0059b8c008e3826a4d04c0dbab29d"
+    }
+  }
+}

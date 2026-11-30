@@ -12941,11 +12941,13 @@ function renderSpellDetail(spell, character, { scrollIndex = null, readOnly = fa
   ui.spellDetailModal.dataset.spellKey = getSpellKey(spell);
   const fromScroll = Number.isInteger(scrollIndex);
   const failed = !fromScroll && isCharacterSpellFailed(currentCharacter, spell);
-  ui.spellDetailTitle.textContent = spell.name.toUpperCase();
+  // Printed reference copy is independent of operational duration/range and effects.
+  const printed = spell.rulebook || spell;
+  ui.spellDetailTitle.textContent = printed.name.toUpperCase();
   ui.spellDetailTitle.classList.toggle("is-spell-lost", failed);
-  ui.spellDetailMeta.textContent = `Tier ${spell.tier}, ${spell.classes.join(", ")}${spell.implementationStatus === 'unfinished' ? ' | Unfinished' : ''}`;
-  ui.spellDetailDuration.textContent = spell.duration || "Unknown";
-  ui.spellDetailRange.textContent = spell.range || "Unknown";
+  ui.spellDetailMeta.textContent = `Tier ${printed.tier}, ${printed.classes.join(", ")}${spell.implementationStatus === 'unfinished' ? ' | Unfinished' : ''}`;
+  ui.spellDetailDuration.textContent = printed.duration || "Unknown";
+  ui.spellDetailRange.textContent = printed.range || "Unknown";
   ui.spellDetailBody.innerHTML = "";
   const lockRemaining = spellLockRemaining(currentCharacter, getSpellKey(spell));
   if (lockRemaining > 0) {
@@ -13000,6 +13002,7 @@ function renderSpellDetail(spell, character, { scrollIndex = null, readOnly = fa
 
   spell.paragraphs.forEach((paragraph) => {
     const item = document.createElement("p");
+    item.className = "spell-reference-paragraph";
     if (readOnly || getSpellKey(spell) === 'magic missile') item.textContent = paragraph;
     else appendDamageAwareText(item, paragraph, {
       references: (spell.damage || []).filter((reference) => paragraph.includes(reference.expression) || reference.context.includes(reference.expression)),

@@ -9,12 +9,22 @@
     "duration": "Focus",
     "range": "Near",
     "rangeBand": "near",
-    "description": "You conjure an invisible, grape- sized eye within range.\n\nYou can see through the eye. It can see in the dark out to near range, fly near on your turn, and squeeze through openings as narrow as a keyhole.",
+    "description": "You conjure an invisible, grape-sized eye within range.\n\nYou can see through the eye. It can see in the dark out to near range, fly near on your turn, and squeeze through openings as narrow as a keyhole.",
     "paragraphs": [
-      "You conjure an invisible, grape- sized eye within range.",
+      "You conjure an invisible, grape-sized eye within range.",
       "You can see through the eye. It can see in the dark out to near range, fly near on your turn, and squeeze through openings as narrow as a keyhole."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Arcane Eye",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Near",
+      "page": 55
+    }
   },
   {
     "slug": "cloudkill",
@@ -38,7 +48,17 @@
         "display": "2d6",
         "context": "Creatures inside the cloud are blinded and take 2d6 damage at the beginning of their turns."
       }
-    ]
+    ],
+    "rulebook": {
+      "name": "Cloudkill",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "5 rounds",
+      "range": "Far",
+      "page": 56
+    }
   },
   {
     "slug": "commune",
@@ -50,13 +70,22 @@
     "duration": "Instant",
     "range": "Self",
     "rangeBand": "self",
-    "description": "You seek your god's counsel.\n\nAsk the GM up to three yes or no questions. The GM truthfully answers \"yes\" or \"no\" to each.\n\nIf you cast this spell more than once in 24 hours, treat a failed spellcasting check for it as a critical failure instead.",
+    "description": "You seek your god's counsel. Ask the GM up to three yes or no questions. The GM truthfully answers \"yes\" or \"no\" to each.\n\nIf you cast this spell more than once in 24 hours, treat a failed spellcasting check for it as a critical failure instead.",
     "paragraphs": [
-      "You seek your god's counsel.",
-      "Ask the GM up to three yes or no questions. The GM truthfully answers \"yes\" or \"no\" to each.",
+      "You seek your god's counsel. Ask the GM up to three yes or no questions. The GM truthfully answers \"yes\" or \"no\" to each.",
       "If you cast this spell more than once in 24 hours, treat a failed spellcasting check for it as a critical failure instead."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Commune",
+      "tier": 4,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Instant",
+      "range": "Self",
+      "page": 57
+    }
   },
   {
     "slug": "confusion",
@@ -72,7 +101,17 @@
     "paragraphs": [
       "You mesmerize one creature you can see in range. The target can't take actions, and it moves in a random direction on its turn. If the target is LV 9+, it may make a WIS check vs. your last spellcasting check at the start of its turn to end the spell."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Confusion",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Near",
+      "page": 57
+    }
   },
   {
     "slug": "control-water",
@@ -89,7 +128,18 @@
     "paragraphs": [
       "You move and shape water. You can cause a section of water up to 100 feet in width and depth to change shape, defy gravity, or flow in a different direction."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Control Water",
+      "tier": 4,
+      "classes": [
+        "priest",
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Far",
+      "page": 57
+    }
   },
   {
     "slug": "dimension-door",
@@ -105,7 +155,17 @@
     "paragraphs": [
       "You teleport yourself and up to one other willing creature within close to any point you can see."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Dimension Door",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Instant",
+      "range": "Self",
+      "page": 59
+    }
   },
   {
     "slug": "divination",
@@ -117,12 +177,23 @@
     "duration": "Instant",
     "range": "Self",
     "rangeBand": "self",
-    "description": "You throw the divining bones or peer into the blackness between the stars, seeking a portent.\n\nYou can ask the GM one yes or no question. The GM truthfully answers \"yes\" or \"no.\" If you cast this spell more than once in 24 hours, treat a failed spellcasting check for it as a critical failure instead.",
+    "description": "You throw the divining bones or peer into the blackness between the stars, seeking a portent.\n\nYou can ask the GM one yes or no question. The GM truthfully answers \"yes\" or \"no.\"\n\nIf you cast this spell more than once in 24 hours, treat a failed spellcasting check for it as a critical failure instead.",
     "paragraphs": [
       "You throw the divining bones or peer into the blackness between the stars, seeking a portent.",
-      "You can ask the GM one yes or no question. The GM truthfully answers \"yes\" or \"no.\" If you cast this spell more than once in 24 hours, treat a failed spellcasting check for it as a critical failure instead."
+      "You can ask the GM one yes or no question. The GM truthfully answers \"yes\" or \"no.\"",
+      "If you cast this spell more than once in 24 hours, treat a failed spellcasting check for it as a critical failure instead."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Divination",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Instant",
+      "range": "Self",
+      "page": 59
+    }
   },
   {
     "slug": "flame-strike",
@@ -144,7 +215,17 @@
         "display": "2d6",
         "context": "The target takes 2d6 damage."
       }
-    ]
+    ],
+    "rulebook": {
+      "name": "Flame Strike",
+      "tier": 4,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Instant",
+      "range": "Far",
+      "page": 61
+    }
   },
   {
     "slug": "passwall",
@@ -161,7 +242,17 @@
       "A tunnel of your height opens in a barrier you touch and lasts for the duration.",
       "The passage can be up to near distance in length and must be in a straight line."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Passwall",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "5 rounds",
+      "range": "Close",
+      "page": 66
+    }
   },
   {
     "slug": "pillar-of-salt",
@@ -179,7 +270,17 @@
       "You can target a creature you can see of LV 5 or less.",
       "If you successfully focus on this spell for 3 rounds in a row, the transformation becomes permanent."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Pillar Of Salt",
+      "tier": 4,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Focus",
+      "range": "Near",
+      "page": 66
+    }
   },
   {
     "slug": "polymorph",
@@ -198,7 +299,17 @@
       "If the target goes to 0 hit points, it reverts to its true form at half its prior hit points.",
       "You can target any willing creature with this spell, or an unwilling creature whose level is less than or equal to half your level rounded down (min. 1)."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Polymorph",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "10 rounds",
+      "range": "Close",
+      "page": 67
+    }
   },
   {
     "slug": "regenerate",
@@ -220,7 +331,17 @@
         "display": "1d4",
         "context": "A creature you touch regains 1d4 hit points on your turn for the duration."
       }
-    ]
+    ],
+    "rulebook": {
+      "name": "Regenerate",
+      "tier": 4,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Focus",
+      "range": "Close",
+      "page": 69
+    }
   },
   {
     "slug": "resilient-sphere",
@@ -238,7 +359,17 @@
       "For the spell's duration, nothing can pass through or crush the sphere.",
       "You can roll the sphere a near distance on your turn."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Resilient Sphere",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "5 rounds",
+      "range": "Close",
+      "page": 69
+    }
   },
   {
     "slug": "stoneskin",
@@ -250,12 +381,21 @@
     "duration": "10 rounds",
     "range": "Self",
     "rangeBand": "self",
-    "description": "Your skin becomes like granite.\n\nFor the spell's duration, your armor class becomes 17 (20 on a critical spellcasting check).",
+    "description": "Your skin becomes like granite. For the spell's duration, your armor class becomes 17 (20 on a critical spellcasting check).",
     "paragraphs": [
-      "Your skin becomes like granite.",
-      "For the spell's duration, your armor class becomes 17 (20 on a critical spellcasting check)."
+      "Your skin becomes like granite. For the spell's duration, your armor class becomes 17 (20 on a critical spellcasting check)."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Stoneskin",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "10 rounds",
+      "range": "Self",
+      "page": 71
+    }
   },
   {
     "slug": "telekinesis",
@@ -267,12 +407,21 @@
     "duration": "Focus",
     "range": "Far",
     "rangeBand": "far",
-    "description": "You lift a creature or object with your mind. Choose a target that weighs 1,000 pounds or less.\n\nYou can move it a near distance in any direction and hold it in place.",
+    "description": "You lift a creature or object with your mind. Choose a target that weighs 1,000 pounds or less. You can move it a near distance in any direction and hold it in place.",
     "paragraphs": [
-      "You lift a creature or object with your mind. Choose a target that weighs 1,000 pounds or less.",
-      "You can move it a near distance in any direction and hold it in place."
+      "You lift a creature or object with your mind. Choose a target that weighs 1,000 pounds or less. You can move it a near distance in any direction and hold it in place."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Telekinesis",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Far",
+      "page": 72
+    }
   },
   {
     "slug": "wall-of-force",
@@ -290,7 +439,17 @@
       "The thin wall must be contiguous and can cover a near-sized area in width and length. You choose its shape.",
       "Nothing on the same plane can physically pass through the wall."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Wall Of Force",
+      "tier": 4,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "5 rounds",
+      "range": "Near",
+      "page": 73
+    }
   },
   {
     "slug": "wrath",
@@ -312,6 +471,16 @@
         "display": "1d8",
         "context": "Your weapons become magical +2 and deal an additional d8 damage for the spell's duration."
       }
-    ]
+    ],
+    "rulebook": {
+      "name": "Wrath",
+      "tier": 4,
+      "classes": [
+        "priest"
+      ],
+      "duration": "10 rounds",
+      "range": "Self",
+      "page": 73
+    }
   }
 ]

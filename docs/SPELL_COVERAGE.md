@@ -65,3 +65,29 @@ anything; skeletons use fighter equipment rules. No normal-monster starting gear
 is generated. A naked skeleton has AC 10 and Claw +1 for one damage; retained
 corpse weapons/armor and subsequent equipment replace that fallback normally.
 Corpse equipment is transferred, not copied, and all held gear drops on collapse.
+
+
+## Printed descriptions (November 30, 2026)
+
+All 85 spell entries display the supplied Shadowdark PDF's printed wording,
+paragraphs, title, tier/classes, Duration and Range. The reviewed source is the
+local Shadowdark.pdf, SHA-256
+1999fcd97f796251fd6939643a1edaecc043483d41b646f8fde0f2d27c042082,
+printed pages 54-73 (PDF pages 58-77). The PDF itself is not a release asset.
+
+`description` and `paragraphs` contain the printed prose. `rulebook` holds
+presentation metadata. Existing top-level duration/range/rangeBand/damage,
+slugs, names, eligibility and implementation flags remain operational data;
+copying the book must not change them or any spell handler. In particular,
+Alarm displays one day while retaining its existing rest behavior, and Floating
+Disk displays ten rounds while the current game duration remains unchanged.
+The existing Floating Disc and Extraplanar internal names/IDs are retained;
+the description headings display the printed Floating Disk and Summon Extraplanar.
+
+`scripts/sync_spell_descriptions.py --pdf PATH` verifies copy against the reviewed
+PDF. Add `--write` to regenerate only prose and presentation metadata. It reads
+the PDF columns and paragraph positions, including wrapped spell headings, and
+rejects another source edition until reviewed. `spells/rulebook-source.json`
+records source-page evidence and per-entry fingerprints. Existing house rules,
+critical choices and incomplete implementation statuses remain in rule modules
+and this coverage document; never rewrite the printed prose to describe them.

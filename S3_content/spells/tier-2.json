@@ -9,11 +9,9 @@
     "duration": "Focus",
     "range": "Far",
     "rangeBand": "far",
-    "description": "After a successful DC 12 spellcasting check, pick one visible foe within 12 squares and line of sight. An acid arrow automatically hits for 1d6 acid damage.\n\nOn each subsequent turn, a successful DC 12 Focus check deals another 1d6 acid damage to that foe. An ordinary failed Focus check ends the spell without losing it; a natural 1 loses the spell and causes a wizard mishap. Damage also requires an immediate Focus check, but does not trigger extra acid damage.\n\nOn a natural 20 on the initial casting check, choose 2d6 damage for the initial hit and each later round, or two distinct foes taking 1d6 each. The chosen critical effect persists while you maintain Focus. Later Focus checks cannot grant or change critical effects.",
+    "description": "You conjure a corrosive bolt that hits one foe, dealing 1d6 damage a round. The bolt remains in the target for as long as you focus.",
     "paragraphs": [
-      "After a successful DC 12 spellcasting check, pick one visible foe within 12 squares and line of sight. An acid arrow automatically hits for 1d6 acid damage.",
-      "On each subsequent turn, a successful DC 12 Focus check deals another 1d6 acid damage to that foe. An ordinary failed Focus check ends the spell without losing it; a natural 1 loses the spell and causes a wizard mishap. Damage also requires an immediate Focus check, but does not trigger extra acid damage.",
-      "On a natural 20 on the initial casting check, choose 2d6 damage for the initial hit and each later round, or two distinct foes taking 1d6 each. The chosen critical effect persists while you maintain Focus. Later Focus checks cannot grant or change critical effects."
+      "You conjure a corrosive bolt that hits one foe, dealing 1d6 damage a round. The bolt remains in the target for as long as you focus."
     ],
     "damage": [
       {
@@ -21,7 +19,17 @@
         "display": "1d6",
         "context": "The acid arrow automatically deals 1d6 acid damage initially and after each successful round of Focus."
       }
-    ]
+    ],
+    "rulebook": {
+      "name": "Acid Arrow",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Far",
+      "page": 54
+    }
   },
   {
     "slug": "alter-self",
@@ -33,13 +41,22 @@
     "duration": "5 rounds",
     "range": "Self",
     "rangeBand": "self",
-    "description": "For 5 rounds, gain one chosen feature: Spider Legs, Goat Legs, Claws, Gills, Cat Eyes, or Foe Form. This changes your own body rather than creating a separate creature.\n\nSpider Legs cross pits and move through enemies. Goat Legs double movement. Claws allow two attacks per round using INT to hit, dealing 1d6 each. Gills remove water's movement penalty and make you invisible while in water. Cat Eyes grant 60-foot darkvision without illuminating the dungeon. Foe Form copies a visible foe's appearance and strongest attack; that creature type attacks you at disadvantage. Outside combat, the copied foe must be illuminated.\n\nNatural 20: choose a 10-round duration or two different features.",
+    "description": "You magically change your physical form, gaining one feature that modifies your existing anatomy.\n\nFor example, you can grow functional gills on your neck or bear claws on your fingers. This spell can’t grow wings or limbs.",
     "paragraphs": [
-      "For 5 rounds, gain one chosen feature: Spider Legs, Goat Legs, Claws, Gills, Cat Eyes, or Foe Form. This changes your own body rather than creating a separate creature.",
-      "Spider Legs cross pits and move through enemies. Goat Legs double movement. Claws allow two attacks per round using INT to hit, dealing 1d6 each. Gills remove water's movement penalty and make you invisible while in water. Cat Eyes grant 60-foot darkvision without illuminating the dungeon. Foe Form copies a visible foe's appearance and strongest attack; that creature type attacks you at disadvantage. Outside combat, the copied foe must be illuminated.",
-      "Natural 20: choose a 10-round duration or two different features."
+      "You magically change your physical form, gaining one feature that modifies your existing anatomy.",
+      "For example, you can grow functional gills on your neck or bear claws on your fingers. This spell can’t grow wings or limbs."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Alter Self",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "5 rounds",
+      "range": "Self",
+      "page": 54
+    }
   },
   {
     "slug": "augury",
@@ -51,12 +68,22 @@
     "duration": "Instant",
     "range": "Self",
     "rangeBand": "self",
-    "description": "You interpret supernatural portents and omens about a specific course of action. Ask one question to learn whether it will lead to weal or woe.\n\nOn a natural 20, the guidance is clearer and more specific.",
+    "description": "You interpret the meaning of supernatural portents and omens.\n\nAsk the GM one question about a specific course of action. The GM says whether the action will lead to “weal” or “woe.”",
     "paragraphs": [
-      "You interpret supernatural portents and omens about a specific course of action. Ask one question to learn whether it will lead to weal or woe.",
-      "On a natural 20, the guidance is clearer and more specific."
+      "You interpret the meaning of supernatural portents and omens.",
+      "Ask the GM one question about a specific course of action. The GM says whether the action will lead to “weal” or “woe.”"
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Augury",
+      "tier": 2,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Instant",
+      "range": "Self",
+      "page": 55
+    }
   },
   {
     "slug": "bless",
@@ -68,11 +95,21 @@
     "duration": "Instant",
     "range": "Close",
     "rangeBand": "close",
-    "description": "One creature you touch gains a Luck Token.",
+    "description": "One creature you touch gains a luck token.",
     "paragraphs": [
-      "One creature you touch gains a Luck Token."
+      "One creature you touch gains a luck token."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Bless",
+      "tier": 2,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Instant",
+      "range": "Close",
+      "page": 55
+    }
   },
   {
     "slug": "blind-deafen",
@@ -84,13 +121,22 @@
     "duration": "Focus",
     "range": "Near",
     "rangeBand": "near",
-    "description": "Choose one creature you can see within six squares. It becomes blinded or deafened while you maintain Focus and has disadvantage on tasks requiring the lost sense. A blinded creature cannot see, and attacks against it have advantage.\n\nMaintain Focus with DC 12 spellcasting checks. An ordinary failed Focus check ends the effect without losing the spell. A natural 1 loses the spell and requires penance and a successful rest.\n\nOn a natural 20 on the initial casting check, choose two targets or both blindness and deafness on one target. Range does not increase. The chosen critical effect persists while you maintain Focus; later Focus checks cannot grant or change it.",
+    "description": "You utter a divine censure, blinding or deafening one creature you can see in range.\n\nThe creature has disadvantage on tasks requiring the lost sense.",
     "paragraphs": [
-      "Choose one creature you can see within six squares. It becomes blinded or deafened while you maintain Focus and has disadvantage on tasks requiring the lost sense. A blinded creature cannot see, and attacks against it have advantage.",
-      "Maintain Focus with DC 12 spellcasting checks. An ordinary failed Focus check ends the effect without losing the spell. A natural 1 loses the spell and requires penance and a successful rest.",
-      "On a natural 20 on the initial casting check, choose two targets or both blindness and deafness on one target. Range does not increase. The chosen critical effect persists while you maintain Focus; later Focus checks cannot grant or change it."
+      "You utter a divine censure, blinding or deafening one creature you can see in range.",
+      "The creature has disadvantage on tasks requiring the lost sense."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Blind/Deafen",
+      "tier": 2,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Focus",
+      "range": "Near",
+      "page": 55
+    }
   },
   {
     "slug": "cleansing-weapon",
@@ -102,9 +148,9 @@
     "duration": "5 rounds",
     "range": "Close",
     "rangeBand": "close",
-    "description": "One weapon you touch is blessed for five rounds. Each hit deals an additional 1d4 radiant damage, or 1d6 against undead. This is not fire damage and does not ignite webs or burn treasure.",
+    "description": "One weapon you touch is wreathed in purifying flames. It deals an additional 1d4 damage (1d6 vs. undead) for the duration.",
     "paragraphs": [
-      "One weapon you touch is blessed for five rounds. Each hit deals an additional 1d4 radiant damage, or 1d6 against undead. This is not fire damage and does not ignite webs or burn treasure."
+      "One weapon you touch is wreathed in purifying flames. It deals an additional 1d4 damage (1d6 vs. undead) for the duration."
     ],
     "damage": [
       {
@@ -117,7 +163,17 @@
         "display": "1d6",
         "context": "It deals an additional 1d4 damage (1d6 vs."
       }
-    ]
+    ],
+    "rulebook": {
+      "name": "Cleansing Weapon",
+      "tier": 2,
+      "classes": [
+        "priest"
+      ],
+      "duration": "5 rounds",
+      "range": "Close",
+      "page": 56
+    }
   },
   {
     "slug": "detect-thoughts",
@@ -129,16 +185,22 @@
     "duration": "Focus",
     "range": "Near",
     "rangeBand": "near",
-    "description": "Pick one visible monster within 6 squares and line of sight. Round 1: You peer into the mind of a [monster_name] and learn some interesting stuff.\n\nRound 2: You learn how this [monster_name] fights. While Focus continues, the party gains +1 AC, +1 to hit, and +1 damage against that monster only.\n\nRound 3: You really get this [monster_name]. Gain one luck token per casting.\n\nEach of these three thought messages has a 50% chance to reveal an unrelated thought instead. This does not delay the combat bonuses or luck token.\n\nOn the monster's turn, it rolls WIS against your latest spellcasting total. On success, it notices the intrusion and the spell ends. Maintain Focus with DC 12 spellcasting checks. An ordinary Focus failure ends the effect without losing the spell; a natural 1 loses it and causes a wizard mishap.\n\nOn a natural 20 on the initial casting check, the AC and attack bonuses become +2; the damage bonus remains +1. This critical effect persists while you maintain Focus. Later Focus checks cannot grant or change critical effects.",
+    "description": "You peer into the mind of one creature you can see within range. Each round, you learn the target’s immediate thoughts.\n\nOn its turn, the target makes a Wisdom check vs. your last spellcasting check. If the target succeeds, it notices your presence in its mind and the spell ends.",
     "paragraphs": [
-      "Pick one visible monster within 6 squares and line of sight. Round 1: You peer into the mind of a [monster_name] and learn some interesting stuff.",
-      "Round 2: You learn how this [monster_name] fights. While Focus continues, the party gains +1 AC, +1 to hit, and +1 damage against that monster only.",
-      "Round 3: You really get this [monster_name]. Gain one luck token per casting.",
-      "Each of these three thought messages has a 50% chance to reveal an unrelated thought instead. This does not delay the combat bonuses or luck token.",
-      "On the monster's turn, it rolls WIS against your latest spellcasting total. On success, it notices the intrusion and the spell ends. Maintain Focus with DC 12 spellcasting checks. An ordinary Focus failure ends the effect without losing the spell; a natural 1 loses it and causes a wizard mishap.",
-      "On a natural 20 on the initial casting check, the AC and attack bonuses become +2; the damage bonus remains +1. This critical effect persists while you maintain Focus. Later Focus checks cannot grant or change critical effects."
+      "You peer into the mind of one creature you can see within range. Each round, you learn the target’s immediate thoughts.",
+      "On its turn, the target makes a Wisdom check vs. your last spellcasting check. If the target succeeds, it notices your presence in its mind and the spell ends."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Detect Thoughts",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Near",
+      "page": 58
+    }
   },
   {
     "slug": "fixed-object",
@@ -150,12 +212,21 @@
     "duration": "5 rounds",
     "range": "Close",
     "rangeBand": "close",
-    "description": "Touch a carried or floor object weighing no more than 5 pounds. It becomes fixed in place for 5 rounds, can support up to 5,000 pounds, and blocks movement through its square. Carried objects are placed onto a floor square within touch range.\n\nNatural 20: the object remains fixed for 10 rounds.",
+    "description": "An object you touch that weighs no more than 5 pounds becomes fixed in its current location. It can support up to 5,000 pounds of weight for the duration of the spell.",
     "paragraphs": [
-      "Touch a carried or floor object weighing no more than 5 pounds. It becomes fixed in place for 5 rounds, can support up to 5,000 pounds, and blocks movement through its square. Carried objects are placed onto a floor square within touch range.",
-      "Natural 20: the object remains fixed for 10 rounds."
+      "An object you touch that weighs no more than 5 pounds becomes fixed in its current location. It can support up to 5,000 pounds of weight for the duration of the spell."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Fixed Object",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "5 rounds",
+      "range": "Close",
+      "page": 60
+    }
   },
   {
     "slug": "hold-person",
@@ -167,13 +238,21 @@
     "duration": "Focus",
     "range": "Near",
     "rangeBand": "near",
-    "description": "Paralyze one visible humanoid of level 4 or less within 6 squares and line of sight. It cannot move or act while you maintain Focus. Attacks against a paralyzed creature have advantage, successful hits are automatic criticals, and eligible thieves automatically backstab.\n\nMaintain Focus with DC 12 spellcasting checks on subsequent turns and whenever damaged. An ordinary failed Focus check ends the paralysis without losing the spell; a natural 1 loses the spell and causes a wizard mishap. Casting another Focus spell, dying, or losing Focus ends this paralysis.\n\nOn a natural 20 on the initial casting check, choose two distinct humanoids of level 4 or less, or one humanoid up to level 8. The chosen critical effect persists while you maintain Focus. Later Focus checks cannot grant or change critical effects.",
+    "description": "You magically paralyze one humanoid creature of LV 4 or less you can see within range.",
     "paragraphs": [
-      "Paralyze one visible humanoid of level 4 or less within 6 squares and line of sight. It cannot move or act while you maintain Focus. Attacks against a paralyzed creature have advantage, successful hits are automatic criticals, and eligible thieves automatically backstab.",
-      "Maintain Focus with DC 12 spellcasting checks on subsequent turns and whenever damaged. An ordinary failed Focus check ends the paralysis without losing the spell; a natural 1 loses the spell and causes a wizard mishap. Casting another Focus spell, dying, or losing Focus ends this paralysis.",
-      "On a natural 20 on the initial casting check, choose two distinct humanoids of level 4 or less, or one humanoid up to level 8. The chosen critical effect persists while you maintain Focus. Later Focus checks cannot grant or change critical effects."
+      "You magically paralyze one humanoid creature of LV 4 or less you can see within range."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Hold Person",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Near",
+      "page": 62
+    }
   },
   {
     "slug": "invisibility",
@@ -185,13 +264,22 @@
     "duration": "10 rounds",
     "range": "Close",
     "rangeBand": "close",
-    "description": "A creature within touch range becomes invisible for 10 rounds. Its token becomes a hollow ring. It automatically succeeds at stealth, attacks at advantage, and qualifies for backstab when eligible. Attacks against it have disadvantage, and enemies cannot directly target it with ranged attacks or targeted ranged spells. Area effects can still hit it.\n\nWizard Invisibility ends if the target attacks or casts a spell. The separate halfling ancestry ability does not end on offense.\n\nNatural 20: choose 20 rounds, a target within 10 feet, or two distinct creatures within touch range.",
+    "description": "A creature you touch becomes invisible for the spell’s duration.\n\nThe spell ends if the target attacks or casts a spell.",
     "paragraphs": [
-      "A creature within touch range becomes invisible for 10 rounds. Its token becomes a hollow ring. It automatically succeeds at stealth, attacks at advantage, and qualifies for backstab when eligible. Attacks against it have disadvantage, and enemies cannot directly target it with ranged attacks or targeted ranged spells. Area effects can still hit it.",
-      "Wizard Invisibility ends if the target attacks or casts a spell. The separate halfling ancestry ability does not end on offense.",
-      "Natural 20: choose 20 rounds, a target within 10 feet, or two distinct creatures within touch range."
+      "A creature you touch becomes invisible for the spell’s duration.",
+      "The spell ends if the target attacks or casts a spell."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Invisibility",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "10 rounds",
+      "range": "Close",
+      "page": 63
+    }
   },
   {
     "slug": "knock",
@@ -203,12 +291,22 @@
     "duration": "Instant",
     "range": "Near",
     "rangeBand": "near",
-    "description": "Open the doors and chests in your current room or connected hallway, including secret doors and mundane locks. Reveal traps and disguised mimics in that area. The noise ends the party's ordinary stealth and has a 50% chance to attract a wandering monster.\n\nNatural 20: choose a reduced 25% wandering-monster chance, or also affect objects within 12 squares through walls. The spell does not cross between upper and lower routes.",
+    "description": "A door, window, gate, chest, or portal you can see within range instantly opens, defeating all mundane locks and barriers.\n\nThis spell creates a loud knock audible to all within earshot.",
     "paragraphs": [
-      "Open the doors and chests in your current room or connected hallway, including secret doors and mundane locks. Reveal traps and disguised mimics in that area. The noise ends the party's ordinary stealth and has a 50% chance to attract a wandering monster.",
-      "Natural 20: choose a reduced 25% wandering-monster chance, or also affect objects within 12 squares through walls. The spell does not cross between upper and lower routes."
+      "A door, window, gate, chest, or portal you can see within range instantly opens, defeating all mundane locks and barriers.",
+      "This spell creates a loud knock audible to all within earshot."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Knock",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Instant",
+      "range": "Near",
+      "page": 63
+    }
   },
   {
     "slug": "levitate",
@@ -220,13 +318,21 @@
     "duration": "Focus",
     "range": "Self",
     "rangeBand": "self",
-    "description": "Float above the floor while you maintain Focus. You can cross pits, floor traps, water, creatures, and statues, but not pillars or solid walls. You cannot make melee attacks or pick up floor items while levitating, and melee attacks against you cannot hit. You can rise out of a pit when there is a free upper landing.\n\nMaintain Focus with DC 12 spellcasting checks. An ordinary failure ends the effect without losing the spell; a natural 1 loses the spell and causes a wizard mishap.\n\nOn a natural 20 on the initial casting check, keep the effect on yourself only, or also levitate one other party member within 5 feet. Both effects depend on your Focus, and the chosen critical effect persists while you maintain it. Later Focus checks cannot grant or change critical effects.",
+    "description": "You can float a near distance vertically per round on your turn. You can also push against solid objects to move horizontally.",
     "paragraphs": [
-      "Float above the floor while you maintain Focus. You can cross pits, floor traps, water, creatures, and statues, but not pillars or solid walls. You cannot make melee attacks or pick up floor items while levitating, and melee attacks against you cannot hit. You can rise out of a pit when there is a free upper landing.",
-      "Maintain Focus with DC 12 spellcasting checks. An ordinary failure ends the effect without losing the spell; a natural 1 loses the spell and causes a wizard mishap.",
-      "On a natural 20 on the initial casting check, keep the effect on yourself only, or also levitate one other party member within 5 feet. Both effects depend on your Focus, and the chosen critical effect persists while you maintain it. Later Focus checks cannot grant or change critical effects."
+      "You can float a near distance vertically per round on your turn. You can also push against solid objects to move horizontally."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Levitate",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Self",
+      "page": 64
+    }
   },
   {
     "slug": "mirror-image",
@@ -238,13 +344,22 @@
     "duration": "5 rounds",
     "range": "Self",
     "rangeBand": "self",
-    "description": "Create illusory duplicates equal to half your level, rounded down, with a minimum of one. They surround you and mimic you for 5 rounds.\n\nEach attack that would hit you instead removes one duplicate and deals no damage or on-hit effects. The spell ends when no duplicates remain or its duration expires.\n\nNatural 20: choose 10 rounds or a number of duplicates equal to your full level.",
+    "description": "You create a number of illusory duplicates of yourself equal to half your level rounded down (minimum 1). The duplicates surround you and mimic you.\n\nEach time a creature attacks you, the attack misses and causes one of the duplicates to evaporate. If all of the illusions have disappeared, the spell ends.",
     "paragraphs": [
-      "Create illusory duplicates equal to half your level, rounded down, with a minimum of one. They surround you and mimic you for 5 rounds.",
-      "Each attack that would hit you instead removes one duplicate and deals no damage or on-hit effects. The spell ends when no duplicates remain or its duration expires.",
-      "Natural 20: choose 10 rounds or a number of duplicates equal to your full level."
+      "You create a number of illusory duplicates of yourself equal to half your level rounded down (minimum 1). The duplicates surround you and mimic you.",
+      "Each time a creature attacks you, the attack misses and causes one of the duplicates to evaporate. If all of the illusions have disappeared, the spell ends."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Mirror Image",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "5 rounds",
+      "range": "Self",
+      "page": 65
+    }
   },
   {
     "slug": "misty-step",
@@ -256,13 +371,21 @@
     "duration": "Instant",
     "range": "Self",
     "rangeBand": "self",
-    "description": "Teleport yourself up to 6 squares on your current upper or lower route. A successful landing frees you from ropes, webs, grapples, and pits.\n\nTeleporting into solid terrain deals 8d6 damage and returns you to your original square. Teleporting into a monster deals 8d6 to both of you; you only occupy its square if it dies. Known dangerous destinations require confirmation. Teleporting into an undiscovered secret door reveals the opportunity with a luck token.\n\nNatural 20: teleport up to 12 squares.",
+    "description": "In a puff of smoke, you teleport a near distance to an area you can see.",
     "paragraphs": [
-      "Teleport yourself up to 6 squares on your current upper or lower route. A successful landing frees you from ropes, webs, grapples, and pits.",
-      "Teleporting into solid terrain deals 8d6 damage and returns you to your original square. Teleporting into a monster deals 8d6 to both of you; you only occupy its square if it dies. Known dangerous destinations require confirmation. Teleporting into an undiscovered secret door reveals the opportunity with a luck token.",
-      "Natural 20: teleport up to 12 squares."
+      "In a puff of smoke, you teleport a near distance to an area you can see."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Misty Step",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Instant",
+      "range": "Self",
+      "page": 65
+    }
   },
   {
     "slug": "silence",
@@ -274,13 +397,21 @@
     "duration": "Focus",
     "range": "Far",
     "rangeBand": "far",
-    "description": "Choose and confirm a 6-by-6-square area centered within 12 squares and line of sight on your current route. Sound cannot be made or heard inside it while you maintain Focus. Spellcasting and sound-based monster abilities are blocked there. Thieves automatically succeed at stealth inside the area, and bats relying on hearing are blinded.\n\nMaintain Focus with DC 12 spellcasting checks. An ordinary failed Focus check ends the silence without losing the spell; a natural 1 loses the spell and causes a wizard mishap.\n\nOn a natural 20 on the initial casting check, expand the area to 12-by-12 squares. This critical effect persists while you maintain Focus. Later Focus checks cannot grant or change critical effects.",
+    "description": "You magically mute sound in a near cube within the spell’s range. Creatures inside the area are deafened, and any sounds they create cannot be heard.",
     "paragraphs": [
-      "Choose and confirm a 6-by-6-square area centered within 12 squares and line of sight on your current route. Sound cannot be made or heard inside it while you maintain Focus. Spellcasting and sound-based monster abilities are blocked there. Thieves automatically succeed at stealth inside the area, and bats relying on hearing are blinded.",
-      "Maintain Focus with DC 12 spellcasting checks. An ordinary failed Focus check ends the silence without losing the spell; a natural 1 loses the spell and causes a wizard mishap.",
-      "On a natural 20 on the initial casting check, expand the area to 12-by-12 squares. This critical effect persists while you maintain Focus. Later Focus checks cannot grant or change critical effects."
+      "You magically mute sound in a near cube within the spell’s range. Creatures inside the area are deafened, and any sounds they create cannot be heard."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Silence",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Far",
+      "page": 71
+    }
   },
   {
     "slug": "smite",
@@ -292,9 +423,9 @@
     "duration": "Instant",
     "range": "Near",
     "rangeBand": "near",
-    "description": "You call down divine punishment on one creature you can see within six squares. It takes 1d6 radiant damage, not fire damage.",
+    "description": "You call down punishing flames on a creature you can see within range. It takes 1d6 damage.",
     "paragraphs": [
-      "You call down divine punishment on one creature you can see within six squares. It takes 1d6 radiant damage, not fire damage."
+      "You call down punishing flames on a creature you can see within range. It takes 1d6 damage."
     ],
     "damage": [
       {
@@ -302,7 +433,17 @@
         "display": "1d6",
         "context": "It takes 1d6 damage."
       }
-    ]
+    ],
+    "rulebook": {
+      "name": "Smite",
+      "tier": 2,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Instant",
+      "range": "Near",
+      "page": 71
+    }
   },
   {
     "slug": "web",
@@ -314,13 +455,21 @@
     "duration": "5 rounds",
     "range": "Far",
     "rangeBand": "far",
-    "description": "Choose and confirm a 6-by-6-square web area centered within 12 squares and line of sight on your current route. It lasts 5 rounds. Creatures caught inside cannot move until they spend an action and succeed on a STR check against your casting total. STR Grit grants advantage; incorporeal creatures and Floating Discs are not caught.\n\nFire burns away a web and deals 1d6 fire damage to each creature inside.\n\nNatural 20: create a 12-by-12-square area instead.",
+    "description": "You create a near-sized cube of sticky, dense spider web within the spell’s range. A creature stuck in the web can’t move and must succeed on a Strength check vs. your spellcasting check to free itself.",
     "paragraphs": [
-      "Choose and confirm a 6-by-6-square web area centered within 12 squares and line of sight on your current route. It lasts 5 rounds. Creatures caught inside cannot move until they spend an action and succeed on a STR check against your casting total. STR Grit grants advantage; incorporeal creatures and Floating Discs are not caught.",
-      "Fire burns away a web and deals 1d6 fire damage to each creature inside.",
-      "Natural 20: create a 12-by-12-square area instead."
+      "You create a near-sized cube of sticky, dense spider web within the spell’s range. A creature stuck in the web can’t move and must succeed on a Strength check vs. your spellcasting check to free itself."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Web",
+      "tier": 2,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "5 rounds",
+      "range": "Far",
+      "page": 73
+    }
   },
   {
     "slug": "zone-of-truth",
@@ -332,12 +481,20 @@
     "duration": "Focus",
     "range": "Near",
     "rangeBand": "near",
-    "description": "Choose a creature you can see within six squares. It cannot deliberately lie while within range and you maintain Focus. You may ask one question on each successful Focus round.\n\nMaintain Focus with DC 12 spellcasting checks. An ordinary failed Focus check ends the effect without losing the spell. A natural 1 loses the spell and requires penance and a successful rest.\n\nA natural 20 on the initial casting check increases the range to twelve squares. This critical effect persists while you maintain Focus; later Focus checks cannot grant or change it.",
+    "description": "You compel a creature you can see to speak truth. It can’t utter a deliberate lie while within range.",
     "paragraphs": [
-      "Choose a creature you can see within six squares. It cannot deliberately lie while within range and you maintain Focus. You may ask one question on each successful Focus round.",
-      "Maintain Focus with DC 12 spellcasting checks. An ordinary failed Focus check ends the effect without losing the spell. A natural 1 loses the spell and requires penance and a successful rest.",
-      "A natural 20 on the initial casting check increases the range to twelve squares. This critical effect persists while you maintain Focus; later Focus checks cannot grant or change it."
+      "You compel a creature you can see to speak truth. It can’t utter a deliberate lie while within range."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Zone Of Truth",
+      "tier": 2,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Focus",
+      "range": "Near",
+      "page": 73
+    }
   }
 ]

@@ -451,3 +451,14 @@ The user subsequently requested all pending work be pushed and published. The
 full release includes the formerly local gameplay, renderer, water, autosave
 and treasure changes. Earlier narrow-release notes describe dd030e4 and its
 predecessor only. Private files and the unused-asset archive remain excluded.
+
+
+## Printed spell reference copy (November 30, 2026)
+The user explicitly requires the full displayed spell entry, including Duration
+and Range, to match the PDF even when implemented rules differ. Keep prose and
+`rulebook` presentation metadata in spells/tier-*.json faithful to the reviewed
+PDF. Never rewrite them into house-rule or implementation instructions.
+Top-level operational fields and spell handlers remain independent. Use
+scripts/sync_spell_descriptions.py and the source fingerprint manifest; preserve
+IDs, eligibility, casting, criticals, targeting, Focus, duration and damage rules
+when editing copy. See docs/SPELL_COVERAGE.md for source and aliases.

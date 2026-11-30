@@ -9,11 +9,21 @@
     "duration": "One unfinished rest",
     "range": "Close",
     "rangeBand": "close",
-    "description": "Cast while preparing rest. The party cannot be surprised during that unfinished rest. Wandering monster chance during rest is halved, or quartered on a natural 20.",
+    "description": "You touch one object, such as a door threshold, setting a magical alarm on it. If any creature you do not designate while casting the spell touches or crosses past the object, a magical bell sounds in your head.",
     "paragraphs": [
-      "Cast while preparing rest. The party cannot be surprised during that unfinished rest. Wandering monster chance during rest is halved, or quartered on a natural 20."
+      "You touch one object, such as a door threshold, setting a magical alarm on it. If any creature you do not designate while casting the spell touches or crosses past the object, a magical bell sounds in your head."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Alarm",
+      "tier": 1,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "1 day",
+      "range": "Close",
+      "page": 54
+    }
   },
   {
     "slug": "burning-hands",
@@ -36,7 +46,17 @@
         "display": "1d6",
         "context": "Creatures within the area of effect take 1d6 damage, and flammable objects catch fire."
       }
-    ]
+    ],
+    "rulebook": {
+      "name": "Burning Hands",
+      "tier": 1,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Instant",
+      "range": "Close",
+      "page": 56
+    }
   },
   {
     "slug": "charm-person",
@@ -54,7 +74,17 @@
       "The spell ends if you or your allies do anything to hurt it that it notices.",
       "The target knows you magically enchanted it after the spell ends."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Charm Person",
+      "tier": 1,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "1d8 days",
+      "range": "Near",
+      "page": 56
+    }
   },
   {
     "slug": "cure-wounds",
@@ -66,13 +96,22 @@
     "duration": "Instant",
     "range": "Close",
     "rangeBand": "close",
-    "description": "Your touch restores ebbing life.\n\nRoll a number of d6s equal to 1 + half your level (rounded down).\n\nOne target you touch regains that many hit points.",
+    "description": "Your touch restores ebbing life.\n\nRoll a number of d6s equal to 1 + half your level (rounded down). One target you touch regains that many hit points.",
     "paragraphs": [
       "Your touch restores ebbing life.",
-      "Roll a number of d6s equal to 1 + half your level (rounded down).",
-      "One target you touch regains that many hit points."
+      "Roll a number of d6s equal to 1 + half your level (rounded down). One target you touch regains that many hit points."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Cure Wounds",
+      "tier": 1,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Instant",
+      "range": "Close",
+      "page": 58
+    }
   },
   {
     "slug": "detect-magic",
@@ -84,12 +123,21 @@
     "duration": "Focus",
     "range": "Near",
     "rangeBand": "near",
-    "description": "You can sense the presence of magic within near range for the spell's duration. If you focus for two rounds, you discern its general properties. Full barriers block this spell.\n\nOn a natural 20 on the initial casting check, choose double range (12 squares) or immediately discern general properties. The chosen critical effect persists while you maintain Focus. Later Focus checks cannot grant or change critical effects.",
+    "description": "You can sense the presence of magic within near range for the spell's duration. If you focus for two rounds, you discern its general properties. Full barriers block this spell.",
     "paragraphs": [
-      "You can sense the presence of magic within near range for the spell's duration. If you focus for two rounds, you discern its general properties. Full barriers block this spell.",
-      "On a natural 20 on the initial casting check, choose double range (12 squares) or immediately discern general properties. The chosen critical effect persists while you maintain Focus. Later Focus checks cannot grant or change critical effects."
+      "You can sense the presence of magic within near range for the spell's duration. If you focus for two rounds, you discern its general properties. Full barriers block this spell."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Detect Magic",
+      "tier": 1,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Near",
+      "page": 58
+    }
   },
   {
     "slug": "feather-fall",
@@ -106,7 +154,17 @@
       "You may make an attempt to cast this spell when you fall.",
       "Your rate of descent slows so that you land safely on your feet."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Feather Fall",
+      "tier": 1,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Instant",
+      "range": "Self",
+      "page": 60
+    }
   },
   {
     "slug": "floating-disk",
@@ -118,11 +176,21 @@
     "duration": "1 hour",
     "range": "Near",
     "rangeBand": "near",
-    "description": "A Floating Disc joins the party if a slot is available, counting toward the maximum of 16. It has 20 gear slots and can equip only lanterns. It cannot move independently or block creatures. It stays still during combat, then follows its caster even through darkness. It lasts one hour of game time, including rest. It vanishes if its caster is dying or dead, dropping its contents. A natural 20 offers two discs or a two-hour duration.",
+    "description": "You create a floating, circular disk of force with a concave center. It can carry up to 20 gear slots. It hovers at waist level and automatically stays within near of you. It can’t cross over drop-offs or pits taller than a human.",
     "paragraphs": [
-      "A Floating Disc joins the party if a slot is available, counting toward the maximum of 16. It has 20 gear slots and can equip only lanterns. It cannot move independently or block creatures. It stays still during combat, then follows its caster even through darkness. It lasts one hour of game time, including rest. It vanishes if its caster is dying or dead, dropping its contents. A natural 20 offers two discs or a two-hour duration."
+      "You create a floating, circular disk of force with a concave center. It can carry up to 20 gear slots. It hovers at waist level and automatically stays within near of you. It can’t cross over drop-offs or pits taller than a human."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Floating Disk",
+      "tier": 1,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "10 rounds",
+      "range": "Near",
+      "page": 61
+    }
   },
   {
     "slug": "hold-portal",
@@ -138,7 +206,17 @@
     "paragraphs": [
       "You magically hold a portal closed for the duration. A creature must make a successful STR check vs. your spellcasting check to open the portal. The knock spell ends this spell."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Hold Portal",
+      "tier": 1,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "10 rounds",
+      "range": "Near",
+      "page": 62
+    }
   },
   {
     "slug": "holy-weapon",
@@ -150,12 +228,21 @@
     "duration": "5 rounds",
     "range": "Close",
     "rangeBand": "close",
-    "description": "One weapon you touch is imbued with a sacred blessing.\n\nThe weapon becomes magical and has +1 to attack and damage rolls for the duration.",
+    "description": "One weapon you touch is imbued with a sacred blessing. The weapon becomes magical and has +1 to attack and damage rolls for the duration.",
     "paragraphs": [
-      "One weapon you touch is imbued with a sacred blessing.",
-      "The weapon becomes magical and has +1 to attack and damage rolls for the duration."
+      "One weapon you touch is imbued with a sacred blessing. The weapon becomes magical and has +1 to attack and damage rolls for the duration."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Holy Weapon",
+      "tier": 1,
+      "classes": [
+        "priest"
+      ],
+      "duration": "5 rounds",
+      "range": "Close",
+      "page": 62
+    }
   },
   {
     "slug": "light",
@@ -172,7 +259,18 @@
     "paragraphs": [
       "One object you touch glows with bright, heatless light, illuminating out to a near distance for 1 hour of real time."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Light",
+      "tier": 1,
+      "classes": [
+        "priest",
+        "wizard"
+      ],
+      "duration": "1 hour real time",
+      "range": "Close",
+      "page": 64
+    }
   },
   {
     "slug": "mage-armor",
@@ -184,11 +282,21 @@
     "duration": "10 rounds",
     "range": "Self",
     "rangeBand": "self",
-    "description": "An invisible layer of magical force protects your vitals. Your armor class becomes 14 (18 on a critical spellcasting check) for the spell's duration.",
+    "description": "An invisible layer of magical force protects your vitals. Your armor class becomes 14 (18 on a critical spellcasting check) for the spell’s duration.",
     "paragraphs": [
-      "An invisible layer of magical force protects your vitals. Your armor class becomes 14 (18 on a critical spellcasting check) for the spell's duration."
+      "An invisible layer of magical force protects your vitals. Your armor class becomes 14 (18 on a critical spellcasting check) for the spell’s duration."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Mage Armor",
+      "tier": 1,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "10 rounds",
+      "range": "Self",
+      "page": 64
+    }
   },
   {
     "slug": "magic-missile",
@@ -211,7 +319,17 @@
         "display": "1d4",
         "context": "A glowing bolt of force streaks from your open hand, dealing 1d4 damage to one target."
       }
-    ]
+    ],
+    "rulebook": {
+      "name": "Magic Missile",
+      "tier": 1,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Instant",
+      "range": "Far",
+      "page": 65
+    }
   },
   {
     "slug": "shield-of-faith",
@@ -227,7 +345,17 @@
     "paragraphs": [
       "A protective force wrought of your holy conviction surrounds you. You gain a +2 bonus to your armor class for the duration."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Shield Of Faith",
+      "tier": 1,
+      "classes": [
+        "priest"
+      ],
+      "duration": "5 rounds",
+      "range": "Self",
+      "page": 70
+    }
   },
   {
     "slug": "sleep",
@@ -239,29 +367,51 @@
     "duration": "Instant",
     "range": "Near",
     "rangeBand": "near",
-    "description": "Living creatures of level 2 or less in a 7 by 7 square centered on the caster fall asleep. The caster is immune; eligible allies are affected. Walls and closed doors block the effect. Sleeping creatures are prone, cannot move or act, and have no line of sight. Injury or an adjacent creature spending an action wakes them.\n\nA natural 20 offers level 4 or less, or a 13 by 13 square.",
+    "description": "You weave a lulling spell that fills a near-sized cube extending from you. Living creatures in the area of effect fall into a deep sleep if they are LV 2 or less.\n\nVigorous shaking or being injured wakes them.",
     "paragraphs": [
-      "Living creatures of level 2 or less within a 7 by 7 square centered on the caster fall asleep. The caster is immune; eligible allies are affected. Walls and closed doors block the effect.",
-      "Sleeping creatures are prone, cannot act or move, and have no line of sight. Injury or an adjacent creature spending an action wakes them. Standing afterward costs half their movement.",
-      "A natural 20 offers level 4 or less, or a 13 by 13 square."
+      "You weave a lulling spell that fills a near-sized cube extending from you. Living creatures in the area of effect fall into a deep sleep if they are LV 2 or less.",
+      "Vigorous shaking or being injured wakes them."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Sleep",
+      "tier": 1,
+      "classes": [
+        "wizard"
+      ],
+      "duration": "Instant",
+      "range": "Near",
+      "page": 71
+    }
   },
   {
     "slug": "protection-from-evil",
     "name": "Protection from Evil",
     "tier": 1,
-    "classes": ["priest", "wizard"],
+    "classes": [
+      "priest",
+      "wizard"
+    ],
     "duration": "Focus",
     "range": "Close",
     "rangeBand": "close",
-    "description": "While you maintain focus, a protective aura surrounds you. Chaotic beings within it have disadvantage on attacks and spellcasting; you are exempt. Creatures within the aura cannot be charmed, beguiled, possessed, compelled, or mind-controlled. A chaotic priest instead casts Protection from Good, affecting lawful and neutral beings.\n\nMaintain focus with a free spellcasting check each subsequent round, and immediately after damage or a distracting effect. An ordinary failed focus check ends the aura without losing the spell. A natural 1 applies normal critical failure rules.\n\nA natural 20 on the initial casting check doubles the aura to 10 feet while you maintain Focus. Later Focus checks cannot grant or change critical effects.",
+    "description": "For the spell’s duration, chaotic beings have disadvantage on attack rolls and hostile spellcasting checks against the target. These beings also can’t possess, compel, or beguile it.\n\nWhen cast on an already-possessed target, the possessing entity makes a CHA check vs. the last spellcasting check. On a failure, the entity is expelled.",
     "paragraphs": [
-      "While you maintain focus, a protective aura surrounds you. Chaotic beings within it have disadvantage on attacks and spellcasting; you are exempt. Creatures within the aura cannot be charmed, beguiled, possessed, compelled, or mind-controlled. A chaotic priest instead casts Protection from Good, affecting lawful and neutral beings.",
-      "Maintain focus with a free spellcasting check each subsequent round, and immediately after damage or a distracting effect. An ordinary failed focus check ends the aura without losing the spell. A natural 1 applies normal critical failure rules.",
-      "A natural 20 on the initial casting check doubles the aura to 10 feet while you maintain Focus. Later Focus checks cannot grant or change critical effects."
+      "For the spell’s duration, chaotic beings have disadvantage on attack rolls and hostile spellcasting checks against the target. These beings also can’t possess, compel, or beguile it.",
+      "When cast on an already-possessed target, the possessing entity makes a CHA check vs. the last spellcasting check. On a failure, the entity is expelled."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Protection From Evil",
+      "tier": 1,
+      "classes": [
+        "priest",
+        "wizard"
+      ],
+      "duration": "Focus",
+      "range": "Close",
+      "page": 68
+    }
   },
   {
     "slug": "turn-undead",
@@ -278,6 +428,16 @@
       "You rebuke undead creatures, forcing them to flee. You must present a holy symbol to cast this spell.",
       "Undead creatures within near of you must make a CHA check vs. your spellcasting check. If a creature fails by 10+ points and is equal to or less than your level, it is destroyed. Otherwise, on a fail, it flees from you for 5 rounds."
     ],
-    "damage": []
+    "damage": [],
+    "rulebook": {
+      "name": "Turn Undead",
+      "tier": 1,
+      "classes": [
+        "priest"
+      ],
+      "duration": "Instant",
+      "range": "Near",
+      "page": 72
+    }
   }
 ]
