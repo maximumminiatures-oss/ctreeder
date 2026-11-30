@@ -5,7 +5,7 @@ import math
 import re
 
 
-def validate_json(value, *, max_bytes=5 * 1024 * 1024):
+def validate_json(value, *, max_bytes=5 * 1024 * 1024, check_dice=True):
     if not isinstance(value, dict):
         raise ValueError("Request body must be a JSON object.")
     pending = [(value, 0)]
@@ -31,7 +31,7 @@ def validate_json(value, *, max_bytes=5 * 1024 * 1024):
             uuid_identifier = re.fullmatch(
                 r"(?:[A-Za-z][A-Za-z0-9_-]*-)?[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:-\d+)?",
                 item, flags=re.I)
-            if not uuid_identifier:
+            if check_dice and not uuid_identifier:
                 for dice_count in re.findall(r"(?<!\w)(\d+)d\d+(?=$|[^\w]|x\d)", item, flags=re.I):
                     if int(dice_count) > 100:
                         raise ValueError("Dice expressions may contain at most 100 dice.")

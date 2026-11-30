@@ -335,11 +335,15 @@ async function loadAngledWallImageMap() {
   return Object.fromEntries(entries.filter(([, image]) => image));
 }
 
-export async function preloadRendererAssets({ onProgress = () => {}, onRequiredReady = () => {} } = {}) {
+export async function preloadRendererAssets({ onProgress = () => {}, onRequiredReady = () => {}, optionalReady = Promise.resolve() } = {}) {
   artworkProgress = onProgress;
   const images = Promise.all(
     Object.entries(ASSET_PATHS).map(async ([key, src]) => [key, await loadImage(src)])
   ).then(Object.fromEntries).then(images=>{rendererAssets.images=images;rendererAssets.version=(rendererAssets.version||0)+1;rendererAssets.ready=true;onRequiredReady();return images;});
+  // Finish the required floor before optional art competes for connection bandwidth.
+  // The existing ready callback can paint immediately; optional fallbacks are unchanged.
+  await images;
+  await optionalReady;
   const doors = loadAssetImageMap(NEW_DOOR_KEYS);
   const decor = resolveAssetGroups({
     pillars: Promise.all(PILLAR_KEYS.map((key) => loadOptionalImage(`./assets/${key}.png`))),

@@ -84,3 +84,21 @@ nginx configuration and Git remote config to roll back; the prior static root
 remains in `/var/www/ctreeder.com/html`.
 
 Earlier release history: `docs/history/DIGITALOCEAN_RELEASES_BEFORE_MIGRATION.md`.
+
+## Deployment storage maintenance (November 30, 2026)
+
+The user requires storage checks and cleanup as part of every live-site update.
+The server is the DigitalOcean Droplet `ctr-portfolio-sd` at 157.230.143.58,
+hosting both ctreeder.com and ShadowSpawner. Check filesystem free space before
+and after deployment; inspect Docker build cache, images and logs separately.
+Run `bash scripts/maintain_host_storage.sh --clean-build-cache` after a successful
+deployment. It removes only unused build cache and retains a 1 GB cache target.
+Keep all running containers, tagged rollback images, database/Redis volumes,
+production secrets, protected backups and immutable frontend releases untouched.
+Never use system/image/volume prune as a substitute. If disk remains >=85% or
+free space is below 4 GiB, report the remaining consumers and arrange verified
+off-host archival before deleting any rollback image or backup. Cache is
+regenerable; private data and rollback history are not cache.
+Do not upload database dumps, saves, credentials or unreviewed historical images
+to the public GitHub repository or public registries. Review image contents and
+choose registry visibility before introducing off-host image storage.

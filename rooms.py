@@ -1,4 +1,4 @@
-from private_visibility import pack_private_visibility, unpack_private_visibility, ENCODING as FOG_ENCODING, HEADER as FOG_HEADER
+from private_visibility import validate_private_request, pack_private_visibility, unpack_private_visibility, ENCODING as FOG_ENCODING, HEADER as FOG_HEADER, ENCODINGS as FOG_ENCODINGS, accepts_float64
 """Host-owned dungeons, guest participation and authoritative game commands."""
 
 from copy import deepcopy
@@ -293,7 +293,7 @@ def room_view(db, room, member, *, include_state=True):
             view["state_json"]["visibility"] = {key: value for key, value in view["state_json"]["visibility"].items()
                 if key not in {"explorationMemory", "exploredLightPolygons", "exploredLightPolygonKeys"}}
         private = {key: value for key, value in (member.visibility_json or {}).items() if key != "_floors"}
-        view["viewer_visibility"] = pack_private_visibility(private) if request.headers.get(FOG_HEADER) == FOG_ENCODING else private
+        view["viewer_visibility"] = pack_private_visibility(private, allow_float64=accepts_float64(request.headers.get(FOG_HEADER))) if any(token.strip() in FOG_ENCODINGS for token in request.headers.get(FOG_HEADER, "").split(",")) else private
     return view
 
 
@@ -320,7 +320,8 @@ def cancel_group_action(room, reason):
 def body():
     if not request.is_json:
         raise ValueError("Content-Type must be application/json.")
-    return validate_json(request.get_json(silent=True))
+    data = request.get_json(silent=True)
+    return validate_private_request(data)
 
 
 def conflict():
@@ -482,7 +483,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             if "explorationMemory" in state.get("visibility", {}):
                 initial_visibility["explorationMemory"] = state["visibility"]["explorationMemory"]
             host = RoomMember(room_id=room.id, user_id=current_user.id, display_name=(current_user.display_name or current_user.username)[:80], role="host",
-                visibility_json=validate_viewer_visibility(pack_private_visibility(initial_visibility), normalized))
+                visibility_json=validate_viewer_visibility(pack_private_visibility(initial_visibility, allow_float64=accepts_float64(request.headers.get(FOG_HEADER))), normalized))
             db.add(host)
             db.flush()
             room.ownership_json = {character["id"]: host.id for character in normalized["characters"]}

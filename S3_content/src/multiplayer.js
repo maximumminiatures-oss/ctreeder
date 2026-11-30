@@ -1,4 +1,4 @@
-import { packPrivateVisibility, unpackPrivateVisibility, PRIVATE_VISIBILITY_ENCODING, PRIVATE_VISIBILITY_HEADER } from './private-visibility.js';
+import { packPrivateVisibility, unpackPrivateVisibility, PRIVATE_VISIBILITY_ENCODING, PRIVATE_VISIBILITY_ACCEPT, PRIVATE_VISIBILITY_HEADER } from './private-visibility.js';
 import { serializeDungeonState } from './persistence.js';
 import { apiFetch, readApiResponse } from './api.js';
 
@@ -50,13 +50,13 @@ async function performRoomRequest(id, action, body, method, options) {
   try {
     const response = await Promise.race([
       (async () => {
-        const packedBody = body?.viewer_visibility ? { ...body, viewer_visibility: await packPrivateVisibility(body.viewer_visibility) } : body;
+        const packedBody = body?.viewer_visibility ? { ...body, viewer_visibility: await packPrivateVisibility(body.viewer_visibility, { allowFloat64: true }) } : body;
         if (controller.signal.aborted) throw new DOMException('Aborted', 'AbortError');
         return apiFetch(path, {
         method: body === null ? 'GET' : method,
         signal: controller.signal,
         keepalive: options.keepalive === true,
-        headers: { [PRIVATE_VISIBILITY_HEADER]: PRIVATE_VISIBILITY_ENCODING },
+        headers: { [PRIVATE_VISIBILITY_HEADER]: PRIVATE_VISIBILITY_ACCEPT },
         ...(body === null ? {} : { body: JSON.stringify(packedBody) })
       }); })(),
       deadline

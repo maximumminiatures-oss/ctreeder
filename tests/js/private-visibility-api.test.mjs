@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { roomRequest } from '../../S3_content/src/multiplayer.js';
-import { packPrivateVisibility, unpackPrivateVisibility, PRIVATE_VISIBILITY_ENCODING as encoding, PRIVATE_VISIBILITY_HEADER as header } from '../../S3_content/src/private-visibility.js';
+import { packPrivateVisibility, unpackPrivateVisibility, PRIVATE_VISIBILITY_ENCODING as encoding, PRIVATE_VISIBILITY_ACCEPT as accept, PRIVATE_VISIBILITY_HEADER as header } from '../../S3_content/src/private-visibility.js';
 
 test('actual roomRequest compresses private fog, negotiates responses and preserves credentials/CSRF/no-store',async()=>{
  const value={floorLevel:1,explorationMemory:{version:1,routes:{'':{complete:{},partial:{'1,1':Array.from({length:2000},()=>[[[[1,1],[2,1],[1,2],[1,1]]]])},rooms:{},halls:{}}}}};
@@ -12,7 +12,7 @@ test('actual roomRequest compresses private fog, negotiates responses and preser
  };
  try{
   const response=await roomRequest('fixture','presence',{viewer_visibility:value});assert.deepEqual(response.viewer_visibility,value);
-  const {options}=calls[0];assert.equal(options.headers.get(header),encoding);assert.equal(options.headers.get('X-CSRFToken'),'disposable-test-token');
+  const {options}=calls[0];assert.equal(options.headers.get(header),accept);assert.equal(options.headers.get('X-CSRFToken'),'disposable-test-token');
   assert.equal(options.credentials,'same-origin');assert.equal(options.cache,'no-store');
   const wire=JSON.parse(options.body).viewer_visibility;assert.equal(wire.encoding,encoding);assert.deepEqual(await unpackPrivateVisibility(wire),value);assert.equal(JSON.stringify(value),before);
   globalThis.fetch=async()=>Response.json({viewer_visibility:{exploredEver:['1,1']}});

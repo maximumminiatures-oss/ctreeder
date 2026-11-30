@@ -1,6 +1,8 @@
 """Immutable ShadowSpawner static releases; no runtime/bundling dependencies."""
 from __future__ import annotations
 import argparse,hashlib,json,os,re,shutil,tempfile
+from html import escape
+from html.parser import HTMLParser
 from pathlib import Path,PurePosixPath
 
 FORMAT=1
@@ -44,6 +46,39 @@ def validate_graph(files):
      elif part!='.':parts.append(part)
     if '/'.join(parts) not in available:raise ValueError(f'Missing release import: {name}: {ref}')
    if re.search(r'[\'"]/site/(?:src|data|spells)/',text):raise ValueError(f'Absolute static reference bypasses release base: {name}')
+
+def startup_module_preloads(files):
+ """Only static dependencies of the actual HTML module entries; never lazy code.
+ Query/fragment suffixes are preserved so preloads share the browser module map.
+ """
+ available=dict(files)
+ class Entries(HTMLParser):
+  def __init__(self):super().__init__();self.urls=[]
+  def handle_starttag(self,tag,attrs):
+   a=dict(attrs)
+   if tag=='script' and a.get('type')=='module' and a.get('src','').startswith('./'):self.urls.append(a['src'])
+ parser=Entries();parser.feed(available['index.html'].decode('utf-8-sig'))
+ def resolve(owner,ref):
+  path=ref.split('?',1)[0].split('#',1)[0];suffix=ref[len(path):]
+  parts=list(PurePosixPath(owner).parent.parts)
+  for part in path.split('/'):
+   if part=='..':
+    if not parts:raise ValueError('Module preload escapes release.')
+    parts.pop()
+   elif part not in {'','.'}:parts.append(part)
+  return '/'.join(parts)+suffix
+ entries={resolve('index.html',url)for url in parser.urls};pending=list(entries);seen=set()
+ while pending:
+  url=pending.pop()
+  if url in seen:continue
+  seen.add(url);name=url.split('?',1)[0].split('#',1)[0]
+  if name not in available:raise ValueError('Missing HTML module entry: '+name)
+  if Path(name).suffix not in {'.js','.mjs'}:continue
+  for ref in IMPORT.findall(available[name].decode('utf-8-sig')):
+   target=resolve(name,ref)
+   if target not in seen:pending.append(target)
+ return sorted(seen-entries)
+
 
 def rewrite_art_urls(text,mount,asset_id,fonts):
  base=mount+'_assets/'+asset_id+'/'
@@ -124,7 +159,7 @@ def build_release(source,output,mount='/site/',activate=False):
  files=public_files(source);validate_graph(files)
  inputs={name:{'sha256':sha(data),'bytes':len(data)} for name,data in files}
  if public_files(source)!=files:raise ValueError('Source changed during build; retry from a stable snapshot.')
- release=sha(canonical({'format':FORMAT,'recipe':'shared-art-v1','mount':mount,'inputs':inputs}))[:24]
+ release=sha(canonical({'format':FORMAT,'recipe':'shared-art-modulepreload-v2','mount':mount,'inputs':inputs}))[:24]
  art={name:data for name,data in files if name.startswith('assets/') or Path(name).suffix.lower() in {'.ttf','.woff','.woff2','.ico'}}
  art_info={name:inputs[name] for name in art}
  asset_id=sha(canonical(art_info))[:24];fonts=[name for name in art if '/' not in name]
@@ -134,6 +169,10 @@ def build_release(source,output,mount='/site/',activate=False):
  base=f'<base href="{mount}_releases/{release}/" data-sd-release="{release}" />'
  html,count=re.subn(r'(<head(?:\s[^>]*)?>)',lambda m:m.group(1)+'\n    '+base,html,count=1,flags=re.I)
  if count!=1:raise ValueError('Expected one HTML head element.')
+ hints=startup_module_preloads(files)
+ links='\n'.join('    <link rel="modulepreload" href="./'+escape(url,quote=True)+'" />' for url in hints)
+ html,count=re.subn(r'</head\s*>',lambda match:links+'\n  '+match.group(0),html,count=1,flags=re.I)
+ if count!=1:raise ValueError('Expected one closing HTML head element.')
  payload['index.html']=html.encode()
  manifest={'format':FORMAT,'release':release,'mount':mount,'artwork':{'id':asset_id,'files':art_info},'inputs':inputs,'files':{name:{'sha256':sha(data),'bytes':len(data)} for name,data in payload.items()}}
  if output.exists() and any(p.name not in {'_releases','_assets','index.html','release.json'} for p in output.iterdir()):raise ValueError('Output must be a dedicated frontend build directory.')
@@ -167,7 +206,7 @@ def build_release(source,output,mount='/site/',activate=False):
     shutil.rmtree(staging)
   verify_release(output,release)
  if activate:activate_release(output,release)
- return {'release':release,'files':len(payload),'bytes':sum(map(len,payload.values())),'sourceBytes':sum(len(data) for _,data in files),'activated':activate,'mount':mount,'artwork':asset_id}
+ return {'release':release,'files':len(payload),'bytes':sum(map(len,payload.values())),'sourceBytes':sum(len(data) for _,data in files),'activated':activate,'mount':mount,'artwork':asset_id,'preloadedModules':len(hints)}
 
 def main():
  parser=argparse.ArgumentParser(description=__doc__)

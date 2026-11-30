@@ -1,3 +1,4 @@
+import { renderSpellDetailView } from '../../S3_content/src/spell-detail-view.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -27,7 +28,8 @@ test('printed duration and name corrections do not overwrite operational duratio
 test('the actual popup renders every printed entry without mutating any spell record',()=>{
  const dom=new JSDOM('<body></body>'),document=dom.window.document;
  const ui=Object.fromEntries(['spellDetailModal','spellDetailTitle','spellDetailMeta','spellDetailDuration','spellDetailRange','spellDetailBody'].map(k=>[k,document.createElement('div')]));
- const context=vm.createContext({document,ui,SERVER_RUNTIME:false,state:{},getCurrentCharacter:()=>null,getActiveCharacter:()=>null,getSpellKey:s=>s.name.toLowerCase(),isCharacterSpellFailed:()=>false,spellLockRemaining:()=>0});
+ const unused=Object.fromEntries(['canControlCharacter', 'isCombatActive', 'restInProgress', 'performPenance', 'canReceiveHealing', 'canTouchCharacter', 'getSpellCastingDc', 'isCharacterAbleToAct', 'isMagicSuppressed', 'performMagicGearAction', 'performSpellCast', 'appendDamageAwareText', 'characterHasSpellCastingAdvantage', 'wizardCastingMode'].map(name=>[name,()=>null]));
+ const context=vm.createContext({...unused,renderSpellDetailView,document,ui,SERVER_RUNTIME:false,state:{},getCurrentCharacter:()=>null,getActiveCharacter:()=>null,getSpellKey:s=>s.name.toLowerCase(),isCharacterSpellFailed:()=>false,spellLockRemaining:()=>0});
  const main=fs.readFileSync(new URL('S3_content/src/main.js',root),'utf8');vm.runInContext(main.slice(main.indexOf('function renderSpellDetail('),main.indexOf('function createSpellButton(')),context);
  try{for(const spell of spells){
   const before=JSON.stringify(spell);context.renderSpellDetail(spell,null,{readOnly:true});

@@ -17,7 +17,7 @@ window.__mixed={
   const m=state.visibility.explorationMemory;
   return {snapshot:__long.snapshot(),worldBytes:__long.serializedBytes(),fogBytes:new Blob([JSON.stringify(m)]).size,partialTiles:Object.values(m.routes).reduce((n,r)=>n+Object.keys(r.partial).length,0),completeTiles:Object.values(m.routes).reduce((n,r)=>n+Object.keys(r.complete).length,0)};
  },
- saveReload:()=>{const start=performance.now(),before=JSON.stringify(__mixed.physical()),saved=__long.captureSession();__long.restoreSession(saved);if(JSON.stringify(__mixed.physical())!==before)throw Error('Save/load changed physical state');return {ms:performance.now()-start,bytes:JSON.stringify(saved.world).length};},
+ saveReload:async()=>{const start=performance.now(),before=JSON.stringify(__mixed.physical()),saved=__long.captureSession();await loadSelectedRun({id:'autosave',state_json:saved.world});if(JSON.stringify(__mixed.physical())!==before)throw Error('Save/load changed physical state');return {ms:performance.now()-start,bytes:JSON.stringify(saved.world).length,restorePath:'production loadSelectedRun; snapshot supplied by fixture'};},
  startCombat:async()=>{
   while(localWaterMotions.size)await longFrame();
   __mixed.randomBefore=Math.random;Math.random=()=>.61;

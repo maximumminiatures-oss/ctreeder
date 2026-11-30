@@ -1,3 +1,4 @@
+import { renderSpellDetailView } from './spell-detail-view.js';
 import {printedEquipmentUnitValue} from './treasure.js';
 import {dropFromCeiling} from './ceiling-movement.js';
 import {monsterAttackDamageSource} from './monster-attacks.js';
@@ -10,7 +11,7 @@ import {isOnCeiling,willUseCeiling,commitWaterMovement,quenchImmersedEffects,mod
 import { recordAutosaveStep, createAutosaveCoordinator } from './autosave.js';
 import { saveAutosave, restoreAutosaveRoom } from './persistence.js';
 import { characterViewSignature } from './character-view-cache.js';
-import { serializeExplorationMemory, hydrateExplorationMemory } from './exploration-memory.js';
+import { serializeExplorationMemory, hydrateExplorationMemory, reuseExplorationComputationCache } from './exploration-memory.js';
 import { DEFAULT_LIGHT_RADIUS, MAX_SEARCH_MODIFIER, MIN_SEARCH_MODIFIER, TILE_SIZE_PX, TILE_TYPES } from "./constants.js";
 import { loadLocalJson } from './data-loader.js';
 import { formatRulesMessage } from './rules-message.js';
@@ -12930,95 +12931,16 @@ function closeSpellcastingMenu() {
   [...ui.charactersList.children].find(card => card.dataset.characterId === id)?.querySelector('.spellcasting-menu-button')?.focus();
 }
 
-function renderSpellDetail(spell, character, { scrollIndex = null, readOnly = false, returnToSpellList = false } = {}) {
+function renderSpellDetail(spell, character, options = {}) {
   if (SERVER_RUNTIME) return;
-  ui.spellDetailModal.dataset.returnToSpellList = String(returnToSpellList);
-  ui.spellDetailModal.classList.toggle('is-advancement-preview', readOnly);
-  const currentCharacter = getCurrentCharacter(character) || getActiveCharacter(state);
-  const previousTarget = ui.spellDetailModal.dataset.characterId === currentCharacter?.id && ui.spellDetailModal.dataset.spellKey === getSpellKey(spell)
-    ? ui.spellDetailBody.querySelector('select')?.value : null;
-  ui.spellDetailModal.dataset.characterId = currentCharacter?.id || '';
-  ui.spellDetailModal.dataset.spellKey = getSpellKey(spell);
-  const fromScroll = Number.isInteger(scrollIndex);
-  const failed = !fromScroll && isCharacterSpellFailed(currentCharacter, spell);
-  // Printed reference copy is independent of operational duration/range and effects.
-  const printed = spell.rulebook || spell;
-  ui.spellDetailTitle.textContent = printed.name.toUpperCase();
-  ui.spellDetailTitle.classList.toggle("is-spell-lost", failed);
-  ui.spellDetailMeta.textContent = `Tier ${printed.tier}, ${printed.classes.join(", ")}${spell.implementationStatus === 'unfinished' ? ' | Unfinished' : ''}`;
-  ui.spellDetailDuration.textContent = printed.duration || "Unknown";
-  ui.spellDetailRange.textContent = printed.range || "Unknown";
-  ui.spellDetailBody.innerHTML = "";
-  const lockRemaining = spellLockRemaining(currentCharacter, getSpellKey(spell));
-  if (lockRemaining > 0) {
-    const note = document.createElement('p');
-    note.textContent = `Mind wound: ${Math.ceil(lockRemaining / (60 * 60 * 1000))} in-game hours remain. A successful rest is also required.`;
-    ui.spellDetailBody.append(note);
-  }
-
-  if (!readOnly && failed && currentCharacter?.spellPenance?.[getSpellKey(spell)]) {
-    const penance = document.createElement('button');
-    penance.type = 'button';
-    penance.textContent = currentCharacter.spellPenance[getSpellKey(spell)].paid ? 'Penance Paid; Rest Required' : 'Sacrifice 5 Gold';
-    penance.disabled = currentCharacter.spellPenance[getSpellKey(spell)].paid || !canControlCharacter(currentCharacter) || isCombatActive() || restInProgress(state);
-    penance.addEventListener('click', () => performPenance(currentCharacter, getSpellKey(spell)));
-    ui.spellDetailBody.append(penance);
-  }
-
-  if (!readOnly && !failed && currentCharacter) {
-    const castActions = document.createElement("div");
-    castActions.className = "spell-detail-actions";
-    let targetPicker = null;
-    if (getSpellKey(spell) === 'cure wounds') {
-      const label = document.createElement('label');
-      label.textContent = 'Heal: ';
-      targetPicker = document.createElement('select');
-      targetPicker.setAttribute('aria-label', 'Cure Wounds target');
-      const targets = state.characters.filter(target => canReceiveHealing(target) && canTouchCharacter(state, currentCharacter, target));
-      for (const target of targets) {
-        const option = document.createElement('option');
-        option.value = target.id;
-        option.textContent = `${target.name}${target.id === currentCharacter.id ? ' (self)' : ''}: ${target.hp}/${target.maxHitPoints} HP`;
-        targetPicker.append(option);
-      }
-      if (targets.some(target => target.id === previousTarget)) targetPicker.value = previousTarget;
-      label.append(targetPicker);
-      castActions.append(label);
-    }
-    const castButton = document.createElement("button");
-    castButton.type = "button";
-    castButton.className = "spell-cast-button";
-    const wand = fromScroll && currentCharacter.gear[scrollIndex]?.magic?.kind === 'wand';
-    castButton.textContent = fromScroll ? wand ? 'Use Wand' : 'Read Scroll' : 'Cast';
-    castButton.title = `Cast ${spell.name} against DC ${getSpellCastingDc(spell)}`;
-    castButton.disabled = !canControlCharacter(currentCharacter) || !isCharacterAbleToAct(currentCharacter) || Boolean(currentCharacter.pendingSpell) ||
-      (wand && (currentCharacter.gear[scrollIndex]?.magic?.disabledUntilRest || isMagicSuppressed(currentCharacter.gear[scrollIndex]))) ||
-      (getSpellKey(spell) === 'feather fall' && !currentCharacter.pendingFall) ||
-      (isCombatActive() && state.combat.actionUsed) || (targetPicker && !targetPicker.options.length);
-    castButton.addEventListener("click", () => fromScroll ? performMagicGearAction(wand ? 'read_wand' : 'read_scroll', currentCharacter, scrollIndex, targetPicker?.value) : performSpellCast(currentCharacter, spell, targetPicker?.value));
-    castActions.append(castButton);
-    ui.spellDetailBody.append(castActions);
-  }
-
-  spell.paragraphs.forEach((paragraph) => {
-    const item = document.createElement("p");
-    item.className = "spell-reference-paragraph";
-    if (readOnly || getSpellKey(spell) === 'magic missile') item.textContent = paragraph;
-    else appendDamageAwareText(item, paragraph, {
-      references: (spell.damage || []).filter((reference) => paragraph.includes(reference.expression) || reference.context.includes(reference.expression)),
-      preferDeathLabel: true,
-      sourceLabel: spell.name
-    });
-    ui.spellDetailBody.append(item);
+  return renderSpellDetailView(spell, character, options, {
+    document, ui, state, getCurrentCharacter,
+    getActiveCharacter, getSpellKey, isCharacterSpellFailed, spellLockRemaining,
+    canControlCharacter, isCombatActive, restInProgress, performPenance,
+    canReceiveHealing, canTouchCharacter, getSpellCastingDc, isCharacterAbleToAct,
+    isMagicSuppressed, performMagicGearAction, performSpellCast, appendDamageAwareText,
+    characterHasSpellCastingAdvantage, wizardCastingMode,
   });
-  if (currentCharacter && characterHasSpellCastingAdvantage(currentCharacter, spell)) {
-    const advantageNote = document.createElement("p");
-    advantageNote.className = "spell-advantage-note";
-    advantageNote.textContent = wizardCastingMode(currentCharacter, Number(spell.tier), true).doubleRoll
-      ? 'You have advantage on casting this spell.' : 'Advantage and mishap disadvantage cancel: roll normally.';
-    ui.spellDetailBody.append(advantageNote);
-  }
-  ui.spellDetailModal.hidden = false;
 }
 
 function createSpellButton(spellName, options = {}) {
@@ -14601,7 +14523,9 @@ async function loadSelectedRun(run) {
     }
     if (isSharedRoom()) await leaveSharedRoom();
     const loaded = await (run.state_json ? Promise.resolve(run) : loadRun(run.id));
-    state = hydrateDungeonState(loaded.state_json);
+    const restoredState = hydrateDungeonState(loaded.state_json);
+    reuseExplorationComputationCache(state, restoredState);
+    state = restoredState;
     restoreMonsterSpellStats(state,shadowdarkContent?.monsters);
     state.run.id = loaded.id === 'autosave' ? null : loaded.id;
     state.run.name = normalizeSaveName(loaded.name || state.run.name);
@@ -16735,7 +16659,7 @@ function startClock() {
 
 let artworkLoading = false;
 let artworkReady = false;
-async function loadDungeonArtwork() {
+async function loadDungeonArtwork({ optionalReady } = {}) {
   if (artworkLoading) return false;
   artworkLoading=true;
   const root=document.getElementById('artwork-loading'),text=document.getElementById('artwork-loading-text'),retry=document.getElementById('artwork-retry');
@@ -16744,7 +16668,7 @@ async function loadDungeonArtwork() {
   let acceptingProgress=true;
   try {
     let progress;
-    await preloadRendererAssets({onProgress:value=>{
+    await preloadRendererAssets({optionalReady,onProgress:value=>{
       progress=value;if(acceptingProgress && text)text.textContent='Loading dungeon artwork: '+value.loaded+' loaded'+(value.failed?', '+value.failed+' unavailable':'')+'.';
     },onRequiredReady:()=>{if(state)render();}});
     if(text)text.textContent=progress?.failed?'Dungeon artwork loaded; '+progress.failed+' optional images unavailable.':'Dungeon artwork ready.';
@@ -16769,7 +16693,9 @@ async function initialize() {
     renderMultiplayerUi();
   }).catch(() => {});
   document.getElementById('artwork-retry')?.addEventListener('click',()=>{void loadDungeonArtwork();});
-  const assetsReady = loadDungeonArtwork();
+  let allowOptionalArtwork;
+  const optionalReady = new Promise(resolve => { allowOptionalArtwork = resolve; });
+  const assetsReady = loadDungeonArtwork({ optionalReady });
   hookInputEvents();
   hookMapViewportInteractions();
   ui.seedInput.value = `${createRandomDungeonSeed()}`;
@@ -16783,7 +16709,8 @@ async function initialize() {
   window.addEventListener("resize", syncSidebarWidth);
   window.addEventListener('resize', () => { if (state) requestAnimationFrame(() => { syncTurnCard(); clampTurnCard(); }); });
   startClock();
-  const [artworkLoaded] = await Promise.all([assetsReady, generateAndRender()]);
+  const generated = generateAndRender().finally(allowOptionalArtwork);
+  const [artworkLoaded] = await Promise.all([assetsReady, generated]);
   render();
   if (!artworkLoaded && !artworkReady) setStatus("Dungeon artwork is incomplete. Use Retry Artwork to try again.");
   restoreRoomFromUrlIfPresent();

@@ -136,3 +136,62 @@ The earlier narrow-release boundary above remains historical. No unused-asset
 archive or private fixture/database is included. Account autosaves require the
 additive owner-role migration in scripts/migrate.py before the new app starts.
 Private exploration transport and all existing visibility rules remain separate.
+
+
+## November 30 startup, bounded extraction and transport follow-up
+
+The release recipe is now `shared-art-modulepreload-v2`. It emits preload hints
+for only the static import graph reachable from the HTML module entries, retaining
+exact query strings and excluding lazy/unrelated modules. Existing immutable
+releases, FORMAT 1 verification and rollback remain supported. No rule tables or
+spell-reference entries are changed by this follow-up.
+
+The required 648x432 floor loads before optional artwork enters the image queue.
+Optional art also waits until the initial world is generated. Existing progress,
+retry, fallbacks and 45-second per-started-image deadlines remain. Original TTF
+fonts remain available; CSS prefers lossless WOFF2 copies. The combined font
+transfer drops from 345,120 to 148,500 bytes. `scripts/build_web_fonts.py` rebuilds
+and verifies all outlines, metrics, character mappings and hints, using optional
+authoring-only `fonttools[woff]==4.69.1`. No runtime font dependency is added.
+
+`spell-detail-view.js` owns the spell detail DOM presentation, with explicit
+services supplied by the existing main.js wrapper. Its frozen comparison fixture
+checks all 85 entries and action callbacks. This is the first bounded extraction,
+not a reorganization of the entire Rules or Sheets domains.
+
+`reuseExplorationComputationCache` carries at most the existing 256 observation
+keys across a same-page account restore only when saved memory and all geometry
+inputs match by exact values. JSON key order is immaterial; point/ring order and
+numbers must match. It transfers no visibility or exploration geometry. Current
+visibility is recalculated. Cold page loads and different snapshots retain the
+ordinary calculation path; this does not claim to solve every numerical union
+edge case. A broader union-preservation experiment was rejected after worse
+performance and much larger memory.
+
+### Negotiated Float64 fallback
+
+The default `sd-private-fog-gzip-v1` remains. Clients may advertise both v1 and
+`sd-private-fog-f64-gzip-v2` in X-ShadowSpawner-Visibility-Encoding. Only if v1
+exceeds the unchanged 1 MiB wire cap may a capable peer receive/use v2. It stores
+partial-cell coordinates as little-endian IEEE Float64 before gzip, preserving
+every coordinate, polygon, hole, route, completion flag and ring order. No
+rounding, geometry simplification, visibility inference or exploration truncation
+occurs. Small payloads and legacy clients retain their existing behavior.
+
+`private-visibility-binary.js` and `private_visibility_binary.py` own this transport
+container. Both enforce structural and allocation bounds before reconstruction.
+The outer request remains bounded, the decoded container and expanded JSON each
+remain <=5 MiB, the expanded node budget remains 500,000, and ordinary server
+map/ring/dice/schema validation still runs on decoded data. Only opaque compressed
+base64 is excluded from dice-expression scanning; other request fields and decoded
+strings retain those checks. Unknown encodings, invalid sizes, counts, duplicate
+paths, unsafe keys and non-finite coordinates fail explicitly.
+
+Deploy the backend supporting both encodings before activating the new frontend;
+do not activate v2-capable frontend against an older backend. No schema migration
+is needed. Run transport interoperability, malformed-input, account and host/guest
+checks using a disposable database. Keep private fixtures and screenshots outside
+Git and outside public build inputs.
+
+Storage checks and bounded cache cleanup are required at every update; follow
+[STORAGE_MAINTENANCE.md](STORAGE_MAINTENANCE.md). Immutable releases are retained.

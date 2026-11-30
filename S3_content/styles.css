@@ -8,14 +8,14 @@
 
 @font-face {
   font-family: "JBlack";
-  src: url("./JBLACK.TTF") format("truetype");
+  src: url("./JBLACK.woff2") format("woff2"), url("./JBLACK.TTF") format("truetype");
   font-weight: normal;
   font-style: normal;
 }
 
 @font-face {
   font-family: "Tagesschrift";
-  src: url("./Tagesschrift-Regular.ttf") format("truetype");
+  src: url("./Tagesschrift-Regular.woff2") format("woff2"), url("./Tagesschrift-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;

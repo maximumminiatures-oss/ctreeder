@@ -33,6 +33,7 @@ from authlib.integrations.flask_client import OAuth
 from flask_wtf.csrf import CSRFProtect, CSRFError, generate_csrf
 from room_models import GameRoom, RoomMember, RoomInvite, RoomCommand, SaveCheckpoint
 from validation import validate_json, validate_state
+from private_visibility import validate_private_request
 from storage_limits import storage_available, STORAGE_FULL
 from party_persistence import SavedParty, register_party_routes, with_lineage, character_lineage
 from import_capacity import ImportBusyError, import_slot
@@ -207,7 +208,8 @@ def validate_request_boundary():
         try:
             if not request.is_json:
                 raise ValueError("Content-Type must be application/json.")
-            validate_json(request.get_json(silent=True))
+            validator = validate_private_request if request.path.startswith("/api/rooms/") else validate_json
+            validator(request.get_json(silent=True))
         except (ValueError, RecursionError, OverflowError) as exc:
             return {"error": "invalid_json", "message": str(exc)}, 400
 

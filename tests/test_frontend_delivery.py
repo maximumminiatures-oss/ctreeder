@@ -51,4 +51,17 @@ class Releases(unittest.TestCase):
  def test_absolute_static_escape_rejected(self):
   self.put('src/main.js',"const url='/site/data/rules.json';")
   with self.assertRaisesRegex(ValueError,'bypasses'):m.build_release(self.src,self.out)
+ def test_startup_preloads_preserve_urls_cycles_and_lazy_boundaries(self):
+  self.put('src/main.js',"import {x} from './rules.js?edition=one'; const lazy=()=>import('./lazy.js');")
+  self.put('src/rules.js',"export {x} from './nested/leaf.js';")
+  self.put('src/nested/leaf.js',"import '../rules.js?edition=one'; export const x=1;")
+  self.put('src/lazy.js','export const lazy=true;')
+  self.put('src/unused.js','export const unrelated=true;')
+  self.assertEqual(m.startup_module_preloads(m.public_files(self.src)),['src/nested/leaf.js','src/rules.js?edition=one'])
+  a=m.build_release(self.src,self.out,activate=True);html=(self.out/'index.html').read_text()
+  self.assertEqual(a['preloadedModules'],2)
+  self.assertIn('rel="modulepreload" href="./src/rules.js?edition=one"',html)
+  self.assertNotIn('modulepreload" href="./src/lazy.js',html)
+  self.assertNotIn('modulepreload" href="./src/unused.js',html)
+  self.assertEqual((self.out/'_releases'/a['release']/'src/main.js').read_bytes(),(self.src/'src/main.js').read_bytes())
 if __name__=='__main__':unittest.main()

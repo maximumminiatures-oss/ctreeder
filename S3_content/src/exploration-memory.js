@@ -201,6 +201,37 @@ export function serializeExplorationMemory(memory, state = null) {
   return saved;
 }
 
+// JSON object-key order is transport formatting, not a geometric difference.
+function sameJsonValue(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a)) return a.length === b.length && a.every((value, index) => sameJsonValue(value, b[index]));
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every(key => Object.hasOwn(b, key) && sameJsonValue(a[key], b[key]));
+}
+
+/** Reuse only bounded computation keys when loading the identical physical floor
+ * and exact exploration snapshot in the same page. This never copies geometry,
+ * restores visibility, or suppresses calculation for a changed observation.
+ */
+export function reuseExplorationComputationCache(previousState, nextState) {
+  const previous = previousState?.visibility?.explorationMemory;
+  const next = nextState?.visibility?.explorationMemory;
+  const seen = previous && processing.get(previous);
+  if (!seen?.size || !next || previous.version !== next.version ||
+      previousState.seed !== nextState.seed || previousState.level !== nextState.level ||
+      previousState.map?.width !== nextState.map?.width || previousState.map?.height !== nextState.map?.height ||
+      previousState.visibility.lightGeometryVersion !== nextState.visibility.lightGeometryVersion) return false;
+  // A changed wall mask, route layout, or saved boundary must take the cold path.
+  const geometry = state => [state.tiles, state.underpasses || [],
+    state.rooms || [], state.halls || [], (state.entities || []).filter(entity => entity.subtype === 'door')];
+  if (!sameJsonValue(geometry(previousState), geometry(nextState))) return false;
+  if (!sameJsonValue(serializeExplorationMemory(previous, previousState),
+      serializeExplorationMemory(next, nextState))) return false;
+  processing.set(next, new Map(seen));
+  return true;
+}
+
 export function ensureExplorationMemory(state) {
   if (state.visibility.explorationMemory?.version !== EXPLORATION_VERSION) {
     state.visibility.explorationMemory = createExplorationMemory();
