@@ -29,7 +29,7 @@ def validate_json(value, *, max_bytes=5 * 1024 * 1024, check_dice=True):
                 raise ValueError("A submitted text field is too long.")
             # Generated IDs can contain digit-d-digit UUID segments, not dice.
             uuid_identifier = re.fullmatch(
-                r"(?:[A-Za-z][A-Za-z0-9_-]*-)?[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:-\d+)?",
+                r"(?:[A-Za-z][A-Za-z0-9_-]*-)?[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:-\d+)?(?::f:\d{1,2})?",
                 item, flags=re.I)
             if check_dice and not uuid_identifier:
                 for dice_count in re.findall(r"(?<!\w)(\d+)d\d+(?=$|[^\w]|x\d)", item, flags=re.I):

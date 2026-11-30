@@ -98,3 +98,12 @@ def test_expanded_node_budget_is_checked_before_reconstructing_points():
     value=geometry();ring=[[1.1,1.1]]*45000
     value['explorationMemory']['routes']['']['partial']['1,1']=[[ring,ring,ring,ring]]
     with pytest.raises(ValueError,match='complex'):unpack_coordinates(pack_coordinates(value,LIMIT),LIMIT)
+
+
+def test_generated_follower_motion_ids_are_not_player_dice_expressions():
+    from validation import validate_json
+    identifier='123456d6-1234-4123-8123-123456789012'
+    for suffix in ['',':f:0',':f:15']:
+        assert validate_json({'id':identifier+suffix})
+    for expression in ['123456d6','123456d6:f:0','999d6 + 1']:
+        with pytest.raises(ValueError,match='100 dice'):validate_json({'expression':expression})
