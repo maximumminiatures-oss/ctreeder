@@ -16,7 +16,7 @@ import { CRYPT_ASSET_KEYS } from "./crypts.js";
 import { REVIEWED_ASSET_KEYS } from "./reviewed-layouts.js";
 import { visualTilePoint } from "./tile-positions.js";
 import { getReviewedTileRule, STATUE_ASSET_KEYS } from "./reviewed-tile-rules.js";
-import { doorRotationAngle, isBrokenDoor, isDoorPassable, isClosedSecretDoor, secretFoundMarkerRect } from './door-geometry.js';
+import { doorRotationAngle, isBrokenDoor, isDoorPassable, isClosedSecretDoor, secretFoundMarkerRect, secretDoorSpriteKeys } from './door-geometry.js';
 import { canMoveBetweenTiles } from './interactions.js';
 import { hasWizardEffect } from './wizard-mishaps.js';
 import { shredZones } from './arcane-effects.js';
@@ -1722,13 +1722,20 @@ function getSecretDoorRotationAngle(door) {
 }
 
 function getSecretDoorSpriteKey(door) {
-  const baseKey = /^door-secret-\d+$/i.test(String(door.doorSpriteId || ""))
-    ? door.doorSpriteId
-    : "door-secret-1";
-  if (door.doorState === DOOR_STATES.OPEN && rendererAssets.doors[`${baseKey}-open`]) {
-    return `${baseKey}-open`;
+  return secretDoorSpriteKeys(door)[door.doorState===DOOR_STATES.OPEN?'open':'closed'];
+}
+
+// The disguise is terrain artwork, not a revealed/interactive door. Fog still
+// determines which pixels can be seen; only discovery adds the found marker.
+function drawClosedSecretDoorDisguises(state,ctx){
+  for(const door of state.entities||[]){
+    if(door.subtype!=='door'||!isClosedSecretDoor(door))continue;
+    const image=rendererAssets.doors[secretDoorSpriteKeys(door).closed];
+    if(!image)continue;
+    const center=getDoorBoundaryCenter(door);
+    ctx.save();ctx.translate(center.x,center.y);ctx.rotate(getSecretDoorRotationAngle(door));
+    ctx.drawImage(image,-image.width/2,-image.height/2,image.width,image.height);ctx.restore();
   }
-  return baseKey;
 }
 
 function isSecretDoorFoundMarkVisible(state, door) {
@@ -2441,7 +2448,7 @@ function drawDungeonFrame(state, layers, options) {
     return;
   }
   const now = options.now ?? performance.now();
-  const secretWallKey = state.entities.filter(door => door.secret || door.isSecret).map(door => `${door.id}:${door.doorState}`).join('|');
+  const secretWallKey = state.entities.filter(door => door.secret || door.isSecret).map(door => `${door.id}:${door.doorState}:${door.doorSpriteId}:${door.wallSide}:${door.hallDirection}`).join('|');
 
   if (options.motionOnly !== true) {
     const previousTerrain = terrainFrames.get(topologyCtx);
@@ -2454,6 +2461,7 @@ function drawDungeonFrame(state, layers, options) {
       drawHandDrawnBackground(backgroundCtx, widthPx, heightPx);
       topologyCtx.clearRect(0, 0, widthPx, heightPx);
       drawHandDrawnTopology(state, topologyCtx);
+      drawClosedSecretDoorDisguises(state,topologyCtx);
       terrainFrames.set(topologyCtx, { secretWallKey, tiles: state.tiles, decor: state.decor, rooms: state.rooms,
         entities: state.entities, seed: state.seed, generation: state.generation, underpasses: state.underpasses,
         ready: rendererAssets.ready, assetVersion: rendererAssets.version, width: widthPx, height: heightPx });

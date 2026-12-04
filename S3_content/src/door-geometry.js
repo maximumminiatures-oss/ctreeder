@@ -45,11 +45,17 @@ export function doorRotationAngle(door) {
   return Math.abs(angle) > Math.PI / 2 ? Math.PI : 0;
 }
 
+export function secretDoorSpriteKeys(door){
+  const name=String(door?.doorSpriteId||'').trim();
+  const base=name.match(/(?:^|[\\/])(door-secret-[123])(?:-open)?(?:\.png)?$/i)?.[1]?.toLowerCase()||'door-secret-1';
+  return {closed:base,open:`${base}-open`};
+}
+
 export function doorLightSegments(door) {
   if (isBrokenDoor(door)) return [];
   const secret = door.secret === true || door.isSecret === true;
   const open = door.doorState === DOOR_STATES.OPEN;
-  const key = secret ? `${/^door-secret-[123]$/.test(door.doorSpriteId) ? door.doorSpriteId : 'door-secret-1'}${open ? '-open' : ''}` : `door-${open ? 'open' : 'closed'}`;
+  const key = secret ? secretDoorSpriteKeys(door)[open?'open':'closed'] : `door-${open ? 'open' : 'closed'}`;
   const rule = DOOR_LIGHT_RULES[key];
   if (!rule) return null;
   const center = secret ? doorBoundaryCenter(door) : { x: (door.x + .5) * TILE_SIZE_PX, y: (door.y + .5) * TILE_SIZE_PX };
