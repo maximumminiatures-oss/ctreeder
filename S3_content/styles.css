@@ -3351,3 +3351,10 @@ body :is(.controls-panel, .turn-card-layer) .character-card button.mini-command:
 #character-import-modal fieldset { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 10px; }
 #character-import-modal button { margin: 4px 4px 4px 0; }
 .import-zero-actions:not([hidden]) { display: inline-block; }
+
+.turn-card-drag-handle { align-self: flex-end; cursor: grab; touch-action: none; font-family: "Times New Roman", Georgia, serif; line-height: 1; padding: 2px 8px; }
+.turn-card-drag-handle:active { cursor: grabbing; }
+.sd-shop-row.is-unusable > span, .spellcasting-name.is-spell-unavailable, .spell-link-button.is-spell-unavailable { color: #777; }
+
+.combat-roll-message { position: absolute; z-index: 16; pointer-events: none; color: #111; background: #fffe; padding: 4px 8px; border-radius: 3px; line-height: 1.15; opacity: 1; transition: opacity 400ms ease; }
+.combat-roll-message.is-fading { opacity: 0; }

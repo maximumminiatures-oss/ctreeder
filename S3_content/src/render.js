@@ -1,3 +1,4 @@
+import {enemyPoisonedPartyMember} from './poison-allegiance.js';
 import { blindDungeonView } from './viewer-perception.js';
 import { drawFog, clipToFloorTiles, addShadowPolygonPath } from './fog-renderer.js';
 export { drawDarkvisionFog } from './fog-renderer.js';
@@ -1955,7 +1956,7 @@ function drawEntity(entity, ctx, state) {
         entity.impersonatedCharacter?.colorValue || (entity.hostile || ['combat','hostile'].includes(entity.attitude) ? '#be2d2d' : '#df9696');
       break;
     case ENTITY_TYPES.TREASURE:
-      ctx.fillStyle = "#e0bc2f";
+      ctx.fillStyle = entity.subtype==="unharvested-poison"?"#36aa50":"#e0bc2f";
       break;
     case ENTITY_TYPES.TRAP:
       ctx.fillStyle = "#a22dcf";
@@ -1967,9 +1968,10 @@ function drawEntity(entity, ctx, state) {
 
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  if (entity.type === ENTITY_TYPES.MONSTER && (isStealthed(entity) || isCreatureLocationKnown(state,entity) && !isMonsterCurrentlyVisible(state,entity))) {
+  if (entity.type === ENTITY_TYPES.MONSTER && (isInvisible(entity) || !isStealthed(entity) && isCreatureLocationKnown(state,entity) && !isMonsterCurrentlyVisible(state,entity))) {
     ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=3;ctx.stroke();
   } else ctx.fill();
+  if (entity.type === ENTITY_TYPES.MONSTER && isStealthed(entity) && !isInvisible(entity)) drawStealthMarker(ctx, cx, cy);
 }
 
 export function drawRopeBridges(state, ctx, image = rendererAssets.decor.ropeBridge) {
@@ -2112,6 +2114,25 @@ function drawPlayer(state, ctx) {
   ctx.restore();
 }
 
+function drawStealthMarker(ctx, cx, cy) {
+  const image = rendererAssets.decor.stealth;
+  const size = TILE_SIZE_PX * 0.74;
+  if (image) {
+    ctx.save();
+    ctx.globalAlpha *= 0.9;
+    ctx.drawImage(image, cx - size / 2, cy - size / 2, size, size);
+    ctx.restore();
+  } else {
+    ctx.strokeStyle = "#1f1f1f";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, TILE_SIZE_PX * 0.36, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
 function drawCharacterDot(character, ctx, isActive, state) {
   ctx.save();
   if (isIncorporeal(character)) ctx.globalAlpha *= .5;
@@ -2133,7 +2154,7 @@ function drawCharacterDot(character, ctx, isActive, state) {
   }
   ctx.beginPath();
   ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  if (isStealthed(character)) {
+  if (isInvisible(character)) {
     ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 6;
     ctx.beginPath(); ctx.arc(cx, cy, radius - 1.5, 0, Math.PI * 2); ctx.stroke();
   }
@@ -2148,7 +2169,7 @@ function drawCharacterDot(character, ctx, isActive, state) {
     ctx.stroke();
     ctx.restore();
   }
-  if (character.guarding && !isStealthed(character)) {
+  if (character.guarding && !isInvisible(character)) {
     ctx.strokeStyle = "#000000";
     ctx.lineWidth = 5;
     ctx.stroke();
@@ -2159,24 +2180,7 @@ function drawCharacterDot(character, ctx, isActive, state) {
     ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
     ctx.stroke();
   }
-  if (character.stealthed === true && !isStealthed(character)) {
-    const image = rendererAssets.decor.stealth;
-    const size = TILE_SIZE_PX * 0.74;
-    if (image) {
-      ctx.save();
-      ctx.globalAlpha *= 0.9;
-      ctx.drawImage(image, cx - size / 2, cy - size / 2, size, size);
-      ctx.restore();
-    } else {
-      ctx.strokeStyle = "#1f1f1f";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 3]);
-      ctx.beginPath();
-      ctx.arc(cx, cy, TILE_SIZE_PX * 0.36, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-  }
+  if (isStealthed(character) && !isInvisible(character)) drawStealthMarker(ctx, cx, cy);
   ctx.restore();
 }
 
@@ -2214,10 +2218,11 @@ export function drawMirrorImages(state, ctx, character) {
     ctx.globalAlpha *= token.opacity * (token.routeId ? UNDERPASS_OPACITY : 1);
     ctx.fillStyle = token.colorValue || '#174a9c';
     ctx.beginPath();
-    if (isStealthed(character)) {
+    if (isInvisible(character)) {
       ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 6;
       ctx.arc(cx, cy, TILE_SIZE_PX * .27 - 1.5, 0, Math.PI * 2); ctx.stroke();
     } else { ctx.arc(cx, cy, TILE_SIZE_PX * .27, 0, Math.PI * 2); ctx.fill(); }
+    if (isStealthed(character) && !isInvisible(character)) drawStealthMarker(ctx, cx, cy);
     ctx.restore();
   }
 }
@@ -2239,6 +2244,7 @@ function drawCharacters(state, ctx, { darkness = false } = {}) {
     return;
   }
   for (const character of characters) {
+    if(enemyPoisonedPartyMember(state,character)&&!isMonsterCurrentlyVisible(state,character)&&!isCreatureLocationKnown(state,character))continue;
     if (character.illusion?.kind === 'creature' &&
         !illusionCellVisible(state, character, Math.round(character.visualX ?? character.x), Math.round(character.visualY ?? character.y), darkness)) continue;
     if (state.viewerCharacterIds instanceof Set && !state.viewerCharacterIds.has(character.id) &&

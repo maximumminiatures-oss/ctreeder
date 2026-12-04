@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import {quenchImmersedEffects} from './water-rules.js';
 import { wakeCreature } from './conditions.js';
 import { abilityScoreModifier, setCharacterHp } from './characters.js';
@@ -153,6 +154,7 @@ function requestCritical(caster, focus) {
 }
 
 export function castFocusedSpell(state, caster, spell, options = {}) {
+  assertWizardSpellcasting(caster);
   spell = String(spell).trim().toLowerCase();
   if (!TARGETED_TIER_TWO_FOCUS.has(spell)) throw new Error('This module casts Acid Arrow, Detect Thoughts, and Hold Person.');
   if (!alive(caster)) throw new Error('The caster must be conscious.');

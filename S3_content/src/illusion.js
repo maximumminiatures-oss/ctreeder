@@ -1,3 +1,5 @@
+import {creatureTypeName} from './creature-names.js';
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier } from './characters.js';
 import { rollCheck } from './interactions.js';
 import { castingBonus } from './spell-effects.js';
@@ -74,6 +76,7 @@ function spellCheck(state, caster, options) {
     wizardCastingMode(caster, 3, options.advantage === true, options.disadvantage));
 }
 export function castIllusion(state, caster, options = {}) {
+  assertWizardSpellcasting(caster);
   if (caster.pendingSpell) throw new Error('Resolve the pending spell first.');
   if ((caster.failedSpellKeys || []).includes('illusion') || spellLockRemaining(caster, 'illusion') || blocksSpellTier(caster, 3))
     throw new Error('Illusion is unavailable until recovery.');
@@ -163,7 +166,7 @@ export function resolveIllusion(state, caster, selection = {}, options = {}) {
   } else {
     if (state.characters.length >= 16) throw new Error('The party has no room for a creature illusion.');
     const source = form === 'horrible behemoth' ? behemothSource() : (options.monsters || []).find(monster =>
-      String(monster.name).toLowerCase() === form || form === 'tyrannosaurus' && /^tyrannosaurus\b/i.test(monster.name));
+      creatureTypeName(monster.name) === form || form === 'tyrannosaurus' && /^tyrannosaurus\b/i.test(monster.name));
     if (!source) throw new Error('That creature stat block is unavailable.');
     projection = buildMonsterCompanion({ ...structuredClone(source), id, x: selection.x, y: selection.y, routeId: rect.routeId,
       roomId: getTile(state, selection.x, selection.y)?.roomId }, { id, kind: 'illusion', controllerId: caster.id });

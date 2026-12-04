@@ -1,7 +1,9 @@
+import {isGemItem, correctOrdinaryTorchPrice} from './inventory-policies.js';
 import { isFloatingDisc, FLOATING_DISC_COLOR } from './floating-disc.js';
 import { hostileLycanthrope, isCoffin, syncVampireHealth, vampireInTorpor } from './supernatural-traits.js';
 import { grantPriestTalisman } from './holy-symbols.js';
 import { wakeCreature } from './conditions.js';
+import {syncAfflictionIntelligence} from './spell-conditions.js';
 import { elementalDamage } from './elemental-effects.js';
 import { monsterAlignmentName, normalizeMonsterGearItem } from './monster-terms.js';
 
@@ -30,6 +32,7 @@ function clampInRange(value, min, max, fallback = min) {
 }
 
 function inferGearItemSlots(name, item = {}) {
+  if(isGemItem({...item,name}))return 0;
   if (isCoffin(item) || /^coffin$/i.test(name)) return 5;
   const normalizedName = String(name || "").toLowerCase();
   if (/\bmithral\b/.test(normalizedName)) {
@@ -127,7 +130,7 @@ function getSlotsFromGear(gear, excludeFreeBackpack = true, useStoredSlots = fal
       backpackUsedForFreeCarry = true;
       freeCarry.push(name);
     }
-    if (item.freeCarry === true) { freeCarry.push(name); continue; }
+    if (isGemItem(item) || item.freeCarry === true) { freeCarry.push(name); continue; }
     if (stackSize > 1) {
       slotsUsed += Math.max(1, Math.ceil(chargeForSlots / stackSize));
       continue;
@@ -331,6 +334,10 @@ function normalizeCharacterSource(raw = {}, index = 0) {
   const stats = normalizeAbilityScores(raw.stats || {});
   const rolledStats = normalizeAbilityScores(raw.rolledStats || raw.stats || {});
   const gear = Array.isArray(raw.gear) ? clonePlain(raw.gear).map(item => raw.companion ? normalizeMonsterGearItem(item) : item) : [];
+  for(const item of gear)if(isGemItem(item)){item.slots=0;item.freeCarry=true;}
+  let repairedTorchPrice=false;
+  for(const item of gear)if(correctOrdinaryTorchPrice(item))repairedTorchPrice=true;
+  if(repairedTorchPrice||gear.some(isGemItem))normalizedRaw.gear=clonePlain(gear);
   const alignment = raw.companion ? monsterAlignmentName(raw.alignment || raw.AL || raw['**AL**']) : raw.alignment || '';
   if (raw.companion) { normalizedRaw.alignment = alignment; normalizedRaw.gear = clonePlain(gear); }
   const languageString = normalizeLanguageList(raw.languages);
@@ -697,6 +704,7 @@ export function normalizeCharacterState(state) {
     character.raw.hiddenXp = Math.max(0, Number(character.hiddenXp || 0) || 0);
     character.raw.partyAssetShareCopper = Math.max(0, Math.floor(Number(character.partyAssetShareCopper || 0) || 0));
   }
+  for(const character of characters)syncAfflictionIntelligence(character);
   state.characters = characters;
   if (!state.activeCharacterId || !characters.some((character) => character.id === state.activeCharacterId)) {
     state.activeCharacterId = characters[0]?.id || null;
@@ -732,6 +740,7 @@ export function setCharacterHp(character, nextHp, { sourceId = null, damageSourc
     return null;
   }
   const before = Number(character.hp) || 0;
+  if(character.conditions?.stable&&(nextHp<before||nextHp>0))delete character.conditions.stable;
   if ((damageSource || areaEffect) && nextHp < before) nextHp = before - elementalDamage(character, before - nextHp,
     areaEffect ? { damageSource, areaEffect: true } : damageSource, state).total;
   const maxHitPoints = clampInt(character.maxHitPoints, 0, MAX_HIT_POINTS, character.hp || 0);
@@ -746,7 +755,7 @@ export function setCharacterHp(character, nextHp, { sourceId = null, damageSourc
     character.raw = {};
   }
   if (hostileLycanthrope(character) && before <= 0 && character.hp > 0) character.conditions.lycanthropy.hostile = false;
-  if (character.hp <= 0 && !hostileLycanthrope(character) && !vampireInTorpor(character) && character.dead !== true && !character.dyingRounds) {
+  if (character.hp <= 0 && !hostileLycanthrope(character) && !vampireInTorpor(character) && character.dead !== true && !character.conditions?.stable && !character.dyingRounds) {
     const conModifier = abilityModifier(character.stats?.CON);
     character.dyingRounds = Math.max(1, Math.floor(Math.random() * 4) + 1 + conModifier);
   } else if (character.hp > 0) {
@@ -769,7 +778,7 @@ export function setCharacterHp(character, nextHp, { sourceId = null, damageSourc
 
 export function decrementCharacterDyingRounds(character) {
   if (isFloatingDisc(character)) return character;
-  if (!character || character.dead === true) {
+  if (!character || character.dead === true || character.conditions?.stable) {
     return character;
   }
   character.dyingRounds = clampInt(character.dyingRounds ?? 0, 0, MAX_EDITABLE_VALUE, 0);

@@ -100,10 +100,11 @@ test('hourly encounters interrupt without recovery and rest progress survives sa
   assert.deepEqual(checks,[1,2,3,4,5]);
   assert.equal(state.characters[0].hp,3);
   assert.equal(state.characters[0].restHours,5);
-  const gear = JSON.stringify(state.characters.map(c=>c.gear));
+  const supplies=state=>state.characters.map(c=>c.gear.map(item=>[item.name,item.quantity,item.totalUnits]));
+  const gear = supplies(state);
   state = hydrateDungeonState(serializeDungeonState(state));
   assert.match(beginPartyRest(state,{safe:true,now:20000}),/5 of 8/);
-  assert.equal(JSON.stringify(state.characters.map(c=>c.gear)),gear);
+  assert.deepEqual(supplies(state),gear);
   advancePartyRest(state,{now:26000});
   assert.equal(state.rest.phase,'completed');
   assert.equal(state.characters[0].hp,10);

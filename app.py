@@ -285,13 +285,14 @@ def migrate_existing_database() -> None:
             # explicitly send the model default (False).
             "players_can_import": "BOOLEAN NOT NULL DEFAULT TRUE",
             "primary_assignments_json": "JSON NOT NULL DEFAULT '{}'",
+            "last_action_revision": "INTEGER NOT NULL DEFAULT 1",
         },
         "account_autosaves": {"room_json": "JSON"},
         "room_members": {
             "visibility_json": "JSON NOT NULL DEFAULT '{}'",
         }}
-    inspector = inspect(engine)
     with engine.begin() as conn:
+        inspector = inspect(conn)
         for table_name, columns in additions.items():
             if not inspector.has_table(table_name):
                 continue
@@ -299,6 +300,8 @@ def migrate_existing_database() -> None:
             for column_name, definition in columns.items():
                 if column_name not in existing:
                     conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {column_name} {definition}"))
+                    if table_name == "game_rooms" and column_name == "last_action_revision":
+                        conn.execute(text("UPDATE game_rooms SET last_action_revision = revision"))
     if not DATABASE_URL.startswith("postgresql"):
         return
 

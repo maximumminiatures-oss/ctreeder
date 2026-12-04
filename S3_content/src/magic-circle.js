@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier } from './characters.js';
 import { createSpellArtTransform } from './spell-art-transform.js';
 import { rollCheck } from './interactions.js';
@@ -25,7 +26,7 @@ import { CREATURE_TAGS, canonicalCreatureTag, creatureMatchesTags } from './crea
  *   Its areaId lets existing whole-area dispel end the owning Focus.
  */
 export const MAGIC_CIRCLE = 'magic circle';
-export const MAGIC_CIRCLE_TAGS = CREATURE_TAGS;
+export const MAGIC_CIRCLE_TAGS = Object.freeze(CREATURE_TAGS.filter(([key])=>!['humanoid','outsider'].includes(key)));
 export const MAGIC_CIRCLE_SIZE = 7;
 const actors = state => [...(state.characters || []), ...(state.entities || []).filter(actor => actor.type === 'monster')];
 const awake = (state, actor) => actor && !actor.dead && !actor.slain && !actor.defeated && !actor.leftPeacefully &&
@@ -143,6 +144,7 @@ function loseSpell(state, caster, check, options) {
 }
 
 export function castMagicCircle(state, caster, options = {}) {
+  assertWizardSpellcasting(caster);
   if (!awake(state, caster)) throw new Error('The caster must be conscious.');
   if (caster.pendingSpell) throw new Error('Resolve the pending spell first.');
   if (caster.failedSpellKeys?.includes(MAGIC_CIRCLE) || spellLockRemaining(caster, MAGIC_CIRCLE) || blocksSpellTier(caster, 3))
@@ -177,7 +179,7 @@ export function resolveMagicCircle(state, caster, selection = {}) {
     return { actionCost: 0, message: 'Magic Circle dissipates. The casting action remains spent.' };
   }
   const tag = canonicalCreatureTag(selection.option ?? selection.tag);
-  if (!tag || pending.tags.includes(tag)) throw new Error('Choose a different approved creature tag.');
+  if (!tag || !MAGIC_CIRCLE_TAGS.some(([key])=>key===tag) || pending.tags.includes(tag)) throw new Error('Choose a different approved creature tag.');
   pending.tags.push(tag);
   if (pending.tags.length < pending.maxTags) {
     saveCaster(caster);

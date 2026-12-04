@@ -5,37 +5,23 @@ import { MONSTER_LANGUAGES, automaticMonsterLanguages, ensureMonsterLanguages, i
 import { creatureLanguages, reactionSpeaker, resolveReaction } from '../../S3_content/src/encounters.js';
 
 test('automatic languages follow the supplied name rules, including reordered and compound names', () => {
-  const examples = {
-    Dwarvish: ['Duergar', 'Azer'], Elvish: ['Elf', 'Drow Priest', 'Fairy'],
-    Giant: ['Giant, Frost', 'Ogre', 'Troll, Frost', 'Cyclops', 'Oni'],
-    Goblin: ['Bugbear', 'Goblin', 'Hobgoblin', 'Worg'], Merran: ['Merfolk', 'Sahuagin', 'Siren', 'Deep One'],
-    Orcish: ['Orc'], Reptilian: ['Lizardfolk', 'Viperian, Wizard', 'Kobold, Sorcerer', 'Naga, Bone', 'Salamander'],
-    Sylvan: ['Centaur', 'Dryad', 'Fairy', 'Leprechaun', 'Ettercap', 'Gnome, Deep', 'Hag, Sea', 'Treant', 'Unicorn', "Will-o'-Wisp"],
-    Thanian: ['Minotaur', 'Beastman', 'Manticore', 'Gorgon', 'Harpy', 'Medusa', 'Phoenix', 'Sphinx', 'Strangler'],
-    Celestial: ['Angel', 'Archangel'], Diabolic: ['Demon', 'Fiend', 'Devil, Barbed', 'Archdevil', 'Hell Hound', 'Nightmare', 'Oni', 'Rakshasa'],
-    Draconic: ['Dragon, Red', 'Coatl', 'Couatl', 'Hydra', 'Wyvern'],
-    Primordial: ['Elder Thing', 'Elemental, Fire', 'Azer', 'Cloaker', 'Chuul', 'Brain Eater', 'Djinni', 'Efreeti', 'Gargoyle',
-      'Invisible Stalker', 'Kraken', 'Rime Walker', 'Void Spawn', 'Roper'],
-    Common: ['Apprentice', 'Archmage', 'Bandit', 'Assassin', 'Berserker', 'Cultist', 'Doppelganger', 'Druid', 'Ghost', 'Ghast',
-      'Ghoul', 'Golem, Iron', 'Guard', 'Knight', 'Mage', 'Mummy', 'Peasant', 'Pirate', 'Priest', 'Reaver', 'Scarecrow', 'Shadow',
-      'Skeleton', 'Soldier', 'Thug', 'Thief', 'Vampire, Ancient', 'Werewolf', 'Wererat', 'Wight', 'Wraith', 'Zombie']
-  };
+  const examples = {"Dwarvish": ["Duergar", "Azer"], "Elvish": ["Elf", "Drow", "Drow, Drider"], "Giant": ["Giant, Frost", "Ogre", "Troll, Frost", "Cyclops", "Oni"], "Goblin": ["Bugbear", "Goblin", "Hobgoblin", "Worg"], "Merran": ["Merfolk", "Sahuagin", "Siren", "Deep One", "Harpy"], "Orcish": ["Orc"], "Reptilian": ["Lizardfolk", "Viperian, Wizard", "Kobold, Sorcerer", "Medusa"], "Sylvan": ["Dryad", "Fairy", "Leprechaun", "Ettercap", "Hag, Sea", "Treant"], "Thanian": ["Minotaur", "Beastman", "Gnoll", "Centaur"], "Celestial": ["Archangel", "Couatl", "Naga", "Sphinx"], "Diabolic": ["Devil, Barbed", "Archdevil", "Hell Hound", "Nightmare", "Rakshasa"], "Draconic": ["Dragon, Fire", "Wyvern"], "Primordial": ["Elemental, Fire", "Azer", "Cloaker", "Chuul", "Brain Eater", "Djinni", "Efreeti", "Gargoyle", "Invisible Stalker", "Void Spawn", "Grick"], "Common": ["Acolyte", "Archmage", "Bandit", "Assassin", "Doppelganger", "Ghost", "Ghast", "Ghoul", "Mummy", "Shadow", "Wraith", "Rime Walker", "Peasant", "Priest", "Reaver"]};
   for (const [language, names] of Object.entries(examples)) for (const name of names)
     assert.ok(automaticMonsterLanguages({ name }).includes(language), `${name}: ${language}`);
-  assert.deepEqual(automaticMonsterLanguages({ name: 'Oni' }), ['Giant', 'Diabolic']);
+  assert.deepEqual(automaticMonsterLanguages({ name: 'Oni' }), ['Giant']);
   assert.deepEqual(automaticMonsterLanguages({ name: 'Azer' }), ['Dwarvish', 'Primordial']);
 });
 
 test('listed language-less creatures and animals get no automatic language; positive INT may add one', () => {
-  const names = ['Gray Ooze','Grick','Griffon','Grimlow','Ochre Jelly','Stingbat','Ankheg','Animated Armor','Basilisk',
-    'Black Pudding','Cave Brute','Bulette','Cave Creeper','Chimera','Cockatrice','Darkmantle','Gelatinous Cube','Otyugh',
+  const names = ['Gray Ooze','Griffon','Grimlow','Ochre Jelly','Stingbat','Ankheg','Animated Armor','Basilisk',
+    'Black Pudding','Bulette','Cave Creeper','Chimera','Cockatrice','Gelatinous Cube',
     'Primordial Slime','Owlbear','Purple Worm','Remorhaz','Roc','Rot Flower','Rust Monster','Shambling Mound',
     'Tyrannosaurus','Panther','Pegasus','Scorpion, Giant','Smilodon','Vulture','Wolf, Dire','Wasp, Giant','Shark',
     'Snake, Giant','Crocodile','Piranha, Swarm','Scarab, Swarm','Crab, Giant','Centipede','Ape','Camel','Leech, Giant',
     'Mastiff','Spider, Giant','Ape, Snow','Mammoth','Moose','Manta Ray, Giant','Rhinoceros','Badger','Hippopotamus',
     'Lion','Bear, Cave','Bat, Vampire','Jellyfish','Boar','Hippogriff','Dung Beetle, Giant','Elephant','Rat, Giant','Frog, Giant','Gorilla','Horse','Octopus, Giant'];
   for (const name of names) assert.deepEqual(automaticMonsterLanguages({ name }), [], name);
-  assert.deepEqual(ensureMonsterLanguages({ name: 'Animated Armor', I: 1 }, { random: () => 0 }), ['Common']);
+  assert.deepEqual(ensureMonsterLanguages({ name: 'Animated Armor', I: 1 }, { random: () => 0 }), []);
 });
 
 test('each positive intelligence modifier adds one distinct language with Common weighted to 25 percent until acquired', () => {
@@ -62,11 +48,9 @@ test('randomized language assignments survive serialization and repeated reads; 
   assert.deepEqual(normalizeLanguages('Angelic; Celestial; none'), ['Celestial']);
 });
 
-test('telepathic monsters speak every language even with low intelligence or a legacy list', () => {
-  for (const name of ['Aboleth','Brain Eater','Mushroomfolk']) {
-    assert.deepEqual(ensureMonsterLanguages({ name, I:-3, languages:['Common'] }), [...MONSTER_LANGUAGES]);
-    assert.deepEqual(creatureLanguages({ name }, true), MONSTER_LANGUAGES.map(name => name.toLowerCase()));
-  }
+test('Mushroomfolk communicate through spores; telepathy alone does not replace spoken languages',()=>{
+  assert.deepEqual(ensureMonsterLanguages({name:'Mushroomfolk',I:-3,languages:['Common']}),[...MONSTER_LANGUAGES]);
+  for(const name of ['Aboleth','Brain Eater'])assert.deepEqual(automaticMonsterLanguages({name}),['Primordial']);
 });
 
 test('reaction chooses the highest-CHA conscious nearby speaker who actually shares a language', () => {

@@ -1,7 +1,15 @@
+import {createCombatFeedback} from './combat-feedback.js';
+import {isGemItem, protectedBackpackIndex} from './inventory-policies.js';
 import { renderSpellDetailView } from './spell-detail-view.js';
 import {printedEquipmentUnitValue} from './treasure.js';
 import {dropFromCeiling} from './ceiling-movement.js';
 import {monsterAttackDamageSource} from './monster-attacks.js';
+import {immerseDroppedLight} from './dropped-water-gear.js';
+import {monsterDamageProfile,resolveMonsterDamage} from './monster-damage.js';
+import {nativeHealingSpellNames,HEALING_TOUCH_SPELL,nativeHealingAvailable,nativeHealingTargets,nativeSpellcastingBonus,validateHealingTouchTarget,castNativeHealingTouch} from './native-healing.js';
+import {enemyPoisonedPartyMember,poisonAllies,poisonSide} from './poison-allegiance.js';
+import {canUseLanguages,isStupefied} from './spell-conditions.js';
+import {harvestPoison,applyWeaponPoison,consumeWeaponPoison,canHarvestPoison,endPoisonedTurn,poisonStartTurn} from './poisons.js';
 import {movementSpentSoFar,reconcileMovementBudget} from './combat-rules.js';
 import {ceilingMovementView} from './water-rules.js';
 import {holySparkActive,advanceSeaMonsterEffects} from './sea-monster-abilities.js';
@@ -189,6 +197,7 @@ import { resetBurningLights, releaseUnequippedTorches, burningTorchCount, exting
 import { stealableGear, selectStealTarget, takeStolenItem, validStealTarget, findStealTarget } from './thievery.js';
 import { rollTextSegments, damageRollSegments, checkHistoryPresentation, reactionHistorySegments, burningHandsHistorySegments, historyMonsterColor } from './roll-history.js';
 import { restTourFrame } from './rest-scene.js';
+import {renderCampCooking} from './camp-cooking-view.js';
 import { unawareReason, backstabMultiplier } from './backstab.js';
 import { createTalentMagicItem } from './talent-magic.js';
 import { elementalDamage, elementalWeaponDamage } from './elemental-effects.js';
@@ -621,6 +630,7 @@ let attackCursorImage = null;
 const attackCursorImages = new Map();
 let spellPickerReturnId = null;
 let healingTargetCasterId = null;
+let healingTargetSpellKey='cure wounds';
 let healingTargetTurnKey = null;
 let stealCursorImage = null;
 const attackCursorCache = new Map();
@@ -1007,7 +1017,9 @@ function syncTurnCard() {
   turnCardKey = key; turnCardSignature = signature;
   const card = character ? renderCharacterCard(character) : renderMonsterMini(monster);
   card.classList.add('turn-character-card');
-  layer.replaceChildren(card);
+  const handle=document.createElement('button');handle.type='button';handle.className='turn-card-drag-handle';
+  handle.textContent='Move';handle.setAttribute('aria-label','Move turn sheet');handle.title='Drag to move the turn sheet';
+  layer.replaceChildren(handle,card);
   if (character && ui.combatActions) layer.append(ui.combatActions);
   if (changedTurn) document.querySelectorAll('.turn-card-flight').forEach(node => node.remove());
   if (changedTurn && character && source?.width > 0 && card.animate) {
@@ -1044,7 +1056,7 @@ function makeTurnCardDraggable(layer) {
   layer.dataset.dragReady = 'true';
   let drag = null, suppressClick = false;
   layer.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || event.target.closest('button,input,textarea,select,a') || isSelectableUiText(event.target)) return;
+    if (event.button !== 0 || !event.target.closest('.turn-card-drag-handle') && (event.target.closest('button,input,textarea,select,a') || isSelectableUiText(event.target))) return;
     const rect = layer.getBoundingClientRect(), parent = layer.parentElement.getBoundingClientRect();
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left - parent.left, top: rect.top - parent.top, moved: false };
     layer.setPointerCapture(event.pointerId); event.stopPropagation();
@@ -2089,7 +2101,8 @@ function beginCombat(reason = "Combat begins.", { initiator = null, extraMonster
   if (state.characters.some(character => OFFENSIVE_SPELLS.has(character.pendingSpell?.spell) && character.pendingSpell.phase === 'critical')) return false;
   ensureCombatState();
   const initiative = rollInitiative(extraMonsterIds);
-  if ((!initiative.monsterIds.length && !state.characters.some(hostileSupernatural)) || !initiative.playerRolls.length) {
+  const hasOpponent=initiative.monsterIds.some(id=>poisonSide(state,getMonsterById(id))!=='party')||state.characters.some(character=>hostileSupernatural(character)||enemyPoisonedPartyMember(state,character));
+  if (!hasOpponent || !initiative.playerRolls.length) {
     return false;
   }
   if (state.rest?.phase === 'sleeping') {
@@ -2194,21 +2207,23 @@ function checkCombatEnd() {
   combat.monsterIds = combat.monsterIds.filter((id) => Boolean(getMonsterById(id)));
   const liveCombatMonsters = combat.monsterIds.map(getMonsterById).filter(Boolean);
   const livingCharacters = getCombatCharacters();
+  const opponents=liveCombatMonsters.filter(monster=>poisonSide(state,monster)!=='party');
   const possession = state.entities.some(entity => entity.possessingId && entity.hp > 0);
+  const poisonedHostile=livingCharacters.some(character=>enemyPoisonedPartyMember(state,character)&&character.hp>0);
   const supernaturalHostile = livingCharacters.some(character => hostileSupernatural(character) && character.hp > 0) &&
     livingCharacters.some(character => !hostileSupernatural(character) && character.hp > 0);
-  if (!possession && !liveCombatMonsters.length && !supernaturalHostile) {
-    endCombat("Combat ends. All monsters are defeated.");
+  if (!possession && !opponents.length && !supernaturalHostile && !poisonedHostile) {
+    endCombat(liveCombatMonsters.length?"Combat ends. No hostile monsters remain.":"Combat ends. All monsters are defeated.");
     return true;
   }
   if (!livingCharacters.length) {
     endCombat("Combat ends. All characters are dead.");
     return true;
   }
-  const anyMonsterCanSee = possession || supernaturalHostile || liveCombatMonsters.some(monster => livingCharacters.some(character =>
+  const anyMonsterCanSee = possession || supernaturalHostile || poisonedHostile || opponents.some(monster => livingCharacters.some(character =>
     canMonsterSeeCharacter(monster,character) || monsterHearsTarget(state,monster,character)));
-  const partySeesOpponent = liveCombatMonsters.some(monster => livingCharacters.some(character => canCharacterSeeMonster(character, monster)));
-  const pursuit = !anyMonsterCanSee && liveCombatMonsters.some(monster => !isSleeping(monster, state) && Object.values(monster.knownCharacterSquares || {}).some(character =>
+  const partySeesOpponent = opponents.some(monster => livingCharacters.some(character => canCharacterSeeMonster(character, monster)));
+  const pursuit = !anyMonsterCanSee && opponents.some(monster => !isSleeping(monster, state) && Object.values(monster.knownCharacterSquares || {}).some(character =>
     findPursuitStep(state, monster, character, {
       canStep: (x, y, nx, ny, point) => monsterCanPlanStep(monster, x, y, nx, ny, { routeId: point.routeId }),
       canAttackFrom: (x, y) => Math.max(Math.abs(x - character.x), Math.abs(y - character.y)) <= 1,
@@ -2293,6 +2308,7 @@ function startCurrentCombatTurn() {
   combat.movementSpent=0;
   combat.lastUnoccupiedPosition = { x: Number(character.x), y: Number(character.y), roomId: character.roomId, routeId: routeOf(state, character) };
   markAfflictedTurn(character);
+  poisonStartTurn(state,character,{harm:poisonHarm});
   if (character.conditions?.lycanthropy) character.conditions.lycanthropy.turnStrikes = 0;
   if (character.conditions?.vampirism) character.conditions.vampirism.turnStrikes = 0;
   combat.actionUsed = character.openingSpellActionSpent === true;
@@ -2351,6 +2367,9 @@ function advanceCombatTurn() {
   }
   const combat = ensureCombatState();
   const previousEntry = getCurrentCombatEntry();
+  const endingActor=previousEntry?.type==='monster'?getMonsterById(previousEntry.id):state.characters.find(member=>member.id===previousEntry?.id);
+  const poisonSave=endPoisonedTurn(state,endingActor,{check:rollCheck});
+  if(poisonSave)pushDiceHistory('Poison',`${endingActor.name} makes a WIS check: ${poisonSave.roll.total} vs DC ${poisonSave.dc}; ${poisonSave.ended?'the poison ends.':'the poison persists.'}`);
   revealNearbyStealthAtTurnEnd(previousEntry?.type==='monster'?getMonsterById(previousEntry.id):state.characters.find(member=>member.id===previousEntry?.id));
   const previous = state.characters.find(character => character.id === getCurrentCombatEntry()?.id);
   if (hasReadyOffensiveSpell(previous)) {
@@ -2843,10 +2862,13 @@ function resolveCharacterAttackAgainstMonster(character, combatAttack, monster, 
     pushDiceHistory('Illusion', message, character.id); setStatus(message); updatePanels(); render();
     return { message, hit: true };
   }
+  const nativeProfile=character.companion&&(item?.nativeMonsterWeapon||!item)?monsterDamageProfile(character,combatAttack.attack):isVampire(character)&&combatAttack.attack.name==='Bite'?{damageType:'necrotic'}:null;
   const luck = beginLuckEvent(state, { kind: 'party-attack', actor: luckActorRef(character), target: luckActorRef(monster), roll, dc: ac,
     context: { weapon: weaponName, expression: addDamageBonus(getAttackDamageExpression(combatAttack.attack), extraBonus - thoughts.attack + thoughts.damage + modeDamageBonus), backstab: backstab || 1,
       paralyzed: Boolean(monster.conditions?.paralyzed), elementalDice: !isMagicSuppressed(item) && item?.magic?.elementDice || null, element: !isMagicSuppressed(item) && item?.magic?.element || null,
-      cleansingDice: cleansingWeaponDice(item, monster) } });
+      cleansingDice: cleansingWeaponDice(item, monster),nativeProfile,baseExpression:getAttackDamageExpression(combatAttack.attack),
+      weaponIndex:character.gear.indexOf(item),poisonCoating:item?.poisonCoating?structuredClone(item.poisonCoating):null } });
+  if(!thrown)captureLuckActor(luck,character);captureLuckActor(luck,monster);
   const parts = [];
   let rolledDamage = null;
   let damageRoll = null;
@@ -2876,8 +2898,10 @@ function resolveCharacterAttackAgainstMonster(character, combatAttack, monster, 
       if (giantStrengthActive(character) && (combatAttack.range.maxRange === 1 || (!ammoType && distance <= 1))) { damage.total *= 2; damage.multiplier *= 2; radiantTotal *= 2; elementalTotal *= 2; }
       const damageMultiplier = attackDamageMultiplier(monster);
       damage.total *= damageMultiplier; damage.multiplier *= damageMultiplier; radiantTotal *= damageMultiplier; elementalTotal *= damageMultiplier;
+      const baseDamage={...damage,total:damage.total-elementalTotal-radiantTotal,terms:damage.terms.filter(term=>!term.element)};
+      const typedBase=nativeProfile?resolveMonsterDamage(character,{...nativeProfile,damageExpression:getAttackDamageExpression(combatAttack.attack)},baseDamage,monster,state).total:baseDamage.total;
       const resistance = elementalWeaponDamage(monster,
-        {physical:damage.total-elementalTotal-radiantTotal,elemental:elementalTotal,radiant:radiantTotal},
+        {physical:typedBase,elemental:elementalTotal,radiant:radiantTotal},
         !isMagicSuppressed(item)&&item?.magic?.element||'',state);
       if(resistance.total!==damage.total){damage.unresistedTotal=damage.total;damage.resistance=resistance.resistance;damage.water=resistance.water;damage.total=resistance.total;}
       if (!supernaturalAttackCanDamage(monster, character, {
@@ -2894,6 +2918,7 @@ function resolveCharacterAttackAgainstMonster(character, combatAttack, monster, 
         if (usingLycanthropeAttack(character, combatAttack.attack)) recordLycanthropeDamage(monster, character, damage.total);
       }
       else { monster.hp = Math.max(0, (Number.parseInt(monster.hp, 10) || 0) - damage.total); if (damage.total > 0) wakeCreature(monster, state); }
+      if(item?.poisonCoating)consumeWeaponPoison(state,character,item,monster,{check:rollCheck,harm:poisonHarm});
       if (damage.total > 0 && isVampire(character) && combatAttack.attack.name === 'Bite') {
         const drain = applyBloodDrain(character, monster, { heal: (actor, amount) => setCharacterHp(actor, actor.hp + amount) });
         if (drain) pushDiceHistory('Blood Drain', drain.message, character.id);
@@ -3389,6 +3414,7 @@ function syncEncounterPromptUi() {
 }
 
 function startDisguiseAmbush(monster,target) {
+  if(poisonAllies(state,monster,target))return false;
   if(isDoppelganger(monster)) {
     monster.impersonatedCharacter=structuredClone({...target,colorValue:getCharacterColorValue(target)});
     monster.impersonationStarted=true;monster.emulatedId=target.id;
@@ -3478,6 +3504,7 @@ function updateEncounterStealth() {
 }
 
 function hiddenMonsterAttackPlan(monster) {
+  if(poisonSide(state,monster)==='party')return null;
   if (!(isStealthed(monster) || (attemptsMonsterStealth(monster) || isDuergar(monster)) && !monster.stealthState) || isSleeping(monster, state) || concealedMimic(monster) || isDoppelganger(monster) ||
       monster.curious || monster.departing || ['friendly', 'neutral', 'indifferent'].includes(monster.attitude)) return null;
   const target = state.characters.filter(character => isCharacterTargetableByMonster(character) && sameRoute(state, monster, character) &&
@@ -3492,7 +3519,7 @@ function hiddenMonsterAttackPlan(monster) {
 }
 
 function beginHiddenMonsterAmbush(monster, plan = hiddenMonsterAttackPlan(monster)) {
-  if (!isStealthed(monster) || !plan?.route) return false;
+  if (!isStealthed(monster) || !plan?.route || poisonAllies(state,monster,plan.target)) return false;
   monster.hostile = true; monster.attitude = 'hostile'; monster.attitudeChecked = true;
   monster.ambushAttack = true; monster.combatTargetId = plan.target.id;
   return beginCombat(`${monster.name} attacks from hiding!`, { initiator: monster, extraMonsterIds: [monster.id] });
@@ -3509,6 +3536,7 @@ function progressEncounterCreatures(milliseconds) {
   settleCompanionsAfterCombat();prepareEncounterState();
   if (updateAnimatedArmorDisguises(state, { hasLineOfSight: creatureSight }).length) changed = true;
   for(const monster of [...getLiveMonsters()]) {
+    if(poisonSide(state,monster)==='party')continue;
     if (monster.wandering && concealedAnimatedArmor(monster)) {
       const retreat = planWanderingArmorRetreat(state, monster, {
         movement: Math.max(1, movementStepCost(state, monster.x, monster.y, monster)), isIlluminated: point => isTileIlluminated(state, point.x, point.y, point), hasLineOfSight: creatureSight,
@@ -3565,9 +3593,9 @@ function progressEncounterCreatures(milliseconds) {
 }
 
 function processMonsterSightings() {
-  if (state && !isCombatActive() && state.characters.some(hostileVampire) &&
+  if (state && !isCombatActive() && state.characters.some(character=>hostileVampire(character)||enemyPoisonedPartyMember(state,character)) &&
       state.characters.some(character => !hostileSupernatural(character) && isCharacterAbleToAct(character)) &&
-      beginCombat('A hungry vampire goes after the party.')) {
+      beginCombat(state.characters.some(character=>enemyPoisonedPartyMember(state,character))?'Poison turns a character against the party.':'A hungry vampire goes after the party.')) {
     return { combatStarted: true, combatEnded: false, messages: [] };
   }
   if (!state || isCombatActive()) {
@@ -3579,6 +3607,7 @@ function processMonsterSightings() {
   const messages = [];
   let combatStarted = false;
   for (const monster of getLiveMonsters()) {
+    if(poisonSide(state,monster)==='party')continue;
     if (concealedAnimatedArmor(monster)) continue;
     if(concealedMimic(monster)||isDoppelganger(monster)&&!monster.disguiseRevealed)continue;
     if (isSleeping(monster, state)) continue;
@@ -3941,7 +3970,8 @@ async function moveMonsterForPlan(monster, target, preferNear, movement, {stopAt
 }
 
 function consciousMonsterTargets(monster, eligible = () => true) {
-  const healthy = (state.characters || []).filter(character => isCharacterTargetableByMonster(character) &&
+  const pool=[...(state.characters||[]),...getLiveMonsters()].filter(target=>target.id!==monster.id&&!poisonAllies(state,monster,target));
+  const healthy = pool.filter(character => isCharacterTargetableByMonster(character) &&
     Number(character.hp) > 0 && (canMonsterSeeCharacter(monster,character) || monsterHearsTarget(state,monster,character)) && eligible(character));
   const awake = healthy.filter(character => !isSleeping(character, state));
   return awake.length ? awake : healthy;
@@ -4205,7 +4235,7 @@ function applyMonsterAttack(monster, target, attack, {guessedSquare=false}={}) {
   const roll = rollCheck(attack.bonus || 0, conditionAttackMode(target, { attacker: monster, advantage, disadvantage,
     melee: attack.rangeInfo.maxRange <= 1, close: getMonsterDistanceToCharacter(monster, target) <= 1, state }));
   revealAfterOffense(monster);monster.ambushAttack=null;
-  const ac = Number(target?.armorClass || 10) + detectThoughtsModifiers(state, target, monster).armorClass;
+  const ac = (target.type==='monster'?getMonsterAc(target):Number(target?.armorClass || 10)) + detectThoughtsModifiers(state, target, monster).armorClass;
   const hit = roll.total >= ac;
   if (hit && isIllusionCreature(target)) {
     dismissIllusion(state, target); recomputeVisibility(state);
@@ -4241,18 +4271,18 @@ function applyMonsterAttack(monster, target, attack, {guessedSquare=false}={}) {
   }
   const damage = rollDamageExpression(expression);
   damage.total *= attackDamageMultiplier(target); damage.multiplier *= attackDamageMultiplier(target);
-  const resistance = elementalDamage(target, damage.total, monsterAttackDamageSource(monster,attack), state);
-  if (resistance.resistance || resistance.immunity || resistance.water) { damage.unresistedTotal = damage.total; damage.resistance = resistance.resistance; damage.total = resistance.total; }
-  if (!supernaturalAttackCanDamage(target, monster, {
-    silver: silverItem({ name: attack.name }), magical: attack.magic||holySparkActive(monster),
-    special: /psychic|fire|frost|cold|acid|lightning|mind blast|necrotic|radiant|thunder|force/i.test(attack.segment || attack.name)
-  })) damage.total = 0;
+  const resistance=resolveMonsterDamage(monster,attack,damage,target,state,{canDamage:component=>
+    supernaturalAttackCanDamage(target,monster,{silver:silverItem({name:attack.name}),
+      magical:attack.magic||holySparkActive(monster),special:Boolean(component.damageType)})});
+  damage.unresistedTotal=damage.total;damage.resistance=resistance.resistance;
+  damage.components=resistance.components;damage.total=resistance.total;
   if(holySparkActive(monster)){
     const spark=rollDamageExpression('1d6'),extra=elementalDamage(target,spark.total,{damageType:'lightning'},state).total;
     damage.total+=extra;damage.subtotal+=spark.total;
     damage.terms.push(...spark.terms.map(term=>({...term,element:'lightning',label:'Holy Spark'})));
   }
-  setCharacterHp(target, Number(target.hp || 0) - damage.total, { sourceId: monster.id });
+  if(target.type==='monster'&&!state.characters.includes(target)){target.hp=Math.max(0,Number(target.hp)-damage.total);if(damage.total>0)wakeCreature(target,state);if(target.hp<=0)defeatMonster(state,target);}
+  else setCharacterHp(target, Number(target.hp || 0) - damage.total, { sourceId: monster.id });
   if (recordLycanthropeDamage(target, monster, damage.total)) pushDiceHistory('Lycanthropy', target.name + ' contracts lycanthropy.', target.id);
   const carriesToxin = /\b(?:toxin|poison)\b/i.test(attack.segment || attack.name);
   if (damage.total > 0 && (target.hp > 0 || /blood drain/i.test(attack.segment || '')) ||
@@ -4395,10 +4425,10 @@ function runForcedPartyTurn(character) {
     }
   } else {
     const weapon = rogue ? getCombatAttackFromParsedAttack(parseAttackText(vampireBite(character) || lycanthropeAttack(character))) : getFirstCombatAttack(character);
-    const targets = [
+    const targets = (character.conditions?.poisonControl?[...state.characters,...getLiveMonsters()].filter(target=>target.id!==character.id&&!poisonAllies(state,character,target)):[
       ...state.characters.filter(target => target.id !== character.id && isCharacterAbleToAct(target)),
       ...(character.conditions?.gibbering || hostileVampire(character) ? getLiveMonsters().filter(target => target.hp > 0 && target.visible !== false) : [])
-    ].filter(target => sameRoute(state, character, target) && (!hostileVampire(character) || canDrainBlood(target)))
+    ]).filter(target => sameRoute(state, character, target) && (!hostileVampire(character) || canDrainBlood(target)))
       .sort((a, b) => getMonsterDistanceToCharacter(character, a) - getMonsterDistanceToCharacter(character, b));
     const target = targets[0];
     if (target && weapon) {
@@ -4542,11 +4572,27 @@ async function runLeprechaunTurn(monster, turn) {
   return monster.name + ' flees.';
 }
 
+async function runAcolyteHealingTurn(monster,turn){
+  const allies=nativeHealingTargets(state,monster,{canSee:ally=>ally.id===monster.id||creatureSight(monster,ally)});
+  for(const ally of allies){
+    if(!canTouchCharacter(state,monster,ally))await moveMonsterForPlan(monster,ally,false,turn.remaining,{turn,stopAt:1});
+    monster=getMonsterById(monster.id)||monster;
+    if(monster.doorActionUsed)return monster.name+' moves toward a wounded ally.';
+    if(!canTouchCharacter(state,monster,ally))continue;
+    const result=castNativeHealingTouch(state,monster,ally.id);
+    pushDiceHistory('Healing Touch',result.message,null,null,null,{type:'Spellcasting'});
+    recomputeVisibility(state);markRunDirty();return result.message;
+  }
+  return '';
+}
+
 async function runMonsterTurn(monster) {
   if (!monster || !isLiveMonster(monster) || stakeTarget(monster) || monster.possessingId) {
     return "";
   }
   markAfflictedTurn(monster);
+  poisonStartTurn(state,monster,{harm:poisonHarm});
+  if(monster.hp<=0)return monster.name+' dies from poison.';
   monster.doorActionUsed = false;
   for (const resistance of resolveDetectThoughtsResistance(state, monster, { turnKey: `${state.combat.round}:${monster.id}`, ...tierTwoOptions() }))
     pushDiceHistory('Detect Thoughts', resistance.message);
@@ -4618,6 +4664,8 @@ async function runMonsterTurn(monster) {
     return runBlindMonsterRoutine(monster, guessed.attack, memory);
   }
   if (!isIncorporeal(monster) && !(monster.turnedUndead?.rounds > 0 || monster.moraleFlight?.rounds > 0)) {
+    const healing=await runAcolyteHealingTurn(monster,turn);
+    if(healing)return healing;
     if (isLeprechaun(monster)) return runLeprechaunTurn(monster, turn);
     const ability = await runMonsterSpecialAbility(monster, turn);
     if(ability&&/^sea druid$/i.test(monster.name)){
@@ -4737,6 +4785,7 @@ async function runAutoMonsterTurns() {
       if (monster) {
         await delay(320);
         const message = await runMonsterTurn(monster);
+        endPoisonedTurn(state,getMonsterById(monster.id)||monster,{check:rollCheck});
         if (SERVER_RUNTIME) {
           state.monsterTurnSequence = (Number(state.monsterTurnSequence) || 0) + 1;
           const actor = Object.fromEntries(['id','type','name','level','hp','ac','attack','x','y','disguiseName','disguiseRevealed'].map(key => [key, monster[key]]));
@@ -5184,6 +5233,7 @@ function getGearUnits(item) {
 }
 
 function inferGearItemSlots(name, item = {}) {
+  if(isGemItem({...item,name}))return 0;
   if (isCoffin(item) || /^coffin$/i.test(name)) return 5;
   const normalizedName = String(name || "").toLowerCase();
   if (/\bmithral\b/.test(normalizedName)) {
@@ -5735,6 +5785,7 @@ function rebuildCharacterAttacks(character) {
   ensureEquipmentBaseline(character);
   const nextAttacks = [];
   const spellcaster=/\b(?:priest|wizard)\b/i.test(character.className)&&!character.companion;
+  if(nativeHealingSpellNames(character).length)mergeUniqueAttack(nextAttacks,`SPELLS: Priest spell, 1d20${formatModifier(nativeSpellcastingBonus(character))} DC 11.`);
   if(spellcaster)mergeUniqueAttack(nextAttacks,`SPELLS: To cast a ${character.className} spell, roll 1d20${formatModifier(getSpellCastingModifier(character,{tier:1}))} vs a DC equal to 10 + the spell's tier.`);
   const seen=new Set();
   for(const item of character.gear||[])if(isWeaponItem(item)&&canUseWeapon(character,item)) {
@@ -6428,6 +6479,8 @@ function findMergeableDroppedPile(item, tile) {
 function createDroppedGearEntity(item, tile, litSource = "") {
   const units = getPileUnits(item);
   const droppedItem = item.nativeMonsterWeapon ? transferredMonsterGear(item) : JSON.parse(JSON.stringify(item));
+  immerseDroppedLight(state,droppedItem,tile);
+  if(droppedItem.lit===false)litSource="";
   setGearItemUnits(droppedItem, units);
   const corpseLoot = droppedItem.corpseLoot === true;
   const worthlessLoot = droppedItem.worthlessLoot === true || corpseLoot;
@@ -6467,6 +6520,8 @@ function createDroppedGearEntity(item, tile, litSource = "") {
 
 function addDroppedGearPile(item, tile, litSource = "") {
   const groupSize = getStackGroupSize(item?.name);
+  item=immerseDroppedLight(state,structuredClone(item),tile);
+  if(item.lit===false)litSource="";
   const mergeable = isEquipmentPileStackable(item?.name) ? findMergeableDroppedPile(item, tile) : null;
   if (mergeable) {
     const nextUnits = Math.min(groupSize, getGearUnits(mergeable.gearItem) + getPileUnits(item));
@@ -6488,6 +6543,29 @@ function addDroppedGearPile(item, tile, litSource = "") {
   }
   state.entities.push(entity);
   return entity;
+}
+
+function performPoisonAction(character,kind,reference){
+  if(sendSharedCommand(kind,kind==='harvest_poison'?{entity_id:reference}:{gear_index:reference},character))return;
+  const actor=getCurrentCharacter(character);
+  if(!actor||!canControlCharacter(actor)||!isCharacterAbleToAct(actor))throw Error('This character cannot act.');
+  let entity;
+  if(kind==='harvest_poison'){
+    entity=state.entities.find(e=>e.id===reference&&!e.collected&&e.subtype==='unharvested-poison');
+    if(!entity||!canHarvestPoison(actor)||!sameRoute(state,actor,entity)||Math.max(Math.abs(actor.x-entity.x),Math.abs(actor.y-entity.y))>1||
+       !canMoveBetweenTiles(state,actor.x,actor.y,entity.x,entity.y,{creature:actor,ignorePits:true}).ok)throw Error('An eligible harvester must stand adjacent to this poison.');
+  }else if(!actor.gear?.[reference]?.poisonVial||!actor.gear.some(item=>item.equipped&&handItemKind(item)==='weapon'))throw Error('Choose a poison vial and equip a weapon.');
+  if(!SERVER_RUNTIME&&!consumeCharacterCombatAction(actor))return;
+  const result=kind==='harvest_poison'?harvestPoison(state,actor,entity,{check:rollCheck,freeSlots:getCharacterGearFreeSlots(actor),harm:poisonHarm}):applyWeaponPoison(actor,reference);
+  if(result.roll)pushDiceHistory('Harvest Poison',result.message,actor.id);
+  setStatus(result.message);markRunDirty();refreshCharacterViews(actor);recomputeVisibility(state);updatePanels();render();
+  return result;
+}
+function poisonHarm(target,amount){
+  const before=Number(target.hp)||0;
+  if(state.characters.includes(target))setCharacterHp(target,before-amount);
+  else {target.hp=Math.max(0,before-amount);if(target.hp<=0&&!target.defeated)defeatMonster(state,target);}
+  return before-target.hp;
 }
 
 function dropCharacterGear(character, gearIndex) {
@@ -6799,8 +6877,7 @@ function isSpellCheckText(text) {
 
 function getCharacterKnownSpellNames(character) {
   if (suppressesVampireSpellcasting(character) || character?.companion?.kind === 'doppelganger') return [];
-  return String(character?.spellsKnown || "")
-    .split(/\s*,\s*/)
+  return [...String(character?.spellsKnown || "").split(/\s*,\s*/),...nativeHealingSpellNames(character)]
     .map((name) => name.trim())
     .map(name => getSpellKey(name) === 'protection from evil' ? protectionName(character) : name)
     .map(name => getSpellKey(name) === 'floating disc' ? 'Floating Disc' : name)
@@ -7397,7 +7474,7 @@ function buildTalentSpellLines(character) {
     }
   }
 
-  const knownSpells = typeof character?.spellsKnown === "string" ? character.spellsKnown.split(",").map((entry) => entry.trim()).filter(Boolean) : [];
+  const knownSpells = getCharacterKnownSpellNames(character);
   addSourceFromKnownSpells(knownSpells);
 
   const sortedTiers = Object.keys(spellBuckets).sort((a, b) => {
@@ -7496,7 +7573,7 @@ function getCharacterGearSlots(character, options = {}) {
       remainingUnits = Math.max(0, units - 1);
     }
 
-    if (item?.freeCarry === true || item?.treasureItem === true && inferGearItemSlots(itemName, item) === 0) {
+    if (isGemItem(item) || item?.freeCarry === true || item?.treasureItem === true && inferGearItemSlots(itemName, item) === 0) {
       freeCarry.push(formatFreeCarryName(item));
       freeCarryIndices.push(itemIndex);
       continue;
@@ -8371,7 +8448,7 @@ function renderCharacterCard(character) {
     ability.disabled=character.halflingInvisibilityUsed||!canControlCharacter(character)||!isCharacterAbleToAct(character)||isCombatActive()&&!isCurrentCharacterTurn(character);
     ability.addEventListener('click',event=>{event.stopPropagation();performHalflingInvisibility(character);});abilities.append(ability);
   }
-  if (/\b(priest|wizard)\b/i.test(character.className || '') && character.companion?.kind !== 'doppelganger') {
+  if ((/\b(priest|wizard)\b/i.test(character.className || '') || nativeHealingSpellNames(character).length) && character.companion?.kind !== 'doppelganger') {
     const spellcasting = document.createElement('button');
     spellcasting.type = 'button';
     spellcasting.className = 'spellcasting-menu-button';
@@ -8503,7 +8580,7 @@ function renderCharacterDetail(character, target = ui.characterDetail, options =
   if (character.backgroundDetails?.nobility) nameBox.classList.add('has-noble-name');
   if (canLevelUp(character) || character.advancements?.some(event => !event.completed)) {
     const value = nameBox.querySelector('.sd-sheet-value');
-    const name = document.createElement('span'); name.textContent = character.name;
+    const name = document.createElement('span'); name.className='sd-name-text'; name.textContent = character.name;
     const button = document.createElement('button'); button.type = 'button'; button.className = 'level-up-button'; button.textContent = advancementButtonLabel(character);
     button.disabled = !ownsCharacter(character) || isCombatActive() || restInProgress(state);
     button.addEventListener('click', () => {
@@ -8677,7 +8754,7 @@ function renameCharacter(character, name) {
 
 function enableCharacterNameEdit(character) {
   const currentCharacter = getCurrentCharacter(character);
-  const valueNode = ui.characterSheetContent?.querySelector(".sd-name-box .sd-sheet-value");
+  const valueNode = ui.characterSheetContent?.querySelector(".sd-name-text") || ui.characterSheetContent?.querySelector(".sd-name-box .sd-sheet-value");
   if (!currentCharacter || !valueNode) {
     return;
   }
@@ -8895,6 +8972,9 @@ function openStartingRoomShop(character, anchor) {
       button.dataset.shopItem = config.id;
       button.disabled = availableCopper < config.costCopper;
       row.classList.toggle("is-unavailable", button.disabled);
+      const unusable=config.category==='weapons' && getWeaponProfileFromText(config.name) && !canUseWeapon(currentCharacter,config.name);
+      row.classList.toggle('is-unusable',Boolean(unusable));
+      if(unusable)label.title='This character cannot currently wield this weapon; it can still be purchased.';
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         buyStartingRoomShopItem(currentCharacter, config);
@@ -8939,7 +9019,7 @@ function createSdDismissPanel(character) {
   panel.className = "sd-sheet-panel sd-dismiss-panel";
 
   const name = character?.name || "character";
-  const isDead = character.dead === true || character.slain === true || (character.hp <= 0 && (character.dyingRounds || 0) <= 0);
+  const isDead = character.dead === true || character.slain === true || (character.hp <= 0 && !character.conditions?.stable && (character.dyingRounds || 0) <= 0);
   const actionLabel = `${isDead ? "Bury" : "Dismiss"} ${name}`;
 
   const dismissButton = document.createElement("button");
@@ -9289,7 +9369,7 @@ function updateCharactersUi() {
   } else if (isSharedRoom() && !multiplayerSession.owned_character_ids?.includes(state.activeCharacterId)) state.activeCharacterId = multiplayerSession.owned_character_ids?.[0] || null;
   ui.charactersEmpty.hidden = state.characters.length > 0;
   const order = localCharacterOrder();
-  const orderedCharacters = [...state.characters].sort((a, b) => {
+  const orderedCharacters = state.characters.filter(character=>!enemyPoisonedPartyMember(state,character)).sort((a, b) => {
     const index = (id) => order.includes(id) ? order.indexOf(id) : order.length;
     return index(a.id) - index(b.id);
   });
@@ -9829,19 +9909,28 @@ function sellCharacterTreasure(character, items, coins) {
   if (!isCharacterInTradeRoom(current) || isCombatActive()) throw new Error('Sell treasure only in the level-one starting room, outside combat.');
   if (!Array.isArray(items) || items.length > 100 || new Set(items.map(item => item.index)).size !== items.length) throw new Error('Invalid sale items.');
   let total = 0;
+  const protectedIndex=protectedBackpackIndex(current.gear),soldUnits=new Map();
   for (const entry of items) {
-    const item = current.gear[entry.index];
-    if (!Number.isInteger(entry.index) || !item || item.name !== entry.name || item.bound) throw new Error('The gear list changed; reopen Sell Treasure.');
-    if (item.magic?.pricePending) throw new Error('This crafted item cannot be sold until its Gold value is defined.');
-    total += getGearItemValueCopper(item);
+    const item=current.gear[entry.index];
+    if(!Number.isInteger(entry.index)||!item||item.name!==entry.name||item.bound)throw new Error('The gear list changed; reopen Sell Treasure.');
+    if(item.magic?.pricePending)throw new Error('This crafted item cannot be sold until its Gold value is defined.');
+    const units=getGearUnits(item),quantity=entry.quantity??units;
+    if(!Number.isInteger(quantity)||quantity<1||quantity>units)throw new Error('Invalid sale quantity.');
+    if(entry.index===protectedIndex&&quantity>=units)throw new Error('Your main backpack cannot be sold.');
+    const sold=structuredClone(item);setGearItemUnits(sold,quantity);
+    total+=getGearItemValueCopper(sold);soldUnits.set(entry.index,quantity);
   }
   for (const denomination of ['gold','silver','copper']) {
     const amount = coins?.[denomination] ?? 0;
     if (!Number.isInteger(amount) || amount < 0 || amount > getCharacterMoney(current, denomination)) throw new Error('Invalid coin sale.');
     total += getCoinValueInCopper(denomination, amount);
   }
-  const removed = new Set(items.map(item => item.index));
-  current.gear = current.gear.filter((item, index) => !removed.has(index));
+  current.gear=current.gear.filter((item,index)=>{
+    if(!soldUnits.has(index))return true;
+    const remaining=getGearUnits(item)-soldUnits.get(index);
+    if(remaining<=0)return false;
+    setGearItemUnits(item,remaining);return true;
+  });
   for (const denomination of ['gold','silver','copper']) setCharacterMoneyValue(current, denomination, getCharacterMoney(current, denomination) - (coins?.[denomination] || 0));
   current.raw.gear = structuredClone(current.gear);
   addPartyAssetsCopper(total);
@@ -9918,7 +10007,9 @@ function openSellTreasurePanel(character, anchor) {
     }
 
     for (const [index, item] of draft.gear.entries()) {
-      const valueCopper = getGearItemValueCopper(item);
+      const quantity=getGearUnits(item)-(draft.gearIndices[index]===protectedBackpackIndex(currentCharacter.gear)?1:0);
+      const sold=structuredClone(item);setGearItemUnits(sold,Math.max(0,quantity));
+      const valueCopper=quantity>0?getGearItemValueCopper(sold):0;
       const row = document.createElement("div");
       row.className = "sd-sell-row sd-sell-row--gear";
       const label = document.createElement("span");
@@ -9928,13 +10019,15 @@ function openSellTreasurePanel(character, anchor) {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = "Sell";
-      button.disabled = Boolean(item.bound || item.magic?.pricePending);
+      button.disabled = Boolean(quantity<=0 || item.bound || item.magic?.pricePending);
+      if(quantity<=0)button.title='Your main backpack cannot be sold.';
       if (item.magic?.pricePending) button.title = 'Gold value has not been defined for this crafted item.';
       button.addEventListener("click", () => {
         draft.saleCopper += valueCopper;
-        draft.soldItems.push({ index: draft.gearIndices[index], name: item.name });
-        draft.gear.splice(index, 1);
-        draft.gearIndices.splice(index, 1);
+        draft.soldItems.push({index:draft.gearIndices[index],name:item.name,quantity});
+        const remaining=getGearUnits(item)-quantity;
+        if(remaining>0)setGearItemUnits(item,remaining);
+        else {draft.gear.splice(index,1);draft.gearIndices.splice(index,1);}
         renderDraft();
       });
       row.append(label, value, button);
@@ -10227,7 +10320,7 @@ async function importShadowdarklingsCharacterOneClick(mode, ancestries, classes)
 
 function findSpellRecord(name) {
   const key = getSpellKey(name);
-  const record = spellLookup.get(key) || null;
+  const record = key==='healing touch'?HEALING_TOUCH_SPELL:spellLookup.get(key) || null;
   return record && normalizeSpellLookupKey(name) === 'protection from good' ? { ...record, name: 'Protection from Good' } : record;
 }
 
@@ -10264,6 +10357,7 @@ function markCharacterSpellFailed(character, spellOrName) {
 }
 
 function getSpellCastingAbility(character, spell) {
+  if(nativeHealingSpellNames(character).length&&(!spell||getSpellKey(spell)==='healing touch'))return 'WIS';
   const className = String(character?.className || "").toLowerCase();
   const spellClasses = Array.isArray(spell?.classes) ? spell.classes.map((entry) => String(entry).toLowerCase()) : [];
   if (className.includes("priest") || (spellClasses.includes("priest") && !className.includes("wizard"))) {
@@ -10273,6 +10367,7 @@ function getSpellCastingAbility(character, spell) {
 }
 
 function getSpellCastingModifier(character, spell) {
+  if(nativeHealingSpellNames(character).length&&(!spell||getSpellKey(spell)==='healing touch'))return nativeSpellcastingBonus(character);
   return abilityScoreModifier(character?.stats?.[getSpellCastingAbility(character, spell)]) + castingBonus(character, getSpellCastingAbility(character,spell) === 'INT' ? 'wizard' : 'priest');
 }
 
@@ -11615,6 +11710,7 @@ function performPenance(character, spellKey = 'cure wounds') {
 function updateRestUi() {
   if (SERVER_RUNTIME || !state) return;
   const rest = state.rest;
+  renderCampCooking(document.getElementById('rest-cooking'),rest);
   if (rest?.phase === 'completed' && rest.studyResults?.length) {
     const results = rest.studyResults.filter(result => ownsCharacter(state.characters.find(character => character.id === result.characterId)));
     const resultKey = `${state.seed}:${rest.nextHourAt}`;
@@ -11834,23 +11930,24 @@ function performLuck(character) {
     if (event.kind === 'party-attack') {
       if (!succeeded) return { message: `${actor.name}'s attack still misses (${check.total}).` };
       if (!target) return { message: `${actor.name} still attacks nothing (${check.total}).` };
+      let rerolledDrop=null;
       if (event.context.thrownWeaponDropId) {
         if (interceptMirrorImageHit(draft, target)?.intercepted) {
           return { message: actor.name + "'s rerolled attack destroys a mirror image." };
         }
         // A recovered weapon stays with whoever picked it up after the original roll.
         const drop = draft.entities.find(entity => entity.id === event.context.thrownWeaponDropId && !entity.collected);
-        if (drop?.gearItem && stowThrownWeapon(draft, target, drop.gearItem)) {
-          draft.entities.splice(draft.entities.indexOf(drop), 1);
-        }
+        rerolledDrop=drop?.gearItem?drop:null;
       }
       const multiplier = (event.context.backstab || 1) * (event.context.paralyzed || check.roll === 20 ? 2 : 1);
       const damage = rollDamageExpression(multiplier > 1 ? multiplyDamageDice(event.context.expression, multiplier) : event.context.expression);
       const elementalTotal = event.context.elementalDice ? rollDamageExpression(event.context.elementalDice).total : 0;
       damage.total += elementalTotal;
       const radiant = event.context.cleansingDice ? rollDamageExpression(event.context.cleansingDice).total : 0;
+      const base={...damage,total:damage.total-elementalTotal};
+      const typedBase=event.context.nativeProfile?resolveMonsterDamage(actor,{...event.context.nativeProfile,damageExpression:event.context.baseExpression},base,target,draft).total:base.total;
       const protection = elementalWeaponDamage(target,
-        {physical:damage.total-elementalTotal,elemental:elementalTotal,radiant},
+        {physical:typedBase,elemental:elementalTotal,radiant},
         event.context.element||'',draft);
       const total=protection.total;
       if (event.context.feature) {
@@ -11861,6 +11958,10 @@ function performLuck(character) {
         }
       } else if (draft.characters.includes(target)) setCharacterHp(target, Number(target.hp) - total, { sourceId: actor.id });
       else { target.hp = Math.max(0, target.hp - total); wakeCreature(target, draft); }
+      const weapon=rerolledDrop?.gearItem||(!event.context.thrownWeaponDropId?actor.gear?.[event.context.weaponIndex]:null);
+      if(weapon?.poisonCoating&&!event.context.feature)consumeWeaponPoison(draft,actor,weapon,target,{check:rollCheck,harm:(victim,amount)=>{
+        const before=Number(victim.hp)||0;if(draft.characters.includes(victim))setCharacterHp(victim,before-amount);else victim.hp=Math.max(0,before-amount);return before-victim.hp;}});
+      if(rerolledDrop&&stowThrownWeapon(draft,target,rerolledDrop.gearItem))draft.entities.splice(draft.entities.indexOf(rerolledDrop),1);
       return { message: `${actor.name}'s rerolled attack hits ${target.name} for ${total} damage (${check.total} to hit).` };
     }
     if (event.kind === 'monster-attack') {
@@ -11891,6 +11992,7 @@ function performLuck(character) {
       else if (FAITH_SPELLS.has(key)) result = castFaithSpell(draft, actor, key, options);
       else if (key === 'invisibility') result = castInvisibility(draft, actor, options);
       else if (key === 'light') result = castLight(draft, actor, options);
+      else if (key === 'healing touch') result = castNativeHealingTouch(draft,actor,event.context.targetId,{check:()=>check});
       else if (key === 'cure wounds') result = castCureWounds(draft, actor, event.context.targetId, options);
       else if (key === 'magic missile') result = castMagicMissile(draft, actor, options);
       else if (key === 'burning hands') result = castBurningHands(draft, actor, options);
@@ -11967,7 +12069,11 @@ function performSpellCastInternal(character, spell, targetId = null) {
     if (!SERVER_RUNTIME && OFFENSIVE_SPELLS.has(getSpellKey(spell))) openOffensiveSpellTargeting(currentCharacter, getSpellKey(spell));
     return;
   }
-  if (suppressesVampireSpellcasting(currentCharacter) || currentCharacter.conditions?.bugBrain || currentCharacter.conditions?.hypnotize || currentCharacter.conditions?.beguile) {
+  if (isStupefied(currentCharacter) && getSpellCastingAbility(currentCharacter,spell)==='INT') {
+    if(SERVER_RUNTIME)throw new Error('Stupefied creatures cannot cast wizard spells.');
+    setStatus('Stupefied creatures cannot cast wizard spells.');return;
+  }
+  if (suppressesVampireSpellcasting(currentCharacter) || currentCharacter.conditions?.bugBrain) {
     if (SERVER_RUNTIME) throw new Error('This character cannot cast under that affliction.');
     setStatus('This character cannot cast under that affliction.'); return;
   }
@@ -12164,6 +12270,12 @@ function performSpellCastInternal(character, spell, targetId = null) {
     }
     return;
   }
+  if(getSpellKey(spell)==='healing touch'){
+    try{validateHealingTouchTarget(state,currentCharacter,targetId);if(!SERVER_RUNTIME&&!consumeCharacterCombatAction(currentCharacter))return;
+      const outcome=castNativeHealingTouch(state,currentCharacter,targetId,{check:spellLuckOptions(currentCharacter,spell).checkRoll,advantage:characterHasSpellCastingAdvantage(currentCharacter,spell),disadvantage:protectionDisadvantage(state,currentCharacter)});
+      markRunDirty();markUserActivity();setStatus(outcome.message);showCheckResult(outcome.check,'Healing Touch',{message:outcome.message,spell});refreshOpenCharacterSheet(currentCharacter);updatePanels();render();scheduleAutoEndTurnIfNeeded();
+    }catch(error){if(SERVER_RUNTIME)throw error;setStatus(error.message);}return;
+  }
   if (getSpellKey(spell) === 'cure wounds') {
     try {
       validateCureWoundsTarget(state, currentCharacter, targetId);
@@ -12311,6 +12423,14 @@ function appendRollSegments(target, segments) {
   }
 }
 
+let combatFeedback = null;
+function syncCombatMessages() {
+  if (SERVER_RUNTIME || !state) return;
+  combatFeedback ||= createCombatFeedback(document);
+  combatFeedback.sync(diceHistory.filter(entry => canReadFeedback(state, entry)), {
+    active:isCombatActive(), context:JSON.stringify([state.seed,state.level,multiplayerSession?.id || null])
+  });
+}
 function renderDiceHistory() {
   if (SERVER_RUNTIME) return;
   if (!ui.diceHistory) {
@@ -12451,13 +12571,15 @@ function pushDiceHistory(label, detail, characterId = null, segments = null, pri
     Object.assign(rollCard, presentation);
   }
   diceHistory = Array.isArray(state?.rollHistory) ? state.rollHistory : diceHistory;
-  diceHistory.unshift({ label, detail, characterId, ...(segments ? { segments: segments.map(({ rollCard: _card, ...part }) => part) } : {}),
+  syncCombatMessages();
+  diceHistory.unshift({ rollEventId: crypto.randomUUID(), createdAt: Date.now(), label, detail, characterId, ...(segments ? { segments: segments.map(({ rollCard: _card, ...part }) => part) } : {}),
     ...(rollCard ? { rollCard } : {}), ...(actor ? { actorName: actor.name,
       actorColor: state.characters.includes(actor) ? getCharacterColorValue(actor) : rollCard?.actorColor || historyMonsterColor(actor) } : {}),
     ...(privateCharacterId ? { privateCharacterId } : {}) });
   diceHistory = diceHistory.slice(0, 100);
   if (state) state.rollHistory = diceHistory;
   renderDiceHistory();
+  syncCombatMessages();
 }
 
 function toggleDiceHistory() {
@@ -12858,6 +12980,7 @@ function renderSpellcastingMenu(character) {
     cast.disabled = Boolean(reason);
     cast.title = reason || (ready ? 'Choose targets for this already-cast spell.' : `Cast ${name} against DC ${getSpellCastingDc(spell)}`);
     row.classList.toggle('is-spell-ready', ready);
+    description.classList.toggle('is-spell-unavailable',Boolean(reason));
     const chooseSpell = () => {
       const current = getCurrentCharacter(caster);
       const unavailable = spellMenuCastReason(current, spell);
@@ -12872,11 +12995,11 @@ function renderSpellcastingMenu(character) {
           return;
         }
       }
-      if (getSpellKey(spell) === 'cure wounds') {
+      if (['cure wounds','healing touch'].includes(getSpellKey(spell))) {
         if (inCombat) {
-          healingTargetCasterId = current.id;
+          healingTargetCasterId = current.id;healingTargetSpellKey=getSpellKey(spell);
           healingTargetTurnKey = targetingTurnKey();
-          setStatus('Choose an adjacent ally or yourself for Cure Wounds.');
+          setStatus('Choose a creature within touch range for '+spell.name+'.');
           updateMonsterHoverCursor();
         } else renderSpellDetail(spell, current);
       } else performSpellCast(current, spell);
@@ -12947,6 +13070,7 @@ function createSpellButton(spellName, options = {}) {
   const button = document.createElement("a");
   button.href = '#spell-description';
   button.className = "spell-link-button";
+  button.classList.toggle('is-spell-unavailable', Boolean(options.character && isCombatActive() && state.combat.actionUsed && !options.character.pendingSpell));
   button.textContent = String(spellName).replace(/^Shield Of Faith$/i, 'Shield of Faith');
   if (isCharacterSpellFailed(options.character, spellName)) {
     button.classList.add("is-spell-lost");
@@ -13233,8 +13357,14 @@ function createSdGearPanel(character) {
       label.append(document.createTextNode(" "), createLightSourceMarker(getGearLightSource(item)));
     }
     row.append(label);
+    if(item?.poisonVial)label.title=item.description||`Apply to a weapon and the next attack will deal ${item.poisonVial.monsterName} poison.`;
     const gearActions = document.createElement('span');
     gearActions.className = 'sd-gear-row-actions';
+    if(item?.poisonVial&&entry.primary){
+      const apply=document.createElement('button');apply.type='button';apply.textContent='Apply';apply.className='sd-gear-drop-button';
+      apply.disabled=!character.gear.some(gear=>gear.equipped&&handItemKind(gear)==='weapon')||!isCharacterAbleToAct(character)||isCombatActive()&&state.combat.actionUsed;
+      apply.addEventListener('click',event=>{event.stopPropagation();performPoisonAction(character,'apply_poison',entry.gearIndex);});gearActions.append(apply);
+    }
     const usable=item&&(isFloatingDisc(character) ? handItemKind(item) === 'lantern' : isShieldItem(item)?canUseShield(character):isWeaponItem(item)?canUseWeapon(character,item):
       isArmorItem(item)?canUseArmor(character,item)&&!isCombatActive():Boolean(handItemKind(item)));
     if (entry.text && entry.primary && item && usable) {
@@ -13607,7 +13737,7 @@ function updateRoomLootPanel() {
   ui.roomLootPanel.innerHTML = "";
   ui.roomLootPanel.hidden = false;
   const roomLoot = getRoomLoot(state);
-  const treasureLoot = roomLoot.filter((loot) => loot.subtype !== "dropped-equipment");
+  const treasureLoot = roomLoot.filter((loot) => loot.subtype !== "dropped-equipment" && loot.subtype !== "unharvested-poison");
   const roomFeatures = state.entities.filter((entity) => (
     entity.type === "feature" &&
     sameRoute(state, entity, state.player) &&
@@ -13650,12 +13780,14 @@ function updateRoomLootPanel() {
     lootButton.disabled = !partyCanReachLoot(state, loot);
     if (lootButton.disabled) lootButton.title = 'Move a party member beside this item to pick it up.';
     const isDroppedEquipment = loot.subtype === "dropped-equipment";
-    lootButton.textContent = formatRoomLootButtonText(loot);
+    lootButton.textContent = loot.subtype==='unharvested-poison'?`Harvest ${loot.poisonProfile.monsterName} poison`:formatRoomLootButtonText(loot);
+    if(loot.subtype==='unharvested-poison'){const harvester=getActiveCharacter(state);lootButton.disabled=!canHarvestPoison(harvester)||!sameRoute(state,harvester,loot)||Math.max(Math.abs(harvester.x-loot.x),Math.abs(harvester.y-loot.y))>1||isCombatActive()&&state.combat.actionUsed;}
     if (!lootButton.disabled && !loot.coinBreakdown) {
       const slots = Math.max(1, Number(loot.slots) || 1);
       lootButton.title = slots + (slots === 1 ? ' slot' : ' slots');
     }
     lootButton.addEventListener("click", () => {
+      if(loot.subtype==='unharvested-poison'){performPoisonAction(getActiveCharacter(state),'harvest_poison',loot.id);return;}
       if (isFloatingDisc(getActiveCharacter(state))) { collectForFloatingDisc(loot); return; }
       if (sendSharedCommand("pickup", { entity_id: loot.id })) return;
       const activeCharacter = getActiveCharacter(state);
@@ -13939,7 +14071,7 @@ function updatePanels(options = {}) {
     detection.textContent = `${observer.name} senses magic: ${sensed.length ? sensed.map(entity =>
       `${displayMonsterName(entity)}${entity.magicPropertiesKnown && entity.gearItem?.magic ? ` (${entity.gearItem.magic.kind})` : ''}`).join(', ') : 'none nearby'}.`;
   }
-  if (Array.isArray(state.rollHistory)) { diceHistory = state.rollHistory; renderDiceHistory(); }
+  if (Array.isArray(state.rollHistory)) { diceHistory = state.rollHistory; renderDiceHistory(); syncCombatMessages(); }
   updatePartyAssetsUi();
   updateLootUi();
   if (!options.charactersUnchanged) updateCharactersUi();
@@ -15018,7 +15150,8 @@ async function executeSharedCommand(command, expectedRevision = null, options = 
       for (let attempt = 0; attempt < 2; attempt += 1) {
         try {
           const result = await roomRequest(id, "commands", {
-            revision: expectedRevision ?? multiplayerSession.revision, request_id: requestId, command
+            revision: expectedRevision ?? multiplayerSession.revision, request_id: requestId, command,
+            allow_heartbeat_rebase: expectedRevision === null && command.type !== "edit_character"
           });
           if (generation !== sharedCommandGeneration || multiplayerSession.id !== id) return { cancelled: true };
           removePendingSharedMoves(optimisticMoveIds);
@@ -16126,14 +16259,14 @@ function hookMapViewportInteractions() {
       const caster = state.characters.find(member => member.id === healingTargetCasterId);
       if (!caster || !canControlCharacter(caster) || healingTargetTurnKey !== targetingTurnKey()) healingTargetCasterId = null;
       else {
-        const target = getCharacterAtTile(x, y);
+        const target = getCharacterAtTile(x, y)||(healingTargetSpellKey==='healing touch'?getVisibleMonsterAtTile(x,y):null);
         if (!canReceiveHealing(target) || !canTouchCharacter(state, caster, target)) {
           setStatus('Choose a healing target within touch range.');
           return;
         }
         healingTargetCasterId = null;
         spellPickerReturnId = null;
-        performSpellCast(caster, findSpellRecord('cure wounds'), target.id);
+        performSpellCast(caster, findSpellRecord(healingTargetSpellKey), target.id);
         updateMonsterHoverCursor();
         return;
       }
@@ -16760,7 +16893,7 @@ export async function executeGameCommand(rawState, command) {
   if (isAnimatedDead(character) && ['wake', 'stealth', 'pick_lock', 'search'].includes(command.type)) throw new Error('Animated undead cannot wake anyone, attempt stealth, pick locks, or search.');
   if (isAnimatedDead(character) && ['color', 'set_color', 'change_color'].includes(command.type)) throw new Error('Animated undead color always follows its caster.');
   if (animatedDeadForm(character) === 'zombie' && ['equip', 'light'].includes(command.type)) throw new Error('Zombies can carry gear but cannot equip anything.');
-  const mobilityBlockedCommands = new Set(['spell', 'read_scroll', 'read_wand', 'attack', 'attack_empty', 'attack_door', 'attack_treasure', 'get', 'pickup', 'collect', 'equip', 'light', 'snuff', 'drop_gear', 'reorder_gear', 'drink_potion', 'steal', 'steal_target', 'steal_take', 'interact', 'pick_lock', 'break_door', 'wake', 'identify', 'learn_scroll', 'buy_gear', 'sell_treasure', 'money', 'coin_adjust', 'coin_amount', 'pit_action']);
+  const mobilityBlockedCommands = new Set(['harvest_poison','apply_poison','spell', 'read_scroll', 'read_wand', 'attack', 'attack_empty', 'attack_door', 'attack_treasure', 'get', 'pickup', 'collect', 'equip', 'light', 'snuff', 'drop_gear', 'reorder_gear', 'drink_potion', 'steal', 'steal_target', 'steal_take', 'interact', 'pick_lock', 'break_door', 'wake', 'identify', 'learn_scroll', 'buy_gear', 'sell_treasure', 'money', 'coin_adjust', 'coin_amount', 'pit_action']);
   if (isGaseousForm(character) && mobilityBlockedCommands.has(command.type)) throw new Error('Gaseous Form cannot cast, attack, or manipulate gear and objects.');
   if (isIncorporeal(character) && ['attack','attack_empty','attack_door','interact','pick_lock','break_door','light','get','pickup','collect','drop_gear','equip','steal','steal_take','wake'].includes(command.type)) throw new Error('Become corporeal before physically interacting.');
   if (isFloatingDisc(character) && (!canUseCharacterInventory(character) || isCombatActive() && !isCurrentCharacterTurn(character))) throw new Error("It is not this character's turn or its caster cannot act.");
@@ -16790,6 +16923,7 @@ export async function executeGameCommand(rawState, command) {
     const doorClick = getDoorClickContext(state, command.x, command.y, { characterId: character.id });
     if (doorClick?.message) throw new Error(doorClick.message);
   }
+  if(command.type==='spell'&&getSpellKey(command.spell_name)==='healing touch')validateHealingTouchTarget(state,character,command.target_id);
   if (command.type === 'spell' && getSpellKey(command.spell_name) === 'cure wounds') {
     validateCureWoundsTarget(state, character, command.target_id);
   }
@@ -16800,7 +16934,7 @@ export async function executeGameCommand(rawState, command) {
       throw new Error('Magically locked.');
     }
   }
-  const actionCommands = new Set(["search", "disarm", "get", "leave", "interact", "pick_lock", "break_door", "spell", "light", "drop_gear", "pickup", "collect", "persuade", 'identify', 'read_scroll', 'read_wand']);
+  const actionCommands = new Set(['harvest_poison','apply_poison',"search", "disarm", "get", "leave", "interact", "pick_lock", "break_door", "spell", "light", "drop_gear", "pickup", "collect", "persuade", 'identify', 'read_scroll', 'read_wand']);
   if (command.type === 'interact' && getDoorAt(state, command.x, command.y) && !portalHeld(getDoorAt(state, command.x, command.y))) actionCommands.delete('interact');
   const resumingReadySpell = command.type === 'spell' && hasReadyOffensiveSpell(character) && character.pendingSpell.spell === getSpellKey(command.spell_name);
   const resumingTruthQuestion = command.type === 'spell' && getSpellKey(command.spell_name) === 'zone of truth' && character.focusSpell?.spell === 'zone of truth';
@@ -17015,6 +17149,8 @@ export async function executeGameCommand(rawState, command) {
       character.guarding = !character.guarding;
       setStatus(`${character.name} ${character.guarding ? "is guarding" : "stops guarding"}.`);
       break;
+    case 'harvest_poison':performPoisonAction(character,'harvest_poison',command.entity_id);break;
+    case 'apply_poison':performPoisonAction(character,'apply_poison',command.gear_index);break;
     case "drop_gear":
       if (!Number.isInteger(command.gear_index) || !character.gear?.[command.gear_index]) throw new Error("Unknown item.");
       setStatus(dropCharacterGear(character, command.gear_index));

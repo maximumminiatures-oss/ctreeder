@@ -100,3 +100,17 @@ test('attack narratives lowercase ordinary terms but preserve character, unique 
   assert.match(spell.map(part => part.text).join(''), /with Magic Missile\./);
   assert.equal(spell.find(part => part.text === '3').tooltip[0].text, 'Magic Missile: ');
 });
+
+
+test('an ordinary hero rolls at disadvantage beyond light, while a recruited monster sees by its own darkvision',async()=>{
+ const input=scene();input.map={width:16,height:7};input.tiles=Array.from({length:112},(_,i)=>({x:i%16,y:Math.floor(i/16),type:'floor',roomId:'room'}));input.rooms[0].width=16;
+ input.characters=input.characters.slice(0,1);const hero=input.characters[0];hero.attacks=['Longbow: +0, 1d8, far'];hero.gear=[{name:'Longbow',type:'weapon',equipped:true,slots:1},{name:'Arrows',totalUnits:20,slots:1}];
+ Object.assign(hero,{lightSpellLit:false,lightRadius:0,lightSource:''});input.entities[0].x=6;input.entities[0].y=2;
+ input.combat.turnOrder=[{type:'character',id:'actor'},{type:'monster',id:'foe'}];
+ const dark=await attack(input,{type:'attack_empty',target_id:undefined,x:6,y:2});
+ assert.match(dark.state_json.rollHistory[0].detail,/at disadvantage/);
+ const companion=structuredClone(input);companion.characters[0].companion={kind:'charmed',sourceMonsterId:'recruited',source:{name:'Pirate',ac:10,attack:'1 longbow +0 (1d8)',gear:structuredClone(hero.gear)}};
+ const sight=await attack(companion,{target_id:undefined,monster_id:'foe'});
+ assert.doesNotMatch(sight.state_json.rollHistory[0].detail,/at disadvantage/);
+ assert.ok(sight.state_json.combat.actionUsed);
+});

@@ -37,7 +37,8 @@
         "**AL**": "C",
         "**LV**": "7",
         "tags": [
-            "devil",
+            "fiend",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -128,7 +129,7 @@
         "**AL**": "N",
         "**LV**": "7",
         "tags": [
-            "golem",
+            "construct",
             "horror"
         ],
         "abilities": {
@@ -175,7 +176,7 @@
         "**AL**": "C",
         "**LV**": "7",
         "tags": [
-            "animal"
+            "monstrosity"
         ],
         "abilities": {
             "**Charge**": "In place of attacks, move up to double near in a straight line and make 1 horn attack. If hit, x2 damage."
@@ -223,7 +224,8 @@
         "**AL**": "N",
         "**LV**": "7",
         "tags": [
-            "aberration"
+            "aberration",
+            "outsider"
         ],
         "abilities": {
             "**Disease**": "DC 15 CON or infected. DC 15 CON each day or lose 1d6",
@@ -269,6 +271,7 @@
         "**AL**": "C",
         "**LV**": "7",
         "tags": [
+            "giant",
             "troll"
         ],
         "abilities": {
@@ -292,8 +295,9 @@
         "**AL**": "C",
         "**LV**": "7",
         "tags": [
-            "horror",
-            "outsider"
+            "aberration",
+            "outsider",
+            "horror"
         ],
         "abilities": {
             "**Impervious**": "Immune to cold.",

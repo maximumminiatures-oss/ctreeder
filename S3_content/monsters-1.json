@@ -36,7 +36,7 @@
         "**AL**": "N",
         "**LV**": "1",
         "tags": [
-            "animal"
+            "humanoid"
         ],
         "abilities": {
             "**Beguile (INT Spell)**": "DC 11. Focus. One target in near of LV 2 or less is stupefied for the duration.",
@@ -81,7 +81,7 @@
         "**AL**": "C",
         "**LV**": "1",
         "tags": [
-            "monstrosity",
+            "humanoid",
             "underdark"
         ],
         "abilities": {
@@ -104,8 +104,7 @@
         "**AL**": "C",
         "**LV**": "1",
         "tags": [
-            "humanoid",
-            "monstrosity"
+            "humanoid"
         ],
         "abilities": {
             "**Brutal**": "+1 damage with melee weapons (included)."
@@ -149,7 +148,8 @@
         "**AL**": "N",
         "**LV**": "1",
         "tags": [
-            "monstrosity"
+            "aberration",
+            "outsider"
         ],
         "abilities": {
             "**Darkness**": "Extinguish all light sources in near."
@@ -171,7 +171,8 @@
         "**AL**": "N",
         "**LV**": "1",
         "tags": [
-            "fey"
+            "fey",
+            "outsider"
         ],
         "abilities": {
             "**Poison**": "DC 12 CON or fall into deep sleep for 1d4 hours."
@@ -193,8 +194,8 @@
         "**AL**": "C",
         "**LV**": "1",
         "tags": [
-            "goblinoid",
-            "humanoid"
+            "humanoid",
+            "goblinoid"
         ],
         "abilities": {
             "**Keen Senses**": "Can't be surprised."
@@ -216,7 +217,7 @@
         "**AL**": "L",
         "**LV**": "1",
         "tags": [
-            "fiend",
+            "humanoid",
             "horror"
         ],
         "abilities": {},
@@ -257,7 +258,7 @@
         "**AL**": "C",
         "**LV**": "1",
         "tags": [
-            "aberration",
+            "humanoid",
             "underdark"
         ],
         "abilities": {
@@ -280,7 +281,7 @@
         "**AL**": "L",
         "**LV**": "1",
         "tags": [
-            "celestial"
+            "humanoid"
         ],
         "abilities": {},
         "diplomacy": "Y"
@@ -300,11 +301,14 @@
         "**AL**": "C",
         "**LV**": "1",
         "tags": [
-            "outsider"
+            "humanoid"
         ],
         "abilities": {},
         "diplomacy": "Y",
-        "waterHabitat": {"eligible": true, "prefersWater": true}
+        "waterHabitat": {
+            "eligible": true,
+            "prefersWater": true
+        }
     },
     {
         "Monster Name": "Rat, Giant",
@@ -367,6 +371,7 @@
         "**AL**": "N",
         "**LV**": "1",
         "tags": [
+            "monstrosity",
             "horror",
             "underdark"
         ],
@@ -390,7 +395,7 @@
         "**AL**": "C",
         "**LV**": "1",
         "tags": [
-            "animal",
+            "humanoid",
             "dinosaur"
         ],
         "abilities": {},

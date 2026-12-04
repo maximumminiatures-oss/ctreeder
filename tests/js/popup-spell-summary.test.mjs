@@ -1,3 +1,7 @@
+import {nativeHealingSpellNames} from '../../S3_content/src/native-healing.js';
+import {suppressesVampireSpellcasting} from '../../S3_content/src/supernatural-traits.js';
+import {protectionName} from '../../S3_content/src/faith-spells.js';
+import {forgottenSpells} from '../../S3_content/src/arcane-effects.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +20,8 @@ const spells = [1, 2, 3, 4, 5].flatMap(tier => JSON.parse(fs.readFileSync(new UR
 
 function sheet() {
   const dom = new JSDOM(), opened = [];
-  const context = vm.createContext({ document: dom.window.document, Node: dom.window.Node, fieldLore, sheetLore, formatFieldName, ancestryTalents, isRepresentedAncestryBonus, selectedSpellCastingAdvantage, GRIT_DESCRIPTIONS,
+  const context = vm.createContext({ document: dom.window.document, Node: dom.window.Node, fieldLore, sheetLore, formatFieldName, ancestryTalents, isRepresentedAncestryBonus, selectedSpellCastingAdvantage, GRIT_DESCRIPTIONS, nativeHealingSpellNames,suppressesVampireSpellcasting,protectionName,forgottenSpells,
+    isCombatActive: () => false, state:{combat:{active:false,actionUsed:false}},
     isSpellCheckText: text => /priest.*1d20/i.test(text),
     findSpellRecord: name => spells.find(spell => spell.name.toLowerCase() === name.toLowerCase()),
     getSpellKey: name => String(typeof name === 'string' ? name : name.name).toLowerCase(),
@@ -24,7 +29,7 @@ function sheet() {
     OFFENSIVE_SPELLS: new Set(), renderSpellDetail: (spell, character) => opened.push({ spell, character }),
     setStatus: message => assert.fail(message) });
   // Exercise the private production functions without adding test exports or booting the game.
-  for (const [name, next] of [['buildTalentSpellLines', 'getCharacterGearSlots'], ['createSpellButton', 'createSpellSummaryLine'],
+  for (const [name, next] of [['getCharacterKnownSpellNames','shouldSuppressTalentLine'],['buildTalentSpellLines', 'getCharacterGearSlots'], ['createSpellButton', 'createSpellSummaryLine'],
     ['createSpellSummaryLine', 'createSdField'], ['createSdField', 'buildSheetLines'], ['buildSheetLines', 'createSdPanel'],
     ['updateTruncatedSheetTitles', 'reorderCharacterGear'], ['talentHoverText', 'createAncestryTalentRows'], ['createAncestryTalentRows', 'renderCharacterDetail']]) {
     const start = source.indexOf(`function ${name}(`), end = source.indexOf(`\nfunction ${next}(`, start);

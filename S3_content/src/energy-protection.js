@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier } from './characters.js';
 import { rollCheck } from './interactions.js';
 import { castingBonus, canTouchCharacter } from './spell-effects.js';
@@ -49,6 +50,7 @@ function fail(state, caster, result, options) {
 }
 
 export function castEnergyProtection(state, caster, options = {}) {
+  assertWizardSpellcasting(caster);
   if (!awake(state, caster)) throw new Error('The caster must be conscious.');
   if (caster.pendingSpell) throw new Error('Resolve the pending spell first.');
   if (caster.failedSpellKeys?.includes(ENERGY_PROTECTION) || spellLockRemaining(caster, ENERGY_PROTECTION) || blocksSpellTier(caster, 3)) throw new Error('Protection From Energy is unavailable until recovery.');

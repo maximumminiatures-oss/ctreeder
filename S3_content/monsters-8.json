@@ -14,7 +14,8 @@
         "**AL**": "C",
         "**LV**": "8",
         "tags": [
-            "construct",
+            "aberration",
+            "outsider",
             "horror",
             "civil"
         ],
@@ -62,6 +63,8 @@
         "**AL**": "C",
         "**LV**": "8",
         "tags": [
+            "aberration",
+            "outsider",
             "horror",
             "underdark"
         ],
@@ -130,8 +133,8 @@
         "**AL**": "C",
         "**LV**": "8",
         "tags": [
-            "demon",
-            "fiend"
+            "fiend",
+            "outsider"
         ],
         "abilities": {
             "**Crush**": "DC 15 STR or target takes 2d8 damage."
@@ -153,8 +156,7 @@
         "**AL**": "C",
         "**LV**": "8",
         "tags": [
-            "animal",
-            "giant"
+            "animal"
         ],
         "abilities": {},
         "diplomacy": "N"
@@ -174,7 +176,7 @@
         "**AL**": "N",
         "**LV**": "8",
         "tags": [
-            "golem"
+            "giant"
         ],
         "abilities": {
             "**Stone Hide**": "Half damage from stabbing and cutting weapons."
@@ -196,7 +198,7 @@
         "**AL**": "N",
         "**LV**": "8",
         "tags": [
-            "golem"
+            "construct"
         ],
         "abilities": {
             "**Golem**": "Immune to damage from fire, cold, electricity, or non-magical sources. Healed by acid.",
@@ -219,14 +221,16 @@
         "**AL**": "N",
         "**LV**": "8",
         "tags": [
-            "golem"
+            "construct"
         ],
         "abilities": {
             "**Golem**": "Immune to damage from fire, cold, electricity, or non-magical sources.",
             "**Slow**": "Far range, one target. DC 15 CON or speed halved 1d4 rds."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Hag, Night",
@@ -243,6 +247,8 @@
         "**AL**": "C",
         "**LV**": "8",
         "tags": [
+            "fey",
+            "outsider",
             "hag",
             "horror"
         ],
@@ -273,7 +279,10 @@
             "**Poison**": "DC 15 CON or drop to 0 hit points in 1d4 rounds."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true, "bound": true}
+        "waterHabitat": {
+            "eligible": true,
+            "bound": true
+        }
     },
     {
         "Monster Name": "Medusa",
@@ -291,7 +300,6 @@
         "**LV**": "8",
         "tags": [
             "monstrosity",
-            "shapechanger",
             "underdark"
         ],
         "abilities": {
@@ -316,7 +324,8 @@
         "**AL**": "C",
         "**LV**": "8",
         "tags": [
-            "animal",
+            "fiend",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -341,7 +350,8 @@
         "**AL**": "N",
         "**LV**": "8",
         "tags": [
-            "plant"
+            "fey",
+            "outsider"
         ],
         "abilities": {
             "**Animate Tree**": "2/day. In place of attacks, one tree within near awakens as a treant ally without this ability. Reverts back in 1 day."
@@ -363,6 +373,7 @@
         "**AL**": "C",
         "**LV**": "8",
         "tags": [
+            "humanoid",
             "horror"
         ],
         "abilities": {
@@ -388,7 +399,7 @@
         "**AL**": "C",
         "**LV**": "8",
         "tags": [
-            "dragon"
+            "undead"
         ],
         "abilities": {
             "**Greater Undead**": "Immune to morale checks. Only damaged by silver or magical sources.",

@@ -1,3 +1,5 @@
+import {initializeNpcFaith} from './npc-faith.js';
+import {applyCreatureTaxonomy} from './creature-taxonomy.js';
 import { hasHolySymbol } from './holy-symbols.js';
 import { abilityScoreModifier } from './characters.js';
 import { rollCheck, defeatMonster } from './interactions.js';
@@ -22,6 +24,7 @@ export const protectionName = caster => /priest/i.test(caster.className) && alig
 const alive = entity => entity && !entity.dead && !entity.slain && !entity.defeated && Number(entity.hp)>0;
 const monsterCatalogs=new WeakMap();
 export function restoreMonsterSpellStats(state,catalog) {
+  initializeNpcFaith(state);
   for (const entity of state.entities || []) if (entity.name === 'Wasp, Giant') entity.name = 'Giant Wasp';
   if(!Array.isArray(catalog)) return;
   let records=monsterCatalogs.get(catalog);
@@ -31,6 +34,7 @@ export function restoreMonsterSpellStats(state,catalog) {
     monsterCatalogs.set(catalog,records);
   }
   for(const entity of state.entities||[]) if(entity.type==='monster') {
+    applyCreatureTaxonomy(entity);
     const source=records.get(String(entity.waterBaseName||entity.name||'').toLowerCase());
     if(!source)continue;
     if(!entity.tags?.length)entity.tags=source.tags||[];

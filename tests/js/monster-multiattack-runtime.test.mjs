@@ -1,8 +1,12 @@
+import * as nativeHealing from '../../S3_content/src/native-healing.js';
+import * as poisonAPI from '../../S3_content/src/poisons.js';
+import * as poisonSides from '../../S3_content/src/poison-allegiance.js';
+import {resolveMonsterDamage,monsterDamageProfile} from '../../S3_content/src/monster-damage.js';
 import * as seaAbilities from '../../S3_content/src/sea-monster-abilities.js';
 import {monsterAttackDamageSource} from '../../S3_content/src/monster-attacks.js';
 import * as waterRules from '../../S3_content/src/water-rules.js';
 import * as waterHabitats from '../../S3_content/src/water-habitats.js';
-const createRuntimeContext=(globals,...options)=>vm.createContext({...waterRules,...waterHabitats,...seaAbilities,monsterAttackDamageSource,...globals},...options);
+const createRuntimeContext=(globals,...options)=>vm.createContext({...waterRules,...waterHabitats,...seaAbilities,monsterAttackDamageSource,resolveMonsterDamage,monsterDamageProfile,...nativeHealing,...poisonAPI,...poisonSides,poisonHarm:(actor,amount)=>{actor.hp=Math.max(0,actor.hp-amount);},...globals},...options);
 import test from 'node:test';
 import { activeCommand } from '../../S3_content/src/priest-tier-three.js';
 import { stakeTarget, lycanthropeKind, silverItem, recordLycanthropeDamage, supernaturalAttackCanDamage } from '../../S3_content/src/supernatural-traits.js';

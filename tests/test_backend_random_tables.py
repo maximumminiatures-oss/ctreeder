@@ -16,7 +16,7 @@ def client(monkeypatch):
         yield client
 
 
-@pytest.mark.parametrize("level,count", enumerate([19, 34, 33, 28, 17, 25, 13, 18, 13, 27], start=1))
+@pytest.mark.parametrize("level,count", enumerate([19, 34, 33, 28, 17, 25, 13, 18, 13, 26], start=1))
 def test_monster_tables_work_without_network(client, level, count):
     response = client.get(f"/api/random-tables?type=monsters&level={level}")
     assert response.status_code == 200

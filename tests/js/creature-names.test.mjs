@@ -53,7 +53,7 @@ test('guardian types are unique, sorted, and retain the first eligible raw sourc
 test('the complete local catalog yields the documented guardian list without changing game names or IDs', async () => {
   const catalog = JSON.parse(await readFile(new URL('../../S3_content/data/shadowdark-content.json', import.meta.url), 'utf8'));
   const pool = buildGuardianPool(catalog.monsters);
-  assert.equal(catalog.monsters.length, 557);
+  assert.equal(catalog.monsters.length, 235);
   assert.equal(pool.length, 95);
   assert.equal(new Set(pool.map(entry => entry.name)).size, 95);
   assert.deepEqual(pool.map(entry => entry.name), pool.map(entry => entry.name).sort((a, b) => a.localeCompare(b, 'en')));

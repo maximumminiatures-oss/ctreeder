@@ -45,11 +45,12 @@ test('Vitality uses class hit dice, persists the number drunk, and can kill inst
     drinkPotion(character,1,{checkRoll:()=>({total:17})});assert.equal(character.dead,true);assert.equal(character.slain,true);assert.equal(character.hp,0);
   }
 });
-test('treasure replacement reserves exact magic prices, preserves total budget, and is deterministic', () => {
+test('magic replacement reserves exact catalog prices without inflating remaining ordinary treasure', () => {
   function scene(){return {level:1,generation:{},rulesData:rules,entities:Array.from({length:20},(_,i)=>({id:String(i),type:'treasure',value:100,name:'Loot'}))};}
   const a=scene(),b=scene();placeMagicTreasure(a,new SeededRng(88));placeMagicTreasure(b,new SeededRng(88));assert.deepEqual(a,b);
   assert.equal(a.entities.filter(item=>item.gearItem?.magic).length,4);
-  assert.ok(Math.abs(a.entities.reduce((sum,item)=>sum+item.value,0)-2000)<.001);
+  assert.ok(a.entities.filter(item=>!item.gearItem?.magic).every(item=>item.value===100));
+  assert.equal(a.generation.treasureActualGp,a.entities.reduce((sum,item)=>sum+item.value,0));
   for(const entity of a.entities.filter(item=>item.gearItem?.magic))assert.equal(entity.value,entity.gearItem.value);
   const tiny=scene();tiny.entities.forEach(item=>item.value=.01);placeMagicTreasure(tiny,new SeededRng(88));assert.equal(tiny.generation.magicTreasureCount,0);
 });

@@ -9,7 +9,7 @@ export function canReceiveHealing(character) {
   if (vampireInTorpor(character)) return false;
   if (hostileLycanthrope(character) && Number(character.hp) <= 0) return true;
   return Boolean(character && !character.dead && !character.slain &&
-    (Number(character.hp) > 0 || Number(character.dyingRounds) > 0));
+    (Number(character.hp) > 0 || Number(character.dyingRounds) > 0 || character.conditions?.stable===true));
 }
 
 export function canTouchCharacter(state, caster, target) {

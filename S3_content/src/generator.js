@@ -1,3 +1,4 @@
+import {initializeNpcFaith} from './npc-faith.js';
 import {
   DOOR_STATES,
   ENTITY_TYPES,
@@ -14,7 +15,7 @@ import {
   getTile,
   setTileType,
 } from "./state-schema.js";
-import { createTreasureDetails,syncTreasureGearUnitValue,printedEquipmentUnitValue } from "./treasure.js";
+import { createTreasureDetails,printedEquipmentUnitValue } from "./treasure.js";
 import { placeMagicTreasure, highestMagicSaleValue } from './magic-items.js';
 import {prepareStartingWealth,finalizeStartingWealth,floorWealthTarget,FloorWealthAllocationError} from './treasure-generation.js';
 import { addUnderpasses, routeOf, routeExistsAt, routeStep, routeKey, pitTraversalNeighbors } from './underpasses.js';
@@ -193,7 +194,6 @@ const INNER_WALL_PATTERN_NAMES = Object.freeze([
   "alternatingRows"
 ]);
 const PROHIBITED_INNER_WALL_SYMBOL_MAX_MISSING = 2;
-const BOSS_TREASURE_MULTIPLIER = 10;
 const ORGANIC_DOOR_CHANCE = 0.1;
 const ORGANIC_MIN_ROOMS = 8;
 const ORGANIC_MAX_ROOMS = 13;
@@ -1227,29 +1227,6 @@ function getExpectedTreasureRoomCount(totalRooms, spawnChance = TREASURE_TARGET_
   return Math.ceil(totalRooms * spawnChance);
 }
 
-function getGhostTreasureMultiplier(expectedCount, actualTreasureRoomCount) {
-  if (actualTreasureRoomCount <= 0) {
-    return expectedCount;
-  }
-  return expectedCount - actualTreasureRoomCount + 1;
-}
-
-function findFurthestTreasureFromStart(state) {
-  let bestTreasure = null;
-  let bestDistance = -1;
-  for (const entity of state.entities) {
-    if (entity.type !== ENTITY_TYPES.TREASURE) {
-      continue;
-    }
-    const distance = tileDistanceFromStart(state, entity.x, entity.y);
-    if (distance > bestDistance) {
-      bestDistance = distance;
-      bestTreasure = entity;
-    }
-  }
-  return bestTreasure;
-}
-
 function spawnTreasureAtTile(state, rng, room, tile, extra = {}, lootCatalog = {}) {
   const loot = createLootDetails(rng, state, lootCatalog);
   const treasureId = extra.id || `treasure-${state.entities.length}`;
@@ -1263,6 +1240,7 @@ function spawnTreasureAtTile(state, rng, room, tile, extra = {}, lootCatalog = {
     roomId: room.id,
     visible: false,
     name: loot.name,
+    valuation: loot.valuation?structuredClone(loot.valuation):null,
     value: loot.value,
     searchDc: loot.searchDc,
     slots: loot.slots,
@@ -1289,6 +1267,7 @@ function trySpawnRoomTreasure(state, rng, room, trapTable, lootCatalog = {}, spa
     id: treasureId,
     kind: loot.kind,
     name: loot.name,
+    valuation: loot.valuation?structuredClone(loot.valuation):null,
     value: loot.value,
     searchDc: loot.searchDc,
     slots: loot.slots,
@@ -1301,7 +1280,8 @@ function trySpawnRoomTreasure(state, rng, room, trapTable, lootCatalog = {}, spa
     collected: false
   });
   if (treasure && options.valueMultiplier) {
-    setTreasureValueGp(treasure, Math.max(0, Number(treasure.value || 0) || 0) * Number(options.valueMultiplier));
+    // A richer secret cache contains more actual objects, not a mysteriously dearer buckle.
+    for(let i=1;i<Math.max(1,Math.floor(options.valueMultiplier));i++)spawnTreasureAtTile(state,rng,room,treasure,{},lootCatalog);
   }
   const trapChance = Math.max(0, Math.min(1, Number(options.trapChance ?? 0.25) || 0));
   if (treasure && rng.nextFloat() < trapChance) {
@@ -1333,38 +1313,6 @@ function getTreasureTargetValueGp(state) {
   return Math.max(1, Number(state.level || 1) || 1) * 4000;
 }
 
-function getCoinEntityKey(entity) {
-  const breakdown = entity?.coinBreakdown || {};
-  if (Number(breakdown.gold || 0) > 0) {
-    return "gold";
-  }
-  if (Number(breakdown.silver || 0) > 0) {
-    return "silver";
-  }
-  return "copper";
-}
-
-function setTreasureValueGp(entity, valueGp) {
-  const value = Math.max(0, Math.round((Number(valueGp) || 0) * 100) / 100);
-  entity.value = value;
-  if (entity.kind === "coin-cache" || entity.coinBreakdown) {
-    const key = getCoinEntityKey(entity);
-    const totalCopper = Math.max(0, Math.round(value * 100));
-    entity.coinBreakdown = { gold: 0, silver: 0, copper: 0 };
-    if (key === "gold") {
-      entity.coinBreakdown.gold = Math.max(1, Math.round(totalCopper / 100));
-    } else if (key === "silver") {
-      entity.coinBreakdown.silver = Math.max(1, Math.round(totalCopper / 10));
-    } else {
-      entity.coinBreakdown.copper = Math.max(1, totalCopper);
-    }
-    const physicalCoins = entity.coinBreakdown.gold + entity.coinBreakdown.silver + entity.coinBreakdown.copper;
-    entity.value = (entity.coinBreakdown.gold * 100 + entity.coinBreakdown.silver * 10 + entity.coinBreakdown.copper) / 100;
-    entity.slots = Math.max(0, Math.ceil(Math.max(0, physicalCoins - 100) / 100));
-  }
-  syncTreasureGearUnitValue(entity);
-}
-
 function pickBossTreasureShare(rng) {
   const roll = rng.nextFloat();
   if (roll < 0.02) {
@@ -1377,42 +1325,6 @@ function pickBossTreasureShare(rng) {
   return 0.35 + centered * 0.3;
 }
 
-function scaleTreasureGroup(treasures, targetValue) {
-  const currentValue = treasures.reduce((total, treasure) => total + Math.max(0, Number(treasure.value || 0) || 0), 0);
-  if (!treasures.length || currentValue <= 0 || targetValue <= 0) {
-    return;
-  }
-  const scale = targetValue / currentValue;
-  let assigned = 0;
-  for (let index = 0; index < treasures.length; index += 1) {
-    const treasure = treasures[index];
-    if (index === treasures.length - 1) {
-      setTreasureValueGp(treasure, Math.max(0.01, targetValue - assigned));
-      continue;
-    }
-    const nextValue = Math.max(0.01, Number(treasure.value || 0) * scale);
-    setTreasureValueGp(treasure, nextValue);
-    assigned += Number(treasure.value || 0) || 0;
-  }
-}
-
-function balanceBossTreasureShare(state, rng, targetValue) {
-  const treasures = (state.entities || []).filter((entity) => entity.type === ENTITY_TYPES.TREASURE && !entity.collected);
-  const bossTreasures = treasures.filter((entity) => entity.bossTreasure === true || entity.bossRoom === true);
-  if (!bossTreasures.length) {
-    return;
-  }
-  const scatteredTreasures = treasures.filter((entity) => !bossTreasures.includes(entity));
-  const bossShare = Number.isFinite(Number(state.generation.bossTreasureShare))
-    ? Number(state.generation.bossTreasureShare)
-    : pickBossTreasureShare(rng);
-  state.generation.bossTreasureShare = bossShare;
-  const bossTarget = targetValue * bossShare;
-  scaleTreasureGroup(bossTreasures, bossTarget);
-  if (scatteredTreasures.length) {
-    scaleTreasureGroup(scatteredTreasures, Math.max(1, targetValue - bossTarget));
-  }
-}
 
 function organicSidesKey(sides) {
   return `N${sides.north || "x"}E${sides.east || "x"}S${sides.south || "x"}W${sides.west || "x"}`;
@@ -3330,17 +3242,6 @@ function balanceTreasureSpawns(state, rng, trapTable = [], lootCatalog = {}) {
     return;
   }
 
-  const multiplier = getGhostTreasureMultiplier(expectedCount, treasureRoomCount);
-  if (multiplier <= 1) {
-    return;
-  }
-
-  const target = findFurthestTreasureFromStart(state);
-  if (!target) {
-    return;
-  }
-  target.value = Math.ceil(target.value * multiplier);
-  target.ghostTreasure = true;
 }
 
 function ensureVisibleGroundTreasure(state, rng, lootCatalog = {}) {
@@ -3443,60 +3344,12 @@ function createMonsterDetails(rng, monsterTable = []) {
   };
 }
 
-function balanceTreasureValue(state, rng, trapTable = [], lootCatalog = {}) {
-  const targetValue = getTreasureTargetValueGp(state);
-  balanceBossTreasureShare(state, rng, targetValue);
-  let currentValue = getTreasureValueTotal(state);
-  if (currentValue > targetValue * 1.08) {
-    const scale = targetValue / currentValue;
-    for (const treasure of state.entities || []) {
-      if (treasure.type === ENTITY_TYPES.TREASURE && !treasure.collected) {
-        setTreasureValueGp(treasure, Number(treasure.value || 0) * scale);
-      }
-    }
-    currentValue = getTreasureValueTotal(state);
-  }
-  if (currentValue >= targetValue * 0.92) {
-    state.generation.treasureTargetGp = targetValue;
-    state.generation.treasureActualGp = currentValue;
-    return;
-  }
-  const candidates = state.rooms
-    .filter((room) => room.id !== state.generation.entranceRoomId)
-    .map((room) => ({
-      room,
-      tile: findFurthestFloorTileInRoomFromStart(state, room)
-    }))
-    .filter((entry) => entry.tile)
-    .sort((a, b) => tileDistanceFromStart(state, b.tile.x, b.tile.y) - tileDistanceFromStart(state, a.tile.x, a.tile.y));
-  let index = 0;
-  while (currentValue < targetValue * 0.96 && index < candidates.length * 3) {
-    const entry = candidates[index % candidates.length];
-    const treasure = spawnTreasureAtTile(state, rng, entry.room, entry.tile, {}, lootCatalog);
-    if (treasure) {
-      const remaining = targetValue - currentValue;
-      const fraction = 0.04 + rng.nextFloat() * 0.08;
-      const desired = Math.max(25, Math.min(remaining, targetValue * fraction));
-      if (Number(treasure.value || 0) < desired) {
-        setTreasureValueGp(treasure, desired);
-      }
-      currentValue += Math.max(0, Number(treasure.value || 0) || 0);
-      if (rng.nextFloat() < 0.12) {
-        spawnTrap(state, rng, entry.room, trapTable, "treasure", treasure.id);
-      }
-    }
-    index += 1;
-  }
-  const finalValue = getTreasureValueTotal(state);
-  if (finalValue < targetValue * 0.92) {
-    const target = findFurthestTreasureFromStart(state);
-    if (target) {
-      setTreasureValueGp(target, Number(target.value || 0) + (targetValue - finalValue));
-      target.treasureValueBalanced = true;
-    }
-  }
-  state.generation.treasureTargetGp = targetValue;
-  state.generation.treasureActualGp = getTreasureValueTotal(state);
+// Fresh objects retain their intrinsic values. The final wealth allocator owns
+// additions and quotas after all recoverable monster gear and magic exist.
+function balanceTreasureValue(state,rng){
+  state.generation.treasureTargetGp=getTreasureTargetValueGp(state);
+  state.generation.treasureActualGp=getTreasureValueTotal(state);
+  if(state.entities.some(entity=>entity.bossTreasure||entity.bossRoom))state.generation.bossTreasureShare=pickBossTreasureShare(rng);
 }
 
 function pickBossRoomCount(rng) {
@@ -3551,22 +3404,8 @@ function pickBossMonsterDetails(state, rng, bossMonsterTable = [], fallbackMonst
   };
 }
 
-function upvalueBossTreasure(treasure) {
-  if (!treasure) {
-    return null;
-  }
-  if (treasure.bossTreasureValueApplied === true) {
-    return treasure;
-  }
-  if (treasure.priceless !== true) {
-    treasure.value = Math.max(1, Math.ceil(Number(treasure.value ?? 1) * BOSS_TREASURE_MULTIPLIER));
-  }
-  syncTreasureGearUnitValue(treasure);
-  treasure.bossTreasure = true;
-  treasure.bossTreasureValueApplied = true;
-  treasure.treasureMultiplier = BOSS_TREASURE_MULTIPLIER;
-  treasure.visible = treasure.visible === true;
-  treasure.revealed = treasure.revealed === true;
+function markBossTreasure(treasure){
+  if(treasure)treasure.bossTreasure=true;
   return treasure;
 }
 
@@ -3577,15 +3416,14 @@ function ensureBossRoomTreasure(state, rng, room, lootCatalog = {}) {
     entity.collected !== true
   ));
   if (existing) {
-    return upvalueBossTreasure(existing);
+    return markBossTreasure(existing);
   }
   const tile = findFurthestFloorTileInRoomFromStart(state, room);
   if (!tile) {
     return null;
   }
-  return upvalueBossTreasure(spawnTreasureAtTile(state, rng, room, tile, {
-    bossTreasure: true,
-    treasureMultiplier: BOSS_TREASURE_MULTIPLIER
+  return markBossTreasure(spawnTreasureAtTile(state, rng, room, tile, {
+    bossTreasure: true
   }, lootCatalog));
 }
 
@@ -6886,7 +6724,7 @@ export function generateDungeon(seed = Date.now(), level = 1, options = {}) {
     if (!validateTileConnectivity(state, distances)) continue;
     const stairs = placeDungeonDownstairs(state, { distances, minArrivalCapacity: options.partySize ?? 16 });
     if (Number(level) < DEEPEST_DUNGEON_LEVEL && !stairs) continue;
-    try { applyStartingWealthPolicy(state, seed, options); }
+    try { initializeNpcFaith(state); applyStartingWealthPolicy(state, seed, options); }
     catch(error) { if(error instanceof FloorWealthAllocationError) { wealthFailure = error; continue; } throw error; }
     state.generation.connectivityValid = true;
     if (wealthFailure) state.generation.wealthAllocationRetryReason = wealthFailure.message;
@@ -6902,7 +6740,7 @@ function applyStartingWealthPolicy(state, requestedSeed, options) {
   const targetGp = floorWealthTarget(requestedSeed, state.level);
   const prepared = prepareStartingWealth(state, rng);
   // Reserve native equipment/special wealth and an accessible ten-percent share.
-  // Variable table results are repriced only by the final, copper-exact allocation.
+  // Table objects retain intrinsic prices; the final copper-exact allocation adds affordable loot.
   const initial = state.entities.filter(e => e.type === 'treasure' && !e.collected);
   // Conservative reservation includes all currently carried wealth. It can reduce
   // magic selection, but cannot spend a monster's fixed equipment/genuine gold twice.
@@ -7017,7 +6855,7 @@ export function generateClassicDungeon(seed = Date.now(), level = 1, options = {
     if (!state.generation.connectivityValid) continue;
     const stairs = placeDungeonDownstairs(state, { distances, minArrivalCapacity: options.partySize ?? 16 });
     if (Number(level) < DEEPEST_DUNGEON_LEVEL && !stairs) continue;
-    try { applyStartingWealthPolicy(state, seed, options); }
+    try { initializeNpcFaith(state); applyStartingWealthPolicy(state, seed, options); }
     catch(error) { if(error instanceof FloorWealthAllocationError) { wealthFailure = error; continue; } throw error; }
     if (wealthFailure) state.generation.wealthAllocationRetryReason = wealthFailure.message;
     if (attempt) state.generation.connectivityRetry = { requestedSeed: seed, generationSeed, attempt };

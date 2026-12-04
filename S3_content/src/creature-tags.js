@@ -1,11 +1,12 @@
 import { isVampire } from './supernatural-traits.js';
+import {primaryCreatureType,isOutsiderType} from './creature-taxonomy.js';
 
 export const CREATURE_TAGS = Object.freeze([
   ['fiend', 'Fiends (Demons and Devils)'], ['fey', 'Fey'], ['undead', 'Undead'],
   ['primordial', 'Primordials (Elementals)'], ['celestial', 'Celestials (Angels)'],
   ['aberration', 'Aberrations'], ['animal', 'Animals'], ['construct', 'Constructs (Golems)'],
   ['dragon', 'Dragons'], ['giant', 'Giants'], ['monstrosity', 'Monstrosities'],
-  ['ooze', 'Oozes'], ['plant', 'Plants'], ['shapechanger', 'Shapechangers']
+  ['ooze', 'Oozes'], ['plant', 'Plants'], ['lycanthrope','Lycanthropes'], ['humanoid','Humanoids'], ['outsider','Outsiders']
 ].map(pair => Object.freeze(pair)));
 
 const aliases = new Map();
@@ -17,7 +18,7 @@ for (const [canonical, names] of [
   ['aberration', ['aberrations']], ['animal', ['animals', 'beast', 'beasts']],
   ['construct', ['constructs', 'golem', 'golems']], ['dragon', ['dragons']],
   ['giant', ['giants']], ['monstrosity', ['monstrosities']],
-  ['ooze', ['oozes']], ['plant', ['plants']], ['shapechanger', ['shapechangers']]
+  ['ooze', ['oozes']], ['plant', ['plants']], ['lycanthrope',['lycanthropes']], ['humanoid',['humanoids']], ['outsider',['outsiders']]
 ]) for (const name of [canonical, ...names]) aliases.set(name, canonical);
 
 export function canonicalCreatureTag(tag) {
@@ -30,8 +31,10 @@ export function canonicalCreatureTags(tags) {
   return CREATURE_TAGS.map(([key]) => key).filter(key => found.has(key));
 }
 
-// Read actual tags and retained monster sources, never ancestry, names or ability prose.
+// Approved primary categories take precedence; unknown legacy creatures retain actual source tags, not guesses from ability prose.
 export function creatureTags(creature) {
+  const primary=primaryCreatureType(creature);
+  if(primary)return canonicalCreatureTags([primary,...(isOutsiderType(primary)?['outsider']:[])]);
   const source = creature?.companion?.source || creature?.raw?.companion?.source;
   return canonicalCreatureTags([
     ...(isVampire(creature) ? ['undead'] : []),

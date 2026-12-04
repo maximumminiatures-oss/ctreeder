@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier, setCharacterHp } from './characters.js';
 import { rollCheck, canMoveBetweenTiles } from './interactions.js';
 import { castingBonus, canTouchCharacter } from './spell-effects.js';
@@ -53,6 +54,7 @@ export function silenceBlocksAction(state, actor, { spellcasting = false, attack
 }
 
 export function castAreaSpell(state, caster, spell, options = {}) {
+  assertWizardSpellcasting(caster);
   spell = String(spell || '').trim().toLowerCase();
   if (!AREA_SPELLS.has(spell)) throw new Error('Unknown area spell.');
   if (caster.pendingSpell) throw new Error('Finish the pending spell first.');
@@ -249,14 +251,21 @@ export function syncAreaSpellConditions(state) {
 }
 
 export function isRestrainedByWeb(state, creature) {
+  if(creature.conditions?.poisonWeb)return true;
   return !isFloatingDisc(creature) && !isIncorporeal(creature) && !isGaseousForm(creature) && activeAreaSpells(state).some(zone => zone.spell === 'web' &&
     contains(zone, pointOf(state, creature)) && !(zone.escapedIds || []).includes(creature.id) &&
     !circleBlocksHostileAction(state, [...(state.characters || []), ...(state.entities || [])].find(actor => actor.id === zone.casterId), creature));
 }
-export const webStepBlock = (state, creature) => isRestrainedByWeb(state, creature) ? 'Escape the web with a Strength action before moving.' : '';
+export const webStepBlock = (state, creature) => isRestrainedByWeb(state, creature) ? creature.conditions?.poisonWeb?'Escape the poison web with a Dexterity action before moving.':'Escape the web with a Strength action before moving.' : '';
 
 export function escapeWeb(state, creature, { rollCheck: checkRoll = rollCheck, advantage = false, disadvantage = false } = {}) {
   if (!alive(creature) || isSleeping(creature, state) || !isRestrainedByWeb(state, creature)) throw new Error('This creature cannot attempt to escape a web.');
+  if(creature.conditions?.poisonWeb){
+    const adv=advantage||hasGrit(creature,'DEX'),check=checkRoll(creature.stats?abilityScoreModifier(creature.stats.DEX):Number(creature.D||0),{doubleRoll:adv&&!disadvantage,disadvantage:disadvantage&&!adv});
+    const escaped=check.total>=12;if(escaped)delete creature.conditions.poisonWeb;
+    if(creature.raw)creature.raw.conditions=structuredClone(creature.conditions);
+    return {check,escapedIds:[],escaped:!isRestrainedByWeb(state,creature),actionCost:1,message:`${creature.name} tries to escape the poison web: ${check.total} vs DC 12.`};
+  }
   const modifier = creature.stats ? abilityScoreModifier(creature.stats.STR) : Number(creature.S ?? creature['**S**']) || 0;
   const advantaged = advantage || hasGrit(creature, 'STR');
   const check = checkRoll(modifier, { doubleRoll: advantaged && !disadvantage, disadvantage: disadvantage && !advantaged });

@@ -59,13 +59,16 @@
         "**LV**": "5",
         "tags": [
             "aberration",
+            "outsider",
             "underdark"
         ],
         "abilities": {
             "**Grab**": "DC 15 STR or held in pincer. DC 15 STR on turn to break free."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Crab, Giant",
@@ -88,7 +91,9 @@
             "**Crush**": "DC 15 STR or target takes 1d8 damage."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Demon, Vrock",
@@ -105,8 +110,8 @@
         "**AL**": "C",
         "**LV**": "5",
         "tags": [
-            "demon",
             "fiend",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -138,7 +143,9 @@
             "**Toxin**": "DC 15 CON or paralyzed 1d4 rounds."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Hippopotamus",
@@ -161,7 +168,10 @@
             "**Stumpy**": "ADV on STR checks to grab or drag other creatures."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true, "prefersWater": true}
+        "waterHabitat": {
+            "eligible": true,
+            "prefersWater": true
+        }
     },
     {
         "Monster Name": "Mimic",
@@ -178,8 +188,8 @@
         "**AL**": "N",
         "**LV**": "5",
         "tags": [
-            "monstrosity",
-            "shapechanger"
+            "aberration",
+            "outsider"
         ],
         "abilities": {
             "**Stick**": "DC 15 STR or adhere to target; auto-hit with bite. DC 15 STR on turn to remove."
@@ -209,7 +219,10 @@
             "**Ink**": "In place of attacks, ink cloud blinds all in near for 1d4 rounds."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true, "bound": true}
+        "waterHabitat": {
+            "eligible": true,
+            "bound": true
+        }
     },
     {
         "Monster Name": "Priest",
@@ -273,7 +286,8 @@
         "**AL**": "C",
         "**LV**": "5",
         "tags": [
-            "elemental"
+            "primordial",
+            "outsider"
         ],
         "abilities": {
             "**Impervious**": "Fire immune.",
@@ -319,7 +333,7 @@
         "**AL**": "C",
         "**LV**": "5",
         "tags": [
-            "animal",
+            "giant",
             "dinosaur"
         ],
         "abilities": {
@@ -342,8 +356,8 @@
         "**AL**": "C",
         "**LV**": "5",
         "tags": [
-            "horror",
-            "undead"
+            "undead",
+            "horror"
         ],
         "abilities": {
             "**Greater Undead**": "Immune to morale checks. Only damaged by silver or magical sources.",
@@ -351,7 +365,9 @@
             "**Vampire**": "Must sleep in a coffin daily or loses 2d6 HP each day that can't be healed until resting in coffin. Takes 3d8 damage each round while in direct sunlight. Cannot be killed unless pierced through heart with a wooden stake while at 0 HP."
         },
         "diplomacy": "N",
-        "waterHabitat": {"averse": true}
+        "waterHabitat": {
+            "averse": true
+        }
     },
     {
         "Monster Name": "Void Spider",
@@ -368,8 +384,8 @@
         "**AL**": "C",
         "**LV**": "5",
         "tags": [
+            "monstrosity",
             "horror",
-            "outsider",
             "underdark"
         ],
         "abilities": {
@@ -394,7 +410,7 @@
         "**AL**": "C",
         "**LV**": "5",
         "tags": [
-            "animal",
+            "monstrosity",
             "horror",
             "wolf"
         ],

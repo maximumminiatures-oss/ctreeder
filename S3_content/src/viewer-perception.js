@@ -1,10 +1,11 @@
+import {enemyPoisonedPartyMember} from './poison-allegiance.js';
 import { isBlind } from "./conditions.js";
 
 export function controlledCharacters(state) {
   const ids =
     state.viewerCharacterIds instanceof Set ? state.viewerCharacterIds : null;
   return (state.characters || []).filter(
-    (character) => !ids || ids.has(character.id),
+    (character) => !enemyPoisonedPartyMember(state,character)&&(!ids || ids.has(character.id)),
   );
 }
 

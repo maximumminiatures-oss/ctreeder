@@ -83,7 +83,7 @@ test('zombie inherited worn and held gear becomes carried, with metadata and str
   const gear = [{ name: 'Spiked Mace', type: 'weapon', equipped: true, attackBonus: 3, slots: 1, instanceId: 'mace' },
     { name: 'Plate Mail', type: 'armor', equipped: true, slots: 3, magic: { identified: true, bonus: 1 } },
     { name: 'Shield', type: 'armor', equipped: true, slots: 1 },
-    { name: 'Torch', type: 'sundry', equipped: true, lit: true, slots: 1 },
+    { name: 'Torch', type: 'sundry', equipped: true, lit: true, slots: 1, cost:5, currency:'sp', costGp:.5 },
     { name: 'Lantern', type: 'sundry', equipped: true, lit: true, slots: 1 }];
   let result = await command(scene('Zombie', gear));
   const child = childOf(result.state_json);

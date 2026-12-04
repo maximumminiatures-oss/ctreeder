@@ -480,3 +480,72 @@ regenerable; private data and rollback history are not cache.
 Do not upload database dumps, saves, credentials or unreviewed historical images
 to the public GitHub repository or public registries. Review image contents and
 choose registry visibility before introducing off-host image storage.
+
+
+## Cold reload and heartbeat stability (December 3, 2026)
+Exploration replay receipts live in exploration-replay.js, separate from terrain
+memory, visibility rules and fog drawing. They remember only the latest applied
+observations, with exact ray inputs and exact floor/tile/door/route
+checks. Their 512 KiB budget may omit a computation cache, never terrain. Keep
+private-visibility transport limits unchanged and preserve optional replay metadata
+through saves. Old saves without receipts use the normal exploration calculation.
+Do not round/simplify contours or revive rejected polygon-preservation experiments.
+See tests/js/exploration-cold-restore.test.mjs for cold JSON reload invariants.
+
+GameRoom.last_action_revision distinguishes retryable heartbeat-only advances
+from commands and changed turn/roster/inventory references. Every real room change
+must advance this watermark. Tick-only rebase requires explicit client opt-in;
+full character edits remain strict. Preserve row locks, current-world validation
+and exactly-once command receipts. The additive migration backfills existing
+rooms to their current revision; run it with the schema-owner role before a live
+app upgrade. Keep heartbeat, stale-action and migration regression tests.
+
+
+Confirmed December 3: imported ordinary torches are worth 5 SP each. Import
+exports may encode a stack total (four torches: cost 20 sp); normalize the
+per-unit price using the shared shop catalog, preserving counts, slots, light
+state, item identity and physical coins. Preserve special/magical and charred
+valuations. Keep the import/save/drop/pickup/sale price-conservation regression.
+
+
+## Distinct stealth and invisibility visuals (December 3, 2026)
+Ordinary stealth uses the supplied transparent assets/stealth.png marker over
+its colored token, never the invisibility ring. Actual invisibility uses the
+colored ring; it takes precedence when both conditions exist. Apply the same
+distinction to mirror images and already-known enemy locations, without showing
+unknown hidden creatures. isStealthed includes invisibility for shared combat
+rules; never use that broad predicate alone to choose invisibility artwork.
+Rendering corrections must not alter detection, proximity reveals, attack modes,
+spell duration or expiration. Clarify any rule discrepancy separately.
+
+Confirmed December 3: all spellcasting reveals ordinary stealth. Invisibility
+remains source-specific: wizard spell invisibility breaks on attacking/casting,
+while Halfling invisibility retains its existing three-round behavior.
+
+## Confirmed rules and data contracts — December 4, 2026
+
+The user's clarifications supersede earlier interpretations. Ask before resolving any remaining ambiguity.
+
+- Stealth and invisibility both grant attack advantage and defensive disadvantage; any advantage cancels any disadvantage regardless of source counts. Their visuals and revelation rules remain distinct. All spellcasting reveals ordinary stealth. Nonadjacent ranged attacks against prone targets have disadvantage.
+- Resistance halves only matching HP damage, rounded down, and never automatically grants saving-check advantage. Mixed physical/elemental/poison hits must retain separate already-rolled dice, including multiplied surprise damage. Never infer the damage type of an entire attack from a monster's name or a secondary poison rider.
+- Poison immunity prevents poison damage and all secondary poison effects. Undead and constructs are poison-immune. Source-specific native poison definitions live in poisons.js. Poison can apply damage, paralysis, sleep, delayed collapse, control, or other printed effects; there is no universal poisoned-action lock.
+- Stink Bomb is a one-target combat spell. Its 2d4 damage is poison and poison immunity also prevents its added effect. Casting uses the printed spell bonus when present.
+- Stupefied (also legacy Stupified, Beguile, Hypnotize) sets INT to 1, prevents wizard spells and all language. It is not poison and does not by itself prevent other actions or ranged attacks. Bug Brain retains its separate restrictions. Preserve the original INT until all overlapping collapse effects end.
+- Restoration can end any active death timer, leaving 0 HP and stable; it never revives the dead. Stabilization must survive normalize/save/HP bookkeeping.
+- Harvesting requires an adjacent Herbalist or Thief level 3+. At death, a native poison-bearing monster offers one opportunity if qualified training is present in the party. One INT check against 10 + monster level exhausts it, success or failure; natural 1 applies that source poison, allowing its normal saving check (explicitly confirmed). No harvesting spell-only poisons or conjured loot. A successful vial occupies one slot and is worth 100 GP × monster level, outside the floor wealth budget. Full packs leave normal vial loot on the floor. Harvest and Apply each spend an action in combat. Applying replaces an old coating; the next hit consumes it, misses retain it, including Luck/throw/save/load paths.
+- Erinyes poison makes a target fight for its current poisoner. The WIS 15 check is automatic at the victim's turn end. Temporarily hostile party characters retain identity, gear, ownership and save storage while their party column disappears; they return when the effect ends. Combat ends when every remaining opponent is a temporary poison ally; sight/hearing must not immediately restart it. Keep the poison and its remaining duration so normal hostility can resume after expiry. Poison Web prevents movement, deals 1d4 poison at turn start, and has a DEX 12 escape action.
+- Water immersion ends ongoing fire on the immersed creature only, never acid. Dropped torches become worthless Ruined Torch; dropped lanterns go out but remain relightable. Carried lights stay above water. Ruined torches cannot pay campfire supplies.
+- Every elapsed rest hour advances light fuel by a game hour, including an interrupted/resumed rest. Burning torch/lantern sources expire; spare units do not auto-light. The separately paid campfire retains its established rest-scene lifetime.
+- creature-taxonomy.json is the one-primary-category source for the 234 included PDF creature types; the catalog has 235 records including an alias. Do not rebuild tags by scanning neighboring stat blocks or by loose suffix aliases (e.g. Giant). The old cross-record parser was a cause of corrupt classifications. Outsider is a derived umbrella, not a second primary category. Remove non-PDF SRD records and the five excluded named NPCs: Rathgamnon, Mordanticus the Flayed, Obe-Ixx of Azarumme, The Ten-Eyed Oracle, The Wandering Merchant.
+- Treant is Fey; Grick is Aberration; Griffon/Kraken/Drider are Monstrosities; Drider speaks Elvish; Azer speaks Dwarvish and Primordial. Generic class-like humanoids receive one ancestry before language assignment, preserving Human twice versus each other starting ancestry once. Preserve it through recruitment/save/load. Constructs, skeletons and will-o'-wisps understand Common but cannot answer dialogue spells. Zombie understands no language and only says "brains." Mushroomfolk spores communicate with all creatures except poison-immune creatures.
+- Magic Circle explicitly excludes Humanoid and Outsider from its choices, even though both exist in the taxonomy. Fey remain excluded from Rebuke Unholy's outsider handling. Do not expand a spell's eligibility simply because taxonomy categories change.
+- Acolytes retain native Healing Touch after recruitment: printed spell bonus, DC 11, touch, 1d4 healing; natural 20 automatically heals 2d4. Enemy acolytes prioritize wounded allies until a casting failure loses it. Native spell loss and assigned faith must survive recruitment, normalization, rest, save/load and departure.
+- NPC Acolyte/Priest alignment weights: Chaotic 4, Neutral 2, Lawful 1. Gods match alignment. Lawful: Saint Terragnis 2 : Madeera 1. Neutral priests/acolytes: Gede 1 : Ord 1. Chaotic gods equally likely. Druids always Neutral, Gede 3 : Ord 1. Assign once and persist; never reroll on a sheet read.
+- Fresh treasure prices use material, size and craftsmanship, independently of floor budgets (treasure-valuation.js). Add affordable table objects/physical coins to meet the floor budget; never inflate a copper buckle to absorb a shortfall. Printed shop and existing catalog magic prices remain fixed. Do not retroactively reprice held treasure or saved floors. Keep the 4,000 GP × level minimum, ~4,400 expectation, 6,000 maximum, >=80% table/coins/magic, ~90% challenged by GP value, including starting recoverable monster wealth. Existing coins retain their physical denominations and quantities.
+- Damage definitions for future passes are recorded in monster-damage.js: Cloudkill poison, Disintegrate/Magic Missile force, Mind Blast psychic, chaotic priest Smite/Wrath necrotic and lawful/neutral radiant. Sound/thunder is not a damage type. Iron Golem/Forest Dragon Poison Breath handlers and Cloudkill/Disintegrate/Wrath casting handlers were explicitly deferred by the user to a later pass; recording a type does not imply full automation.
+- Secret-door closed/open artwork must use the same numbered pair, native orientation, and unchanged discovery rules. The live narrow hotfix is commit 2367eff20f6f5ba5fffc2454ee949464c0f554d1. Do not accidentally include unfinished rule work when publishing a narrow fix.
+- Do not omit rear follower lights. A 4,000-move Firefox diagnostic measured ~7% movement savings from drawing only the front light, but it can erase legitimate rear/side illumination. Reuse exact per-source footprint/mask calculations instead; preserve all source contributions and sight/exploration rules. Benchmark data is local, warm-cache, repeated entrance route, not a general hardware/network prediction.
+
+## Camp cooking — December 4, 2026
+Cooking is flavor only: preserve ration costs, supplies, rest benefits and conditions. Choose a random resting character once when supplies are consumed after all multiplayer consents. Store the cook, two independent WIS rolls and narrative in rest.cooking; preserve them through save/load and interrupted-rest resumption. Halflings roll both checks at advantage and use their special meal-type table; Dwarf, Orc, Half-Orc and Goblin roll both at disadvantage. Other ancestries roll normally.
+Confirmed meal totals: <=5, 6-9, 10-14, 15-17, >=18. The 15-17 tier has equal odds of 2-4 distinct dishes from the preceding table or one rich dish; >=18 gives 2-4 distinct rich dishes. Result totals: <=5 random failure sentence, 6-12 filling/good, 13-17 delicious, >=18 exquisite. Use the supplied tables in data/camp-meals.json; regenerate the browser copy with scripts/build-camp-cooking.mjs. Reveal cook immediately on first display for each client, meal after one second, result after another second (network/setup delay must not shorten these visible intervals); these text-only reveals must not redraw the dungeon or reroll on render.

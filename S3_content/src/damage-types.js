@@ -1,12 +1,12 @@
 // Canonical damage types are separate from the five random treasure elements.
 export const DAMAGE_TYPES = Object.freeze([
-  'fire', 'cold', 'lightning', 'acid', 'poison', 'thunder', 'necrotic', 'radiant',
+  'fire', 'cold', 'lightning', 'acid', 'poison', 'necrotic', 'radiant',
   'psychic', 'force', 'bludgeoning', 'piercing', 'slashing'
 ]);
 
 const names = {
   electricity: 'lightning', electric: 'lightning', electrical: 'lightning',
-  sound: 'thunder', sonic: 'thunder', holy: 'radiant', magic: 'force'
+  holy: 'radiant', magic: 'force'
 };
 const patterns = {
   fire: /\b(?:fire|flame|flaming|burn(?:ing)?|heat|lava|magma)\b/i,
@@ -14,7 +14,6 @@ const patterns = {
   lightning: /\b(?:lightning|electric(?:ity|al)?|thunderbolt|shock)\b/i,
   acid: /\b(?:acid|acidic|corrosi(?:ve|on))\b/i,
   poison: /\b(?:poison(?:ous|ed)?|venom(?:ous)?|toxi(?:c|n))\b/i,
-  thunder: /\b(?:thunder|sound|sonic)\b/i,
   necrotic: /\bnecrotic\b/i,
   radiant: /\b(?:radiant|holy)\b/i,
   psychic: /\bpsychic\b/i,

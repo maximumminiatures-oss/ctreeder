@@ -113,7 +113,7 @@ export function restoreDungeonFloor(snapshot) {
 
 export function dungeonArrivalPositions(state, count) {
   if (!Number.isInteger(count) || count < 0 || count > 16) throw new Error('A party can contain at most 16 members.');
-  const entranceId = state.generation.entranceRoomId;
+  const entranceId = upstairsIn(state)?.roomId || state.generation.entranceRoomId;
   const distances = dungeonTraversalDistances(state);
   return state.tiles.filter(tile => tile.roomId === entranceId).map(tile => ({ x: tile.x, y: tile.y, routeId: '' }))
     .filter(point => distances.has(routeKey(point)) && isSafeDungeonArrival(state, point, {allowWater:Boolean(state.generation.waterPlan)}))

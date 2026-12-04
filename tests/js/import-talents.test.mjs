@@ -89,10 +89,10 @@ test('approved item-table overlap boundaries favor the earlier result',()=>{
   }
 });
 
-test('equipped elemental armor halves matching damage and supports elemental saves without affecting other damage',()=>{
+test('equipped elemental armor halves matching damage without granting automatic save advantage',()=>{
   const character=hero('Fighter');character.gear=[{name:'Cold armor',equipped:true,magic:{resistance:'cold'}}];
   assert.equal(elementalDamage(character,9,'Frost troll claw').total,4);assert.equal(elementalDamage(character,9,'fire').total,9);
-  assert.deepEqual(elementalSaveOptions(character,'freezing ray'),{doubleRoll:true,disadvantage:false});
+  assert.deepEqual(elementalSaveOptions(character,'freezing ray'),{doubleRoll:false,disadvantage:false});
   setCharacterHp(character,1,{damageSource:'ice trap'});assert.equal(character.hp,6);
   character.gear[0].equipped=false;assert.equal(elementalDamage(character,9,'Frost troll').total,9);
 });

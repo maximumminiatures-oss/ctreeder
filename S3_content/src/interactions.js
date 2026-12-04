@@ -1,3 +1,4 @@
+import {spawnHarvestablePoison} from './poisons.js';
 import {waterStepBlock,commitWaterMovement,isOnCeiling,ceilingMovementView} from './water-rules.js';
 import { isLeprechaun, leprechaunTreasure } from './leprechaun.js';
 import { vampireNeedsStake, isReachPole } from './supernatural-traits.js';
@@ -36,6 +37,12 @@ const DEFAULT_INVENTORY_SLOTS = 10;
 const MONSTER_LOOT_DROP_CHANCE = 0.75;
 const MAX_COIN_VALUE = 9999999;
 const WORTHLESS_FEATURE_NAMES = new Set(FEATURE_NAMES.map((name) => String(name || "").toLowerCase()));
+
+export function isSpectralCorpse(entity) {
+  if(!entity?.corpseLoot && entity?.subtype!=='corpse-loot')return false;
+  const name=entity.corpseSource?.name || entity.monsterName || String(entity.name || '').replace(/^Dead\s+/i,'');
+  return ['ghost','willowisp'].includes(String(name).toLowerCase().replace(/[^a-z]/g,''));
+}
 
 function isWorthlessFeature(entity) {
   if (entity?.worthlessLoot === true || entity?.corpseLoot === true) {
@@ -225,7 +232,7 @@ function createWorthlessLootEntity(state, feature, name = feature?.name) {
 function findEntityAt(state, x, y) {
   return state.entities.find((entity) => {
     if (entity.subtype === 'door' && isBrokenDoor(entity)) return false;
-    if (!sameRoute(state, entity, state.player)) return false;
+    if (isSpectralCorpse(entity) || !sameRoute(state, entity, state.player)) return false;
     if (entity.x !== x || entity.y !== y) {
       return false;
     }
@@ -738,9 +745,11 @@ export function defeatMonster(state, monster, options = {}) {
   monster.defeated = true;
   monster.disguiseRevealed = true;
   monster.hp = 0;
+  if(!options.ash)spawnHarvestablePoison(state,monster);
   const corpseName = options.ash ? 'ash pile' : `Dead ${monster.name || "monster"}`;
   const corpseId = `corpse-${state.entities.length}-${Date.now()}`;
-  state.entities.push({
+  const leavesCorpse=!['ghost','willowisp'].includes(String(monster.corpseSource?.name || monster.monsterName || monster.name || '').toLowerCase().replace(/[^a-z]/g,''));
+  if(leavesCorpse)state.entities.push({
     id: corpseId,
     type: ENTITY_TYPES.TREASURE,
     subtype: options.ash ? 'turned-ash' : "corpse-loot",
@@ -773,7 +782,7 @@ export function defeatMonster(state, monster, options = {}) {
     visible:true,revealed:true,collected:false,value:Number(item.value)||0,
     gearItem:transferredMonsterGear(item),slots:item.slots??1,
     ...(item.coinBreakdown?{coinBreakdown:structuredClone(item.coinBreakdown),kind:'coin-cache'}:{}),
-    ...(!options.ash ? {corpseEquipment:{corpseId,equipped:item.equipped===true}} : {})});
+    ...(!options.ash && leavesCorpse ? {corpseEquipment:{corpseId,equipped:item.equipped===true}} : {})});
   monster.gear=[];
   monster.carriedGear=[];
   return {
@@ -1210,7 +1219,7 @@ export function getRoomLoot(state) {
     return [];
   }
   return state.entities.filter((entity) => {
-    if (!sameRoute(state, entity, state.player)) return false;
+    if (isSpectralCorpse(entity) || !sameRoute(state, entity, state.player)) return false;
     return (
       (
         entity.type === ENTITY_TYPES.TREASURE || concealedMimic(entity) ||
@@ -1240,6 +1249,8 @@ export function partyCanReachLoot(state, entity) {
 
 export function collectLoot(state, lootId) {
   const entity = state.entities.find((candidate) => candidate.id === lootId);
+  if(entity?.subtype==='unharvested-poison')return {collected:0,message:'Harvest this poison before picking it up.'};
+  if(isSpectralCorpse(entity))return {collected:0,message:'There are no physical remains to collect.'};
   const character = getActiveCarrier(state);
   if (character && !transformationMovementRules(state, character).canPickUpGear) return { collected: 0, message: 'Levitating characters cannot pick up gear.' };
   if (entity?.fixedObject?.rounds > 0) return { collected: 0, message: 'That object is fixed in place.' };

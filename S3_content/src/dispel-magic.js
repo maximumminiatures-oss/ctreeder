@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier } from './characters.js';
 import { rollCheck } from './interactions.js';
 import { castingBonus } from './spell-effects.js';
@@ -13,6 +14,7 @@ import { listMagicEffects, endMagicEffect } from './magic-effect-registry.js';
 export const DISPEL_CRITICAL_CHOICES = [['effects', 'Two Effects on One Target'], ['targets', 'One Effect on Each of Two Targets']];
 
 export function castDispelMagic(state, caster, options = {}) {
+  assertWizardSpellcasting(caster);
   if (caster.pendingSpell) throw new Error('Resolve the pending spell first.');
   if ((caster.failedSpellKeys || []).includes('dispel magic') || spellLockRemaining(caster, 'dispel magic') || blocksSpellTier(caster, 3))
     throw new Error('Dispel Magic is unavailable until recovery.');

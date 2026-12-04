@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier, normalizeCharacterState } from './characters.js';
 import { rollCheck, canMoveBetweenTiles } from './interactions.js';
 import { buildMonsterCompanion, nativeAttackLines, transferredMonsterGear } from './companions.js';
@@ -146,6 +147,7 @@ function inheritCorpseGear(state, corpse, undead) {
 }
 
 export function castAnimateDead(state, caster, options = {}) {
+  assertWizardSpellcasting(caster);
   if (caster.pendingSpell) throw new Error('Finish the pending spell first.');
   if ((caster.failedSpellKeys || []).includes('animate dead') || spellLockRemaining(caster, 'animate dead') || blocksSpellTier(caster, 3))
     throw new Error('This spell is unavailable until recovery.');

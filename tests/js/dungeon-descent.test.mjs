@@ -396,3 +396,10 @@ test('generated angled/organic room exits never use diagonal corner art facing a
     }
   }
 });
+
+
+test('arrival follows the actual stairs-up room even when older entrance metadata names a different room',()=>{
+ const state=scene();state.generation.entranceRoomId='far';
+ const arrivals=dungeonArrivalPositions(state,4);
+ assert.equal(arrivals.length,4);assert.ok(arrivals.every(point=>point.roomId==='start'));
+});

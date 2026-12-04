@@ -108,7 +108,7 @@ test('actual Fireball damage uses immersion separately for characters and monste
  assert.equal(result.hits.find(h=>h.id==='hero').damage,12);
  assert.equal(result.hits.find(h=>h.id==='orc').damage,12);
 });
-test('water cancels ongoing acid on only the immersed target and preserves other focus targets and torches',()=>{
+test('water removes only fire and preserves ongoing acid, other focus targets and held torches',()=>{
  const {state,hero}=scene();
  const first={id:'first',name:'Orc',type:'monster',hp:50,x:6,y:4,visible:true};
  const second={...first,id:'second',name:'Goblin',x:7};state.entities=[first,second];
@@ -119,9 +119,9 @@ test('water cancels ongoing acid on only the immersed target and preserves other
  resolveFocusedSpell(state,hero,{targetId:'second',canTarget:()=>true,random:()=>0});
  wet(state,first.x,first.y);first.conditions={hellfire:{sourceId:'balor'}};
  assert.equal(quenchImmersedEffects(state,first),true);
- assert.deepEqual(hero.focusSpell.targetIds,['second']);assert.equal(first.conditions.hellfire,undefined);
+ assert.deepEqual(hero.focusSpell.targetIds,['first','second']);assert.equal(first.conditions.hellfire,undefined);
  const tick=maintainTierTwoFocus(state,hero,{checkRoll:modifier=>({roll:12,total:12+modifier,modifier}),random:()=>0});
- assert.deepEqual(tick.hits.map(h=>h.targetId),['second']);
+ assert.deepEqual(tick.hits.map(h=>h.targetId),['first','second']);
  assert.equal(hero.gear[0].lit,true);
 });
 

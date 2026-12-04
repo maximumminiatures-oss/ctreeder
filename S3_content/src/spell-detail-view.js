@@ -48,16 +48,16 @@ export function renderSpellDetailView(spell, character, options, services) {
     const castActions = document.createElement("div");
     castActions.className = "spell-detail-actions";
     let targetPicker = null;
-    if (getSpellKey(spell) === 'cure wounds') {
+    if (['cure wounds','healing touch'].includes(getSpellKey(spell))) {
       const label = document.createElement('label');
       label.textContent = 'Heal: ';
       targetPicker = document.createElement('select');
-      targetPicker.setAttribute('aria-label', 'Cure Wounds target');
-      const targets = state.characters.filter(target => canReceiveHealing(target) && canTouchCharacter(state, currentCharacter, target));
+      targetPicker.setAttribute('aria-label', spell.name+' target');
+      const targets = [...state.characters,...(getSpellKey(spell)==='healing touch'?state.entities.filter(entity=>entity.type==='monster'):[])].filter(target => canReceiveHealing(target) && canTouchCharacter(state, currentCharacter, target));
       for (const target of targets) {
         const option = document.createElement('option');
         option.value = target.id;
-        option.textContent = `${target.name}${target.id === currentCharacter.id ? ' (self)' : ''}: ${target.hp}/${target.maxHitPoints} HP`;
+        option.textContent = `${target.name}${target.id === currentCharacter.id ? ' (self)' : ''}: ${target.hp}/${target.maxHitPoints??target.maxHp} HP`;
         targetPicker.append(option);
       }
       if (targets.some(target => target.id === previousTarget)) targetPicker.value = previousTarget;

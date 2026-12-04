@@ -1,5 +1,8 @@
+import {revealAfterOffense} from './concealment.js';
 import {SEA_MONSTER_ABILITIES,seaAbilityAvailable,applySeaMonsterAbility} from './sea-monster-abilities.js';
+import {syncAfflictionIntelligence} from './spell-conditions.js';
 import {quenchImmersedEffects} from './water-rules.js';
+import {poisonImmune,poisonDefinition,applyPoison,advancePoisonDelays} from './poisons.js';
 import {elementalSaveOptions} from './elemental-effects.js';
 import { applyBloodDrain, isVampire } from './supernatural-traits.js';
 import { abilityScoreModifier } from './characters.js';
@@ -10,7 +13,7 @@ import { circleBlocksHostileAction, circleBlocksMentalControl } from './magic-ci
 const names = {
   'brain eater': [
     ['mindControl', 'Mind Control', 6, 'CHA', 15, 4],
-    ['mindBlast', 'Mind Blast', 6, 'INT', 15, 4, { area: true, damage: [3,6], condition: 'paralyzed' }]
+    ['mindBlast', 'Mind Blast', 6, 'INT', 15, 4, { area: true, damage: [3,6], damageType: 'psychic', condition: 'paralyzed' }]
   ],
   aboleth: [['enslave', 'Enslave', 12, 'WIS', 15, 4]],
   ghost: [['possess', 'Possess', 1, 'CHA', 0, 0]],
@@ -20,26 +23,30 @@ const names = {
   cloaker: [['screech', 'Screech', 12, 'WIS', 15, 4, { area: true }]],
   'demon, vrock': [['screech', 'Screech', 12, 'WIS', 12, 4, { area: true }]],
   'night hag': [['blind', 'Blind', 6, 'CHA', 15, 0, { hours: 96 }]],
-  'weald hag': [['drinkPain', 'Drink Pain', 6, 'CHA', 12, 0, { damage: [2,4], heal: true }]],
+  'weald hag': [['drinkPain', 'Drink Pain', 6, 'CHA', 12, 0, { damage: [2,4], damageType: 'psychic', heal: true }]],
   harpy: [['harpySong', 'Song', 12, 'CHA', 12, 4, { area: true, audible: true }]],
   'dragon, frost': [['frozen', 'Ice Breath', 12, 'DEX', 15, 0, { area: true, damage: [4,8], turns: 1 }]],
   apprentice: [
-    ['beguile', 'Beguile', 6, '', 0, 0, { spell: 'INT', dc: 11, focus: true, maxLevel: 2 }],
-    ['magicBolt', 'Magic Bolt', 12, '', 0, 0, { spell: 'INT', dc: 11, damage: [1,4] }]
+    ['beguile', 'Beguile', 6, '', 0, 0, { spell: 'INT', dc: 11, focus: true, maxLevel: 2, condition:'stupefied' }],
+    ['magicBolt', 'Magic Bolt', 12, '', 0, 0, { spell: 'INT', dc: 11, damage: [1,4], damageType: 'force' }]
   ],
   'goblin shaman': [
     ['bugBrain', 'Bug Brain', 6, '', 0, 4, { spell: 'WIS', dc: 13 }],
-    ['stinkBomb', 'Stink Bomb', 12, 'CON', 12, 0, { spell: 'WIS', dc: 12, damage: [2,4], damageOnSave: true }]
+    ['stinkBomb', 'Stink Bomb', 12, 'CON', 12, 0, { spell: 'WIS', dc: 12, damage: [2,4], damageType:'poison', damageOnSave: true }]
   ],
   naga: [
-    ['hypnotize', 'Hypnotize', 6, '', 0, 0, { spell: 'CHA', dc: 13, focus: true }],
+    ['hypnotize', 'Hypnotize', 6, '', 0, 0, { spell: 'CHA', dc: 13, focus: true, condition:'stupefied' }],
     ['agony', 'Agony', 6, '', 0, 0, { spell: 'CHA', dc: 14, damage: [3,8] }]
   ]
 };
 const nativeStats = { STR: 'S', DEX: 'D', CON: 'C', WIS: 'W', INT: 'I', CHA: 'Ch' };
 const doesNotAct = new Set(['drinkPain', 'agony', 'magicBolt', 'boilWater']);
 const controls = new Set(['possess', 'mindControl', 'enslave', 'soulbind', 'charm', 'hypnotize', 'beguile', 'harpySong']);
-export const monsterAbilityDefinitions = monster => SEA_MONSTER_ABILITIES[String(monster?.name||'').toLowerCase()] || names[String(monster?.waterBaseName||monster?.name||'').toLowerCase()] || [];
+export const monsterAbilityDefinitions = monster => {
+  const key=String(monster?.waterBaseName||monster?.name||'').toLowerCase();
+  const alias={'hag, weald':'weald hag','hag, night':'night hag','devil, cubi':'cubi','goblin, shaman':'goblin shaman'}[key]||key;
+  return SEA_MONSTER_ABILITIES[String(monster?.name||'').toLowerCase()] || names[alias] || [];
+};
 const nativeModifier = (actor, stat) => actor.stats ? abilityScoreModifier(actor.stats[stat]) : Number(actor[nativeStats[stat]] || 0);
 const fromUndead = creature => creature?.tags?.some(tag => String(tag).toLowerCase() === 'undead') ||
   isVampire(creature) || /^ghost$/i.test(creature?.name || '') || creature?.companion?.kind === 'animate-dead';
@@ -51,6 +58,7 @@ export function inflictMonsterCondition(target, key, source, fields = {}) {
   target.conditions ||= {};
   if (target.conditions[key]) return false;
   target.conditions[key] = { sourceId: source.id, ...fields };
+  syncAfflictionIntelligence(target);
   if (fields.rounds != null && key !== 'gibbering') target.conditions[key].waitForFirstTurn = true;
   return true;
 }
@@ -67,9 +75,13 @@ export function availableMonsterAbility(monster, entry, target, state = null) {
 
 export function castMonsterAbility(state, monster, entry, targets, { harm, check = rollCheck, catalog = [], random = Math.random } = {}) {
   const [id, title, , savingStat, dc, duration, options = {}] = entry;
+  if(id==='stinkBomb'&&targets.length!==1)throw Error('Stink Bomb requires exactly one target.');
+  if(options.spell==='INT'&&(monster.conditions?.stupefied||monster.conditions?.stupified))throw Error('Stupefied creatures cannot cast wizard spells.');
   if(options.sea&&!seaAbilityAvailable(state,monster,entry))throw Error("That ability has no valid placement or is already active.");
   if (options.spell) {
-    const casting = check(options.castingBonus ?? nativeModifier(monster, options.spell));
+    revealAfterOffense(monster);
+    const printedBonus=String(monster.attack||monster['**ATK**']||'').match(/\bspell\s*([+-]\d+)/i);
+    const casting = check(options.castingBonus ?? (printedBonus?Number(printedBonus[1]):nativeModifier(monster, options.spell)));
     if (casting.roll === 1 || casting.roll !== 20 && casting.total < options.dc) {
       monster.failedMonsterSpells = [...new Set([...(monster.failedMonsterSpells || []), id])];
       return monster.name + ' fails to cast ' + title + '.';
@@ -78,6 +90,7 @@ export function castMonsterAbility(state, monster, entry, targets, { harm, check
   if(options.sea)return applySeaMonsterAbility(state,monster,entry,{catalog,random});
   const affected = [];
   for (const target of targets) {
+    if(options.damageType==='poison'&&poisonImmune(target))continue;
     if (isVampire(target) && fromUndead(monster) || circleBlocksHostileAction(state, monster, target) ||
         controls.has(id) && circleBlocksMentalControl(state, monster, target)) continue;
     const difficulty = id === 'possess' ? check(nativeModifier(monster, 'CHA')).total : dc;
@@ -118,11 +131,11 @@ export function applyMonsterStrikeEffect(state, source, target, attack, { harm, 
   if (/\bnecrosis\b/.test(text) && check(nativeModifier(target, 'CON')).total < 15) {
     if (inflictMonsterCondition(target, 'necrosis', source, { magical: true })) harm(target, target.hp);
   }
-  if (!isVampire(target) && /\btoxin\b/.test(text) && check(nativeModifier(target, 'CON')).total < Number(talents.match(/Toxin\. DC (\d+) CON/i)?.[1] || 12)) {
-    inflictMonsterCondition(target, /unconscious/i.test(talents) ? 'stupefied' : 'toxin', source, { rounds: d(4) });
-  }
-  if (/\bparalyze|\bpoison\b/.test(text) && check(nativeModifier(target, 'CON')).total < (/naga/i.test(source.name) ? 15 : 12)) {
-    inflictMonsterCondition(target, /poison/.test(text) ? 'poison' : 'paralyzed', source, { rounds: d(4) });
+  if(/\b(?:poison|toxin)\b/i.test(text)){
+    const profile=poisonDefinition(source);
+    if(profile)applyPoison(state,target,profile,{source,check,harm});
+  }else if(/\bparalyze\b/i.test(text)&&check(nativeModifier(target,'CON')).total<12){
+    inflictMonsterCondition(target,'paralyzed',source,{rounds:d(4)});
   }
   if (/\bhellfire\b/.test(text) && check(nativeModifier(target, 'DEX'),elementalSaveOptions(target,'fire',{state})).total < 18) {
     inflictMonsterCondition(target, 'hellfire', source, { magical: true });
@@ -153,6 +166,7 @@ export function triggerCarrionMist(state, vrock, canReach, check = rollCheck) {
 
 export function advanceMonsterAfflictions(state, { rounds, milliseconds, harm }) {
   let changed = false;
+  advancePoisonDelays(state,rounds,{harm});
   const creatures = [...(state.characters || []), ...(state.entities || [])];
   for (const target of creatures) {
     changed=quenchImmersedEffects(state,target)||changed;

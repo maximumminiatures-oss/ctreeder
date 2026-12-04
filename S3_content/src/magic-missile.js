@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier, setCharacterHp } from './characters.js';
 import { rollCheck } from './interactions.js';
 import { castingBonus } from './spell-effects.js';
@@ -6,8 +7,10 @@ import { ATTACK_RANGES, canAimAtSquare } from './targeting.js';
 import { routeOf, sameRoute } from './underpasses.js';
 import { isGaseousForm, wakeCreature } from './conditions.js';
 import { circleBlocksHostileAction } from './magic-circle.js';
+import {elementalDamage} from './elemental-effects.js';
 
 export function castMagicMissile(state, caster, options = {}) {
+  assertWizardSpellcasting(caster);
   if (caster.pendingSpell) throw new Error('Finish the pending spell first.');
   if ((caster.failedSpellKeys || []).includes('magic missile')) throw new Error('Magic Missile is unavailable until recovery.');
   const modifier = abilityScoreModifier(caster.stats?.INT) + castingBonus(caster, 'wizard');
@@ -57,7 +60,7 @@ export function fireMagicMissile(caster, target, { canTarget, random = Math.rand
   if (target) {
     const value = random();
     if (!Number.isFinite(value) || value < 0 || value >= 1) throw new Error('Invalid missile damage roll.');
-    damage = Math.floor(value * pending.diceSides) + 1;
+    damage = elementalDamage(target,Math.floor(value * pending.diceSides) + 1,{damageType:"force"},state).total;
     if (state?.characters?.includes(target)) setCharacterHp(target, Number(target.hp) - damage, { sourceId: caster.id });
     else {
       target.hp = Math.max(0, Number(target.hp) - damage);
@@ -66,7 +69,7 @@ export function fireMagicMissile(caster, target, { canTarget, random = Math.rand
   }
   pending.remaining -= 1;
   pending.spent.push({ targetId: target?.id || null, damage, ...(blind ? { blind: true, ...square } : {}) });
-  const result = { damage, diceSides: pending.diceSides, defeated: Boolean(target && target.type === 'monster' && target.hp <= 0), hit: Boolean(target),
+  const result = { damageType:"force", damage, diceSides: pending.diceSides, defeated: Boolean(target && target.type === 'monster' && target.hp <= 0), hit: Boolean(target),
     targetId: target?.id || null, ...(blind ? { blind: true, square, guessedMonster: target } : {}),
     message: target ? `${caster.name} hits ${target.name || 'the enemy'} with Magic Missile: 1d${pending.diceSides} = (${damage}); ${damage} damage.`
       : `${caster.name} fires Magic Missile at an empty square and misses.` };

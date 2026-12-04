@@ -1,3 +1,4 @@
+import {creatureTypeName} from '../../S3_content/src/creature-names.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -37,7 +38,7 @@ test('all five creature forms preserve source stats while the behemoth is AC20, 
     const actor = place(state, form);
     assert.equal(actor.illusion.footprint, form === 'horrible behemoth' ? 3 : 1);
     if (form === 'horrible behemoth') { assert.equal(actor.armorClass, 20); assert.equal(actor.hp, 60); assert.ok(Object.values(actor.stats).every(score => score === 18)); }
-    else { const source = monsters.find(monster => monster.name.toLowerCase() === form); assert.equal(actor.hp, source.hp); assert.equal(actor.armorClass, source.ac); }
+    else { const source = monsters.find(monster => creatureTypeName(monster.name) === form); assert.equal(actor.hp, source.hp); assert.equal(actor.armorClass, source.ac); }
     assert.equal(actor.companion.kind, 'illusion'); assert.deepEqual(actor.gear, []);
   }
 });

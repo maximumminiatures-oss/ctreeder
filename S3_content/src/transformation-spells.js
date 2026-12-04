@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import {dropFromCeiling} from './ceiling-movement.js';
 import {isOnCeiling,canClimbCeiling} from './water-rules.js';
 import { abilityScoreModifier, setCharacterHp } from './characters.js';
@@ -67,6 +68,7 @@ function removeEffect(actor, spell) {
 }
 
 export function castTransformationSpell(state, caster, spell, options = {}) {
+  assertWizardSpellcasting(caster);
   if (isGaseousForm(caster)) throw new Error('You cannot cast spells in Gaseous Form.');
   if (!TRANSFORMATION_SPELLS.has(spell)) throw new Error('Unknown transformation spell.');
   if (caster.pendingSpell) throw new Error('Finish the pending spell first.');

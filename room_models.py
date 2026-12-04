@@ -20,6 +20,7 @@ class GameRoom(SQLModel, table=True):
     ownership_json: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False))
     saved_roster_json: list = Field(default_factory=list, sa_column=Column(JSON, nullable=False))
     revision: int = Field(default=1, nullable=False)
+    last_action_revision: int = Field(default=1, nullable=False)
     autonomous_exploration: bool = Field(default=False, nullable=False)
     players_can_import: bool = Field(default=False, nullable=False)
     extra_characters_without_host: bool = Field(default=False, nullable=False)

@@ -7,6 +7,7 @@ from functools import wraps
 import hashlib
 import hmac
 import math
+import json
 import secrets
 import uuid
 
@@ -41,7 +42,7 @@ CHARACTER_COMMANDS = {
     "revive", "stand", "wake", "drop_ceiling",
     "move", "move_batch", "attack", "end_turn", "search", "stealth", "get", "leave", "disarm",
     "interact", "pick_lock", "break_door", "spell", "light", "snuff", "guard",
-    "drop_gear", "pickup", "collect", "persuade", "edit_character", "rename_character", "dismiss", "bury",
+    "harvest_poison", "apply_poison", "drop_gear", "pickup", "collect", "persuade", "edit_character", "rename_character", "dismiss", "bury",
     "roll", "money", "coin_adjust", "coin_amount", "equip", "buy_gear", "follow_step",
     "resolve_spell", "penance", "rest", "rest_accept", "rest_cancel", "rest_alarm",
     "ancestry_invisibility", "reaction", "attack_treasure", "bury_corpse", "reorder_gear",
@@ -183,7 +184,12 @@ def validate_exploration_memory(memory, state):
                 raise ValueError("Invalid completed exploration region.")
             summaries[field] = entries if memory.get("compactRegions") is True else {}
         routes[route_id] = {"complete": complete, "partial": partial, **summaries}
-    return {"version": 1, "routes": routes, **({"compactRegions": True} if memory.get("compactRegions") is True else {})}
+    result={"version": 1,"routes": routes,**({"compactRegions": True} if memory.get("compactRegions") is True else {})}
+    replay=memory.get("replay")
+    if (isinstance(replay,dict) and replay.get("version")==1 and isinstance(replay.get("observations"),list)
+            and len(replay["observations"])<=256 and len(json.dumps(replay,ensure_ascii=False,separators=(",", ":")).encode())<=512*1024):
+        result["replay"]=deepcopy(replay)
+    return result
 
 
 def validate_viewer_visibility(value, state):
@@ -270,7 +276,7 @@ def room_view(db, room, member, *, include_state=True):
     members, host_present, online = room_presence(db, room)
     ownership = room.ownership_json or {}
     view = {
-        "id": room.id, "name": room.name, "revision": room.revision,
+        "id": room.id, "name": room.name, "revision": room.revision, "action_revision": room.last_action_revision,
         "role": member.role, "current_player_id": member.id,
         "authenticated": bool(current_user.is_authenticated),
         "host_present": host_present, "closed": room.closed_at is not None,
@@ -328,9 +334,29 @@ def conflict():
     return {"error": "revision_conflict", "message": "The dungeon changed. Refresh and retry your action."}, 409
 
 
-def check_revision(data, room):
-    return type(data.get("revision")) is int and data["revision"] == room.revision
+def check_revision(data, room, *, heartbeat_rebase=False):
+    revision=data.get("revision")
+    if type(revision) is not int:return False
+    if revision==room.revision:return True
+    # This is the same retryable intent applied to the locked current world.
+    # A later action/assignment/vote still requires a fresh client snapshot.
+    return heartbeat_rebase and room.last_action_revision<=revision<room.revision
 
+
+
+def heartbeat_command_references(room):
+    """Clock ticks may also end turns, expire companions or remove carried gear.
+
+    Those changes invalidate positional item/attack references just like actions.
+    Ordinary clock advancement keeps retryable intents eligible for rebasing.
+    """
+    world=room.state_json
+    combat=world.get('combat') or {}
+    actors=[(actor.get('id'), actor.get('attacks'), [
+        [item.get(key) for key in ('instanceId','gearId','name','totalUnits','quantity')]
+        for item in actor.get('gear') or []]) for actor in world.get('characters') or []]
+    return deepcopy((room.ownership_json, actors, [combat.get(key) for key in
+        ('active','round','turnIndex','turnOrder','actionUsed')]))
 
 def lock_room(db, room_id):
     # SQLite also acquires its write lock before reading state; PostgreSQL locks the row.
@@ -390,6 +416,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
                     assignments.pop(guest.id, None)
                     room.primary_assignments_json = assignments
                     room.revision += 1
+                    room.last_action_revision = room.revision
                     guest.status = "left"
                     guest.guest_hash = None
                     db.add(guest)
@@ -437,6 +464,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             if proposal != room.state_json.get("groupAction"):
                 room.state_json = {**room.state_json, "groupAction": proposal}
                 room.revision += 1
+                room.last_action_revision = room.revision
                 db.add(room)
             if proposal and proposal.get("status") == "pending" and proposal.get("action") == "save_party":
                 initiator = db.get(RoomMember, proposal.get("initiatorMemberId"))
@@ -646,6 +674,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             room.state_json = {**room.state_json, "groupAction": proposal}
             room.updated_at = utcnow()
             room.revision += 1
+            room.last_action_revision = room.revision
             db.add(room)
             automatic = capture_room_autosave(db, room, User, SavedRun, SavedCharacter, OPTION_KEYS, result.get("autosave_state_json")) if action in {"ascend", "descend"} and proposal["status"] == "completed" else None
             if not storage_available(db, room.host_user_id, SavedRun, SavedCharacter):
@@ -697,11 +726,14 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             simulation_interval = 1 if isinstance(rest_state, dict) and rest_state.get("phase") == "sleeping" else 2
             if elapsed >= simulation_interval:
                 if not room.closed_at and (host_present or room.autonomous_exploration) and room.state_json.get("characters"):
+                    references = heartbeat_command_references(room)
                     result = game_runtime.apply(room.state_json, {"type": "tick", "elapsed_ms": min(15000, int(elapsed * 1000)),
                         "online_character_ids": [char for char, owner in room.ownership_json.items() if owner in online]})
                     room.state_json = validate_state(result["state_json"], require_map=True)
                     reconcile_companion_ownership(db, room, dict(room.ownership_json or {}))
                     room.revision += 1
+                    if heartbeat_command_references(room) != references:
+                        room.last_action_revision = room.revision
                     db.add(room)
                     if result.get("autosave_reasons"):
                         automatic = capture_room_autosave(db, room, User, SavedRun, SavedCharacter, OPTION_KEYS, result.get("autosave_state_json"))
@@ -728,7 +760,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             receipt = db.exec(select(RoomCommand).where(RoomCommand.room_id == room.id, RoomCommand.member_id == member.id, RoomCommand.request_id == request_id)).first()
             if receipt:
                 return {**room_view(db, room, member), "message": receipt.message, "replayed": True}
-            if not check_revision(data, room):
+            if not check_revision(data, room, heartbeat_rebase=data.get("allow_heartbeat_rebase") is True and command.get("type") != "edit_character"):
                 return conflict()
             members, host_present, online = room_presence(db, room)
             action = command["type"]
@@ -844,6 +876,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             room.primary_assignments_json = assignments
             reconcile_companion_ownership(db, room, previous_ownership)
             room.revision += 1
+            room.last_action_revision = room.revision
             room.updated_at = utcnow()
             member.last_seen_at = utcnow()
             private_character = result.get("privateCharacterId")
@@ -892,6 +925,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             if not room.players_can_import:
                 room.extra_characters_without_host = False
             room.revision += 1
+            room.last_action_revision = room.revision
             db.add(room)
             db.commit()
             return room_view(db, room, member)
@@ -944,6 +978,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             room.primary_assignments_json = assignments
             reconcile_companion_ownership(db, room, ownership)
             room.revision += 1
+            room.last_action_revision = room.revision
             room.updated_at = utcnow()
             db.add(room)
             db.commit()
@@ -962,6 +997,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             member.last_seen_at = utcnow() - HOST_LEASE * 2
             cancel_group_action(room, "membership_changed")
             room.revision += 1
+            room.last_action_revision = room.revision
             db.add(room)
             db.add(member)
             db.commit()
@@ -980,6 +1016,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             room.closed_at = utcnow()
             cancel_group_action(room, "room_closed")
             room.revision += 1
+            room.last_action_revision = room.revision
             db.exec(delete(RoomInvite).where(RoomInvite.room_id == room.id))
             db.add(room)
             db.commit()
@@ -1025,6 +1062,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             assignments.pop(target.id, None)
             room.primary_assignments_json = assignments
             room.revision += 1
+            room.last_action_revision = room.revision
             db.add(target)
             db.add(room)
             invite = create_invite(db, room, revoke_existing=True)
@@ -1069,6 +1107,7 @@ def register_room_routes(app, engine, User, SavedRun, SavedCharacter, rate_limit
             room.name = name.strip()
             room.state_json = {**room.state_json, "run": {**room.state_json.get("run", {}), "name": name.strip(), "id": run.id, "revision": run.revision}}
             room.revision += 1
+            room.last_action_revision = room.revision
             room.saved_roster_json = roster
             room.updated_at = utcnow()
             db.add(SaveCheckpoint(saved_run_id=run.id, revision=run.revision, state_json=snapshot, roster_json=roster, ownership_json=room.ownership_json))

@@ -1,3 +1,4 @@
+import {recordedTreasureValue} from '../../S3_content/src/treasure.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -120,6 +121,10 @@ test('actual generated floors across depths, geometry, water, and classic paths 
    const s=generate(seed,level,options);const audit=auditStartingWealth(s);
    assert.equal(audit.totalGp,floorWealthTarget(seed,level));assert.ok(audit.totalGp>=4000*level&&audit.totalGp<=6000*level);
    assert.ok(audit.eligibleShare>=.8);assert.ok(Math.abs(audit.challengedShare-.9)<.00001);assert.ok(audit.carriedGp>=0);
+   for(const entity of s.entities){
+    if(entity.type==='treasure'&&entity.valuation&&!entity.gearItem?.magic)assert.equal(entity.value,recordedTreasureValue(entity.valuation),entity.name);
+    if(entity.type==='monster')for(const item of entity.gear||[])if(item.valuation&&!item.magic)assert.equal(item.value,recordedTreasureValue(item.valuation),item.name);
+   }
    const saved=hydrateDungeonState(serializeDungeonState(s));assert.deepEqual(auditStartingWealth(saved),audit);
    assert.deepEqual(saved.generation.startingWealth,s.generation.startingWealth);
   }

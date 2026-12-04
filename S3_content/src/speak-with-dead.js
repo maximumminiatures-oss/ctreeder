@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier } from './characters.js';
 import { canTouchCharacter, castingBonus } from './spell-effects.js';
 import { rollCheck } from './interactions.js';
@@ -53,6 +54,7 @@ function sync(caster) {
 }
 
 export function castSpeakWithDead(state, caster, options = {}) {
+  assertWizardSpellcasting(caster);
   if (!caster || caster.dead || caster.slain || Number(caster.hp) <= 0 || isSleeping(caster, state) || isRaving(caster) || caster.conditions?.paralyzed)
     throw new Error('The caster must be conscious and able to act.');
   if (caster.pendingSpell) throw new Error('Resolve the pending spell first.');

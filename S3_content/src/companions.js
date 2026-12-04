@@ -1,3 +1,6 @@
+import {assignNpcFaith} from './npc-faith.js';
+import {nativeHealingSpellNames} from './native-healing.js';
+import {creatureDefinition} from './creature-taxonomy.js';
 import { monsterScore, isAnimalMonster } from './encounters.js';
 import { ensureMonsterLanguages, initializeMonsterLanguages } from './monster-languages.js';
 import { MONSTER_DARKVISION_RADIUS, MONSTER_DARKVISION_TALENT } from './darkvision.js';
@@ -116,6 +119,10 @@ export function initializeDisguises(state) {
 
 export function ensureMonsterCompanionTraits(character) {
   if (!character?.companion) return character;
+  const source=character.companion.source;
+  if(source){assignNpcFaith(source);if(source.deity&&!character.nativeFaithSynchronized){character.deity=source.deity;character.alignment=source.alignment;character.nativeFaithSynchronized=true;}
+    if(!character.nativeSpellInitialization){if(source.failedMonsterSpells?.includes('healingTouch'))character.failedSpellKeys=[...new Set([...(character.failedSpellKeys||[]),'healing touch'])];character.nativeSpellInitialization=true;}
+  }
   if (!character.languages && character.companion.source) character.languages = ensureMonsterLanguages(character.companion.source).join(', ');
   character.companion.darkvisionRadius = MONSTER_DARKVISION_RADIUS;
   character.companion.proficiencyClass = character.companion.kind === 'doppelganger' ? null : 'Fighter';
@@ -198,17 +205,20 @@ export function monsterInventoryFromCharacter(character) {
   return gear;
 }
 export function buildMonsterCompanion(monster,{id,controllerId,ancestries=['Human','Dwarf','Elf','Halfling','Goblin','Half-Orc'],random=Math.random,kind='friendly',impersonated=null}={}) {
+  assignNpcFaith(monster);
   ensureMonsterLanguages(monster);
-  const classLike=CLASS_NAMES.test(monster.name||'');
+  const definition=creatureDefinition(monster);
+  const classLike=definition?definition.genericClass===true:CLASS_NAMES.test(monster.name||'');
+  const subtype=(definition?.category==='humanoid'||/^(?:drow|orc|goblin|kobold|viperian),/i.test(monster.name||''))&&String(definition?.name||monster.name).includes(',')?String(definition?.name||monster.name).split(',').map(s=>s.trim()):null;
   const choices=['Human',...ancestries];
   const stats=Object.fromEntries([['STR','S'],['DEX','D'],['CON','C'],['INT','I'],['WIS','W'],['CHA','Ch']].map(([name,key])=>[name,monsterScore(monster,key)]));
   const ancestry = impersonated?.ancestry || monster.ancestry || (classLike ? choices[Math.floor(random() * choices.length)] : null);
   const character={id:id||`companion-${monster.id}`,name:impersonated?.name || randomCompanionName(monster, ancestry, random),
-    ancestry:ancestry || monster.name,
-    className:impersonated?.className||(classLike?monster.name:isAnimalMonster(monster)?'Animal':'Monster'),
+    ancestry:ancestry || subtype?.[0] || monster.name,
+    className:impersonated?.className||(classLike?monster.name:subtype?.[1]|| (isAnimalMonster(monster)?'Animal':'Monster')),
     level:Number(impersonated?.level||monster.level)||1,stats,hp:Number.parseInt(monster.hp,10)||1,maxHitPoints:Number(monster.maxHp)||Number.parseInt(monster.hp,10)||1,
     armorClass:Number.parseInt(monster.ac,10)||10,x:monster.x,y:monster.y,routeId:monster.routeId,roomId:monster.roomId,
-    languages:monster.languages.join(', '),alignment:monsterAlignmentName(monster.alignment||monster.AL||monster['**AL**']||''),
+    deity:monster.deity,languages:monster.languages.join(', '),alignment:monsterAlignmentName(monster.alignment||monster.AL||monster['**AL**']||''),
     gear:kind==='doppelganger'?[{name:'Dagger',type:'weapon',equipped:true,slots:1,bound:true,attackBonus:2,damage:'1d4'}]:clone(ensureMonsterGear(monster)),
     attacks:nativeAttackLines(monster),equipmentInitialized:true,spellsKnown:'',
     companion:{kind,sourceMonsterId:monster.id,source:clone(monster),controllerCharacterId:controllerId||null,
@@ -242,6 +252,8 @@ export function companionLeaves(state,character) {
   const monster={...clone(character.companion.source),id:character.companion.sourceMonsterId,
     type:'monster',x:character.x,y:character.y,routeId:character.routeId,roomId:character.roomId,hp:character.hp,
     attitude:'friendly',attitudeChecked:true,hostile:false,departing:true,defeated:false,leftPeacefully:false,gear:[],carriedGear:[]};
+  if(/^acolyte$/i.test(monster.name||''))monster.failedMonsterSpells=[...(monster.failedMonsterSpells||[]).filter(key=>key!=='healingTouch'),...((character.failedSpellKeys||[]).includes('healing touch')?['healingTouch']:[])];
+  monster.deity=character.deity||monster.deity;monster.alignment=character.alignment||monster.alignment;
   state.entities=state.entities.filter(entity=>entity.id!==monster.id);state.entities.push(monster);
   state.characters=state.characters.filter(member=>member.id!==character.id);
   return `The friendly ${monster.name} leaves with a tearful goodbye.`;

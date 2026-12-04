@@ -87,3 +87,18 @@ test('full inventory sends purchases to the floor, except the first free-to-carr
   assert.equal(torch.state_json.characters[0].gear.length, 21);
   assert.ok(torch.state_json.entities.some(entity => entity.subtype === 'dropped-equipment' && entity.gearItem.name === 'Torch'));
 });
+
+
+test('main backpack is protected atomically, while extra backpack units can be sold', async () => {
+  const bag={name:'Backpack',totalUnits:1,slots:1,cost:{gp:2}};
+  const input=scene([bag,{name:'Dagger',totalUnits:1,slots:1,cost:{gp:1}}]);
+  const before=structuredClone(input);
+  await assert.rejects(()=>executeGameCommand(input,{type:'sell_treasure',character_id:'hero',items:[{index:1,name:'Dagger'},{index:0,name:'Backpack'}],coins:{}}),/main backpack/);
+  assert.deepEqual(input,before);
+  const stacked=scene([{...bag,totalUnits:2}]);
+  const result=await executeGameCommand(stacked,{type:'sell_treasure',character_id:'hero',items:[{index:0,name:'Backpack',quantity:1}],coins:{}});
+  assert.equal(result.state_json.characters[0].gear[0].totalUnits,1);
+  const extra=scene([bag,{...bag}]);
+  const sold=await executeGameCommand(extra,{type:'sell_treasure',character_id:'hero',items:[{index:1,name:'Backpack'}],coins:{}});
+  assert.equal(sold.state_json.characters[0].gear.length,1);
+});

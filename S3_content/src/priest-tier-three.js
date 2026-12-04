@@ -3,7 +3,7 @@ import { castingBonus, canReceiveHealing, canTouchCharacter } from './spell-effe
 import { ATTACK_RANGES, canTargetAtRange } from './targeting.js';
 import { hasCreatureTag } from './creature-tags.js';
 import { circleBlocksMentalControl } from './magic-circle.js';
-import { normalizeLanguages, automaticMonsterLanguages, isTelepathicMonster } from './monster-languages.js';
+import {canUnderstandCreature, normalizeLanguages, automaticMonsterLanguages, isTelepathicMonster } from './monster-languages.js';
 import { isSleeping, isGaseousForm } from './conditions.js';
 import { isFloatingDisc } from './floating-disc.js';
 import { hasHolySymbol } from './holy-symbols.js';
@@ -39,10 +39,7 @@ function languages(creature) {
   return spoken.length || creature.type !== 'monster' ? spoken : automaticMonsterLanguages(creature);
 }
 
-function understands(target, caster) {
-  if (target.conditions?.deaf || target.conditions?.deafened || target.conditions?.bugBrain || caster.conditions?.bugBrain) return false;
-  return isTelepathicMonster(target) || languages(target).some(language => languages(caster).includes(language));
-}
+function understands(target,caster){return canUnderstandCreature(target,caster);}
 
 function isAffectedByRebuke(caster, target) {
   const tags = String(caster.alignment).toLowerCase() === 'chaotic' ? ['celestial', 'animal'] : ['fiend', 'primordial'];

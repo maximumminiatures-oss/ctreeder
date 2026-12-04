@@ -17,37 +17,33 @@ def normalize_name(value: str) -> str:
 
 
 def candidate_keys(name: str) -> set[str]:
-    keys = {normalize_name(name)}
-    if "," in name:
-        parts = [part.strip() for part in name.split(",", 1)]
-        if all(parts):
-            keys.add(normalize_name(f"{parts[1]} {parts[0]}"))
-            keys.add(normalize_name(parts[1]))
-    return {key for key in keys if key}
+    # Full names only. A shared suffix such as "Giant" is not an identity.
+    return {" ".join(sorted(normalize_name(name).split()))}
 
 
 def parse_source() -> dict[str, dict[str, object]]:
-    records: dict[str, dict[str, object]] = {}
-    lines = SOURCE.read_text(encoding="utf-8").splitlines()
-    index = 0
-    while index < len(lines):
-        name = lines[index].strip()
-        index += 1
-        if not name:
+    records = {}
+    current_name = None
+    current = None
+    def store():
+        if current_name:
+            for key in candidate_keys(current_name):
+                records[key] = dict(current)
+    for raw in SOURCE.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line:
             continue
-        tags: list[str] = []
-        diplomacy = "N"
-        while index < len(lines) and lines[index].strip():
-            line = lines[index].strip()
-            if line.lower().startswith("tags:"):
-                tags = [tag.strip() for tag in line.split(":", 1)[1].split(",") if tag.strip()]
-            elif line.lower().startswith("diplomacy:"):
-                value = line.split(":", 1)[1].strip()
-                diplomacy = "Y" if value.lower().startswith("y") else "N"
-            index += 1
-        record = {"tags": tags, "diplomacy": diplomacy}
-        for key in candidate_keys(name):
-            records[key] = record
+        if line.lower().startswith("tags:"):
+            if current is not None:
+                current["tags"] = [tag.strip() for tag in line.split(":", 1)[1].split(",") if tag.strip()]
+        elif line.lower().startswith("diplomacy:"):
+            if current is not None:
+                current["diplomacy"] = "Y" if line.split(":", 1)[1].strip().lower().startswith("y") else "N"
+        else:
+            store()
+            current_name = line
+            current = {"tags": [], "diplomacy": "N"}
+    store()
     return records
 
 

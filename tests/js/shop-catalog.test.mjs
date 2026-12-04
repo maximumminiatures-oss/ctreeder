@@ -62,6 +62,7 @@ test('shop tabs replace the item list without closing, preserve the active tab o
   const character = { id: 'hero', name: 'Hero', gold: 1000, silver: 0, copper: 0 };
   let buys = 0;
   const context = vm.createContext({ document: dom.window.document, window: dom.window, SHOP_CATEGORIES, STARTING_ROOM_SHOP_ITEMS, VAMPIRE_COFFIN, isVampire,
+    getWeaponProfileFromText: () => null, canUseWeapon: () => true,
     getCurrentCharacter: () => character, canControlCharacter: () => true, isCharacterAbleToAct: () => true,
     isCharacterInTradeRoom: () => true, isCombatActive: () => false, state: { characters: [character] },
     getCharacterMoney: (character, coin) => character[coin], ensurePartyAssets: () => ({ gold: 0, silver: 0, copper: 0 }),

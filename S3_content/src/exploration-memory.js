@@ -1,3 +1,5 @@
+import {lightPolygonComputationInputs} from './light-geometry.js';
+import {captureExplorationReplay, restoreExplorationReplay, observationKey, observationScope, doorSideSnapshot} from './exploration-replay.js';
 import {organicExplorationArea} from './organic-exploration.js';
 import clipping from "./vendor/polygon-clipping.js";
 import { TILE_SIZE_PX, TILE_TYPES } from "./constants.js";
@@ -18,6 +20,7 @@ export const LEGACY_EXPLORATION_ROUTE = "@legacy";
 const indexes = new WeakMap();
 const regionIndexes = new WeakMap();
 const processing = new WeakMap();
+const replayReceipts = new WeakMap();
 // Immutable partial shapes may survive many light passes. Do not repeat an exact
 // completion test unless either the shape or the tile's required geometry changes.
 const coverageChecks = new WeakMap();
@@ -161,12 +164,18 @@ export function hydrateExplorationMemory(
     }
     memory.routes[id] = route;
   }
+  if (state && raw.replay) {
+    const keys=restoreExplorationReplay(raw.replay,state);
+    if(keys){processing.set(memory,new Map(keys.map(key=>[key,true])));replayReceipts.set(memory,{value:structuredClone(raw.replay),keys});}
+  }
   return memory;
 }
 
 export function serializeExplorationMemory(memory, state = null) {
   if (!memory || memory.version !== EXPLORATION_VERSION) return undefined;
   const saved = structuredClone(memory);
+  const replay=replayReceipts.get(memory)?.value;
+  if(replay)saved.replay=structuredClone(replay);
   if (!state?.tiles) return saved;
   saved.compactRegions = true;
   for (const [id, route] of Object.entries(saved.routes)) {
@@ -569,23 +578,14 @@ export function rememberLightPolygons(
       .filter((e) => e.subtype === "door")
       .map((e) => [cellKey(e.x, e.y), e]),
   );
+  const observations=[],observationKeys=[];
   for (const { source, polygon } of lightPolygons) {
     if (!Array.isArray(polygon) || polygon.length < 3) continue;
     const routeId = routeOf(state, source);
-    const signature =
-      routeId +
-      "|" +
-      JSON.stringify(polygon) +
-      "|" +
-      JSON.stringify(
-        [...doors.values()].map((d) => [
-          d.id,
-          d.doorState,d.secretFound===true,d.revealed===true,
-          [...(state.visibility.closedDoorExploredSides?.get(d.id) || [])],
-        ]),
-      );
-    const computationKey=signature+'|'+String(eligibilityKey);
+    const observation=[routeId,lightPolygonComputationInputs(polygon)||{polygon},observationScope(eligibilityKey),legacy,allowed===null];
+    const computationKey=observationKey(observation,[...doors.values()],doorSideSnapshot(state));
     const reusable=!allowed||eligibilityKey!==null;
+    if(reusable){observations.push(observation);observationKeys.push(computationKey);}
     if (reusable && seen.has(computationKey)) continue;
     const route = (memory.routes[routeId] ||= emptyRoute());
     const ring = polygon.map(([x, y]) => [x / TILE_SIZE_PX, y / TILE_SIZE_PX]);
@@ -642,6 +642,12 @@ export function rememberLightPolygons(
     completeTile(state, memory, routeId, route, tile);
   }
   updateExplorationSummaries(state);
+  const previousReplay=replayReceipts.get(memory);
+  // Keep the immutable proof of the last applied input. Repeated visual frames
+  // must not recopy it or bind an old observation to subsequently edited tiles.
+  if(previousReplay?.keys.length===observationKeys.length && observationKeys.every((key,index)=>key===previousReplay.keys[index]))return;
+  const replay=captureExplorationReplay(state,observations);
+  replayReceipts.set(memory,{value:replay,keys:observationKeys});
 }
 
 export function migrateExplorationHistory(state) {

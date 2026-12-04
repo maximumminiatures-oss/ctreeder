@@ -1,3 +1,7 @@
+import * as nativeHealing from '../../S3_content/src/native-healing.js';
+import * as poisonAPI from '../../S3_content/src/poisons.js';
+import * as poisonSides from '../../S3_content/src/poison-allegiance.js';
+import {resolveMonsterDamage,monsterDamageProfile} from '../../S3_content/src/monster-damage.js';
 import * as seaAbilities from '../../S3_content/src/sea-monster-abilities.js';
 import {monsterAttackDamageSource} from '../../S3_content/src/monster-attacks.js';
 import test from 'node:test';
@@ -69,4 +73,4 @@ for (const name of ['Pirate', 'Beastman']) for (const hit of [false, true]) {
   });
 }
 
-const createRuntimeContext=(globals,...options)=>vm.createContext({...seaAbilities,monsterAttackDamageSource,...globals},...options);
+const createRuntimeContext=(globals,...options)=>vm.createContext({...seaAbilities,monsterAttackDamageSource,resolveMonsterDamage,monsterDamageProfile,...nativeHealing,...poisonAPI,...poisonSides,poisonHarm:(actor,amount)=>{actor.hp=Math.max(0,actor.hp-amount);},...globals},...options);

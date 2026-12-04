@@ -63,7 +63,8 @@
         "**AL**": "N",
         "**LV**": "10",
         "tags": [
-            "elemental"
+            "primordial",
+            "outsider"
         ],
         "abilities": {
             "**Impervious**": "Only damaged by magical sources.",
@@ -109,7 +110,7 @@
         "**AL**": "N",
         "**LV**": "10",
         "tags": [
-            "golem",
+            "construct",
             "civil"
         ],
         "abilities": {
@@ -133,7 +134,7 @@
         "**AL**": "C",
         "**LV**": "10",
         "tags": [
-            "fiend",
+            "undead",
             "horror"
         ],
         "abilities": {
@@ -142,7 +143,9 @@
             "**Necrosis**": "DC 15 CON or drop to 0 HP. Healing spells are DC 15 to cast on target while at 0 HP due to this effect."
         },
         "diplomacy": "Y",
-        "waterHabitat": {"averse": true}
+        "waterHabitat": {
+            "averse": true
+        }
     },
     {
         "Monster Name": "Remorhaz",
@@ -184,7 +187,8 @@
         "**AL**": "L",
         "**LV**": "11",
         "tags": [
-            "angel"
+            "celestial",
+            "outsider"
         ],
         "abilities": {
             "**Moonlight Aura**": "Hostile spells targeting the principi are DC 15.",
@@ -207,7 +211,7 @@
         "**AL**": "C",
         "**LV**": "11",
         "tags": [
-            "animal",
+            "undead",
             "dinosaur"
         ],
         "abilities": {
@@ -218,7 +222,9 @@
             "**Vampire**": "Must sleep in a coffin daily or loses 2d6 HP each day that can't be healed until resting in coffin. Takes 3d8 damage each round while in direct sunlight. Cannot be killed unless pierced through heart with a wooden stake while at 0 HP."
         },
         "diplomacy": "Y",
-        "waterHabitat": {"averse": true}
+        "waterHabitat": {
+            "averse": true
+        }
     },
     {
         "Monster Name": "Brachiosaurus",
@@ -240,7 +246,9 @@
         ],
         "abilities": {},
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Dragon, Forest",
@@ -286,7 +294,9 @@
             "**Smog Breath**": "Fills a near-sized cube extending from dragon. DC 15 CON or 2d10 damage and blinded for 1 round."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Giant, Storm",
@@ -310,7 +320,9 @@
             "**Lightning Bolt**": "3/day, 5' wide line extending far from giant. All creatures in line DC 15 DEX or 5d10 damage. DISADV on check if in water."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Purple Worm",
@@ -375,8 +387,8 @@
         "**AL**": "C",
         "**LV**": "13",
         "tags": [
-            "horror",
-            "undead"
+            "undead",
+            "horror"
         ],
         "abilities": {
             "**Supreme Undead**": "Immune to morale checks. Only damaged by magical sources.",
@@ -405,7 +417,8 @@
         "**AL**": "L",
         "**LV**": "13",
         "tags": [
-            "elemental"
+            "primordial",
+            "outsider"
         ],
         "abilities": {
             "**Impervious**": "Immune to fire. Only damaged by magical sources.",
@@ -504,7 +517,8 @@
         "**AL**": "L",
         "**LV**": "16",
         "tags": [
-            "angel"
+            "celestial",
+            "outsider"
         ],
         "abilities": {
             "**Command**": "DC 18 CHA to resist an archangel's command.",
@@ -527,7 +541,8 @@
         "**AL**": "C",
         "**LV**": "16",
         "tags": [
-            "devil",
+            "fiend",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -552,7 +567,8 @@
         "**AL**": "C",
         "**LV**": "16",
         "tags": [
-            "animal"
+            "fiend",
+            "outsider"
         ],
         "abilities": {
             "**Impervious**": "Fire immune. Only damaged by magical sources.",
@@ -583,7 +599,9 @@
             "**Water Spout**": "Fills a near-sized cube within far. DC 15 STR or creatures inside flung 2d100 feet in a random direction."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Dragon, Fire",
@@ -600,7 +618,7 @@
         "**AL**": "C",
         "**LV**": "17",
         "tags": [
-            "elemental"
+            "dragon"
         ],
         "abilities": {
             "**Fireblood**": "Fire immune.",
@@ -623,9 +641,8 @@
         "**AL**": "C",
         "**LV**": "17",
         "tags": [
-            "animal",
-            "horror",
-            "monstrosity"
+            "monstrosity",
+            "horror"
         ],
         "abilities": {
             "**Impervious**": "Electricity immune.",
@@ -634,35 +651,9 @@
             "**Storm**": "Seas become violently turbulent in 1 mile radius around kraken. Lasts 2d4 rounds. Seaborne vessels have a 1:6 chance of capsizing each round."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true, "bound": true}
-    },
-    {
-        "Monster Name": "The Ten-Eyed Oracle",
-        "**AC**": "22",
-        "**HP**": "140",
-        "**ATK**": "4 thrash (near) +13 (3d10 + sever) and 1 bite (near) +13 (5d10 + sever + swallow)",
-        "**MV**": "triple near (burrow swim)",
-        "**S**": "+7",
-        "**D**": "+2",
-        "**C**": "+5",
-        "**I**": "-3",
-        "**W**": "+1",
-        "**CH**": "-3",
-        "**AL**": "N",
-        "**LV**": "30",
-        "tags": [
-            "horror"
-        ],
-        "abilities": {
-            "**Legendary**": "Only damaged by magical sources. Hostile spells targeting the tarrasque are DC 18 to cast.",
-            "**Deep Dweller**": "Immune to harm from fire and cold. Amphibious.",
-            "**Permanent Death**": "Cannot be permanently killed unless a wish spell is cast on it while it is at 0 HP.",
-            "**Rampage**": "In place of attacks, move far in a straight line and make one bite attack. On a hit, triple damage.",
-            "**Reflective Carapace**": "Immune to rays, blasts, or bolts of energy. 1:6 chance these are reflected back at their originator.",
-            "**Regeneration**": "Regains 4d10 lost HP at the beginning of its turn.",
-            "**Sever**": "On a natural attack roll of 18+, the attack also severs a random limb. 1d6: 1. Head, 2-4. Arm, 5-6. Leg.",
-            "**Swallow**": "DC 18 STR or swallowed whole. Total darkness inside and 4d10 damage per round. Tarrasque regurgitates all swallowed if dealt at least 30 damage in one round to the inside of its gullet."
-        },
-        "diplomacy": "N"
+        "waterHabitat": {
+            "eligible": true,
+            "bound": true
+        }
     }
 ]

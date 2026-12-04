@@ -1,680 +1,935 @@
 Aboleth
-tags: aberration, underdark
+tags: aberration, outsider
 Diplomacy: Y
+
 Acolyte
-tags: humanoid, underdark, civil
+tags: humanoid
 Diplomacy: Y
+
 Angel, Domini
-tags: angel
+tags: celestial, outsider
 Diplomacy: Y
+
 Angel, Principi
-tags: angel
+tags: celestial, outsider
 Diplomacy: Y
+
 Angel, Seraph
-tags: angel
+tags: celestial, outsider
 Diplomacy: Y
+
 Animated Armor
-tags: construct, horror, civil
+tags: construct
+Diplomacy: N
 
 Ankheg
-tags: monstrosity, underdark
+tags: monstrosity
+Diplomacy: N
 
 Ape
 tags: animal
+Diplomacy: N
 
 Ape, Snow
 tags: animal
+Diplomacy: N
 
 Apprentice
-tags: humanoid, civil
+tags: humanoid
 Diplomacy: Y
+
 Archangel
-tags: angel
+tags: celestial, outsider
 Diplomacy: Y
+
 Archdevil
-tags: devil, horror
+tags: fiend, outsider
 Diplomacy: Y
+
 Archmage
-tags: humanoid, civil
+tags: humanoid
 Diplomacy: Y
+
 Assassin
-tags: humanoid, thieves
+tags: humanoid
 Diplomacy: Y
+
 Azer
-tags: elemental
+tags: primordial, outsider
 Diplomacy: Y
+
 Badger
 tags: animal
+Diplomacy: N
 
 Bandit
-tags: humanoid, thieves
+tags: humanoid
 Diplomacy: Y
+
 Basilisk
-tags: monstrosity, underdark
+tags: monstrosity
+Diplomacy: N
 
 Bat, Giant
-tags: animal, horror, underdark
+tags: animal
+Diplomacy: N
 
 Bat, Swarm
-tags: animal, horror, swarm, underdark
+tags: animal
+Diplomacy: N
 
 Bear, Brown
 tags: animal
+Diplomacy: N
 
 Bear, Polar
 tags: animal
+Diplomacy: N
 
 Beastman
-tags: humanoid, monstrosity
+tags: humanoid
+Diplomacy: N
 
 Berserker
-tags: humanoid, tough
+tags: humanoid
 Diplomacy: Y
+
 Black Pudding
-tags: ooze, underdark
+tags: ooze
+Diplomacy: N
 
 Boar
 tags: animal
+Diplomacy: N
 
 Brachiosaurus
-tags: animal, dinosaur
+tags: animal
+Diplomacy: N
 
 Brain Eater
-tags: horror, underdark
+tags: aberration, outsider
+Diplomacy: N
 
 Bugbear
-tags: goblinoid, humanoid, underdark
+tags: humanoid
 Diplomacy: Y
+
 Bulette
-tags: monstrosity, underdark
+tags: monstrosity
+Diplomacy: N
 
 Camel
-tags: animal, civil
+tags: animal
+Diplomacy: N
 
 Cave Brute
-tags: humanoid, tough, underdark
+tags: humanoid
+Diplomacy: N
 
 Cave Creeper
-tags: horror, underdark
+tags: monstrosity
+Diplomacy: N
 
 Centaur
-tags: monstrosity
+tags: humanoid
 Diplomacy: Y
+
 Centipede, Giant
-tags: animal, horror, underdark
+tags: animal
+Diplomacy: N
 
 Centipede, Swarm
-tags: animal, horror, swarm, underdark
+tags: animal
+Diplomacy: N
 
 Chimera
 tags: monstrosity
+Diplomacy: N
 
 Chuul
-tags: aberration, underdark
+tags: aberration, outsider
+Diplomacy: N
 
 Cloaker
-tags: aberration, underdark
+tags: aberration, outsider
+Diplomacy: N
 
 Cockatrice
-tags: horror, monstrosity
+tags: monstrosity
+Diplomacy: N
 
 Couatl
-tags: celestial
+tags: celestial, outsider
 Diplomacy: Y
+
 Crab, Giant
 tags: animal
+Diplomacy: N
 
 Crocodile
 tags: animal
+Diplomacy: N
 
 Cultist
-tags: horror, humanoid
+tags: humanoid
 Diplomacy: Y
+
 Cyclops
 tags: giant
 Diplomacy: Y
+
 Darkmantle
-tags: monstrosity, underdark
+tags: aberration, outsider
+Diplomacy: N
 
 Deep One
-tags: horror, humanoid, underdark
+tags: humanoid
+Diplomacy: N
 
 Demon, Balor
-tags: demon, fiend
+tags: fiend, outsider
 Diplomacy: Y
+
 Demon, Dretch
-tags: demon, fiend
+tags: fiend, outsider
 Diplomacy: Y
+
 Demon, Glabrezu
-tags: demon, fiend
+tags: fiend, outsider
 Diplomacy: Y
+
 Demon, Marilith
-tags: demon, fiend, horror
+tags: fiend, outsider
 Diplomacy: Y
+
 Demon, Vrock
-tags: demon, fiend, horror
+tags: fiend, outsider
 Diplomacy: Y
+
 Devil, Barbed
-tags: devil
+tags: fiend, outsider
 Diplomacy: Y
+
 Devil, Cubi
-tags: devil, horror
+tags: fiend, outsider
 Diplomacy: Y
+
 Devil, Erinyes
-tags: devil, fiend, horror
+tags: fiend, outsider
 Diplomacy: Y
+
 Devil, Horned
-tags: devil, horror
+tags: fiend, outsider
 Diplomacy: Y
+
 Devil, Imp
-tags: devil, fiend, horror, shapechanger
+tags: fiend, outsider
 Diplomacy: Y
+
 Djinni
-tags: elemental
+tags: primordial, outsider
 Diplomacy: Y
+
 Doppelganger
-tags: horror, monstrosity, shapechanger, underdark, civil
+tags: aberration, outsider
 Diplomacy: Y
+
 Dragon, Desert
 tags: dragon
 Diplomacy: Y
+
 Dragon, Fire
 tags: dragon
 Diplomacy: Y
+
 Dragon, Forest
-tags: dragon, fey
+tags: dragon
 Diplomacy: Y
+
 Dragon, Frost
 tags: dragon
 Diplomacy: Y
+
 Dragon, Sea
 tags: dragon
 Diplomacy: Y
+
 Dragon, Swamp
-tags: dragon, fey
+tags: dragon
 Diplomacy: Y
+
 Drow
-tags: elf, humanoid, underdark
+tags: humanoid
 Diplomacy: Y
+
 Drow, Drider
-tags: elf, monstrosity, underdark
+tags: monstrosity
 Diplomacy: Y
+
 Drow, Priestess
-tags: elf, humanoid, underdark
+tags: humanoid
 Diplomacy: Y
+
 Druid
-tags: humanoid, fey, plant
+tags: humanoid
 Diplomacy: Y
+
 Dryad
-tags: fey
+tags: fey, outsider
 Diplomacy: Y
+
 Duergar
-tags: dwarf, humanoid, underdark
+tags: humanoid
 Diplomacy: Y
+
 Dung Beetle, Giant
 tags: animal
+Diplomacy: N
 
 Efreeti
-tags: elemental
+tags: primordial, outsider
 Diplomacy: Y
+
 Elemental, Air
-tags: elemental
+tags: primordial, outsider
+Diplomacy: N
 
 Elemental, Earth
-tags: elemental
+tags: primordial, outsider
+Diplomacy: N
 
 Elemental, Fire
-tags: elemental
+tags: primordial, outsider
+Diplomacy: N
 
 Elemental, Water
-tags: elemental
+tags: primordial, outsider
+Diplomacy: N
 
 Elephant
 tags: animal
+Diplomacy: N
 
 Elf
-tags: humanoid, thieves, civil
+tags: humanoid
 Diplomacy: Y
+
 Ettercap
-tags: horror, monstrosity, underdark
+tags: fey, outsider
 Diplomacy: Y
+
 Fairy
-tags: fey
+tags: fey, outsider
 Diplomacy: Y
+
 Frog, Giant
 tags: animal
+Diplomacy: N
 
 Gargoyle
-tags: elemental, horror
+tags: primordial, outsider
 Diplomacy: Y
+
 Gelatinous Cube
-tags: ooze, underdark
+tags: ooze
+Diplomacy: N
 
 Ghast
-tags: horror, undead
+tags: undead
 Diplomacy: Y
+
 Ghost
-tags: horror, undead
+tags: undead
 Diplomacy: Y
+
 Ghoul
-tags: horror, undead
+tags: undead
 Diplomacy: Y
+
+Giant Wasp
+tags: animal
+Diplomacy: N
+
 Giant, Cloud
 tags: giant
 Diplomacy: Y
+
 Giant, Fire
 tags: giant
 Diplomacy: Y
+
 Giant, Frost
 tags: giant
 Diplomacy: Y
+
 Giant, Goat
-tags: animal, giant
+tags: animal
 Diplomacy: Y
+
 Giant, Hill
 tags: giant
 Diplomacy: Y
+
 Giant, Stone
 tags: giant
 Diplomacy: Y
+
 Giant, Storm
 tags: giant
 Diplomacy: Y
+
 Gibbering Mouther
-tags: aberration, horror, underdark
+tags: aberration, outsider
+Diplomacy: N
 
 Gladiator
 tags: humanoid
 Diplomacy: Y
+
 Gnoll
-tags: gnoll, humanoid
+tags: humanoid
 Diplomacy: Y
+
 Gnome, Deep
-tags: humanoid, thieves, underdark
+tags: humanoid
 Diplomacy: Y
+
 Goblin
-tags: goblinoid, humanoid, thieves, underdark
+tags: humanoid
 Diplomacy: Y
+
 Goblin, Boss
-tags: goblinoid, humanoid, underdark
+tags: humanoid
 Diplomacy: Y
+
 Goblin, Shaman
-tags: goblinoid, humanoid, underdark
+tags: humanoid
 Diplomacy: Y
+
 Golem, Clay
-tags: golem
+tags: construct
+Diplomacy: N
 
 Golem, Flesh
-tags: golem, horror
+tags: construct
+Diplomacy: N
 
 Golem, Iron
-tags: golem, civil
+tags: construct
+Diplomacy: N
 
 Golem, Stone
-tags: golem
+tags: construct
+Diplomacy: N
 
 Gorgon
 tags: monstrosity
+Diplomacy: N
 
 Gorilla
 tags: animal
+Diplomacy: N
 
 Gray Ooze
-tags: horror, ooze, underdark
+tags: ooze
+Diplomacy: N
 
 Grick
-tags: animal, monstrosity, underdark
+tags: aberration, outsider
+Diplomacy: N
 
 Griffon
-tags: animal, monstrosity
+tags: monstrosity
+Diplomacy: N
 
 Grimlow
 tags: monstrosity
+Diplomacy: N
 
 Guard
-tags: humanoid, civil
+tags: humanoid
 Diplomacy: Y
+
 Hag, Night
-tags: hag, horror, underdark
+tags: fey, outsider
 Diplomacy: Y
+
 Hag, Sea
-tags: hag, horror
+tags: fey, outsider
 Diplomacy: Y
+
 Hag, Weald
-tags: hag, horror
+tags: fey, outsider
 Diplomacy: Y
+
 Harpy
-tags: horror, monstrosity
+tags: monstrosity
 Diplomacy: Y
+
 Hell Hound
-tags: fiend, horror
+tags: fiend, outsider
+Diplomacy: N
 
 Hippogriff
 tags: monstrosity
+Diplomacy: N
 
 Hippopotamus
 tags: animal
+Diplomacy: N
 
 Hobgoblin
-tags: goblinoid, humanoid, orc, underdark
+tags: humanoid
 Diplomacy: Y
+
 Horse
-tags: animal, civil
+tags: animal
+Diplomacy: N
+
+Hydra
+tags: monstrosity
+Diplomacy: N
 
 Invisible Stalker
-tags: elemental, horror
+tags: primordial, outsider
+Diplomacy: N
+
+Jellyfish
+tags: animal
+Diplomacy: N
 
 Knight
-tags: humanoid, civil
+tags: humanoid
 Diplomacy: Y
+
+Kobold
+tags: humanoid
+Diplomacy: N
+
 Kobold, Sorcerer
-tags: humanoid, kobold, underdark
+tags: humanoid
 Diplomacy: Y
+
 Kraken
-tags: animal, horror, monstrosity
+tags: monstrosity
+Diplomacy: N
 
 Leech, Giant
-tags: animal, horror
+tags: animal
+Diplomacy: N
 
 Leprechaun
-tags: fey
+tags: fey, outsider
 Diplomacy: Y
+
 Lich
-tags: horror, undead
+tags: undead
 Diplomacy: Y
+
 Lion
 tags: animal
+Diplomacy: N
 
 Lizardfolk
-tags: horror, humanoid, lizardfolk
+tags: humanoid
 Diplomacy: Y
+
 Mage
-tags: humanoid, civil
+tags: humanoid
 Diplomacy: Y
+
 Mammoth
 tags: animal
+Diplomacy: N
 
 Manta Ray, Giant
 tags: animal
+Diplomacy: N
 
 Manticore
-tags: horror, monstrosity
-Diplomacy: Y
-Mastiff
-tags: animal
-
-Medusa
-tags: horror, monstrosity
-Diplomacy: Y
-Merfolk
-tags: humanoid, merfolk
-Diplomacy: Y
-Mimic
-tags: monstrosity, shapechanger, underdark
-
-Minotaur
-tags: monstrosity, underdark
-Diplomacy: Y
-Moose
-tags: animal
-
-Mummy
-tags: horror, undead
-Diplomacy: Y
-Mushroomfolk
-tags: humanoid, plant, underdark
-Diplomacy: Y
-Naga
 tags: monstrosity
 Diplomacy: Y
-Naga, Bone
-tags: monstrosity, undead
+
+Mastiff
+tags: animal
+Diplomacy: N
+
+Medusa
+tags: monstrosity
 Diplomacy: Y
+
+Merfolk
+tags: humanoid
+Diplomacy: Y
+
+Mimic
+tags: aberration, outsider
+Diplomacy: N
+
+Minotaur
+tags: monstrosity
+Diplomacy: Y
+
+Moose
+tags: animal
+Diplomacy: N
+
+Mummy
+tags: undead
+Diplomacy: Y
+
+Mushroomfolk
+tags: plant
+Diplomacy: Y
+
+Naga
+tags: celestial, outsider
+Diplomacy: Y
+
+Naga, Bone
+tags: undead
+Diplomacy: Y
+
 Nightmare
-tags: fiend, horror
+tags: fiend, outsider
+Diplomacy: N
 
 Ochre Jelly
-tags: ooze, underdark
+tags: ooze
+Diplomacy: N
 
 Octopus, Giant
-tags: animal, horror
+tags: animal
+Diplomacy: N
 
 Ogre
-tags: giant, underdark
+tags: giant
 Diplomacy: Y
+
 Oni
-tags: giant, horror
+tags: giant
+Diplomacy: N
 
 Orc
-tags: humanoid, orc, underdark
+tags: humanoid
 Diplomacy: Y
+
 Orc, Chieftain
-tags: humanoid, orc, underdark
+tags: humanoid
 Diplomacy: Y
+
 Otyugh
-tags: aberration, underdark
+tags: aberration, outsider
+Diplomacy: N
 
 Owlbear
-tags: animal, monstrosity
+tags: monstrosity
+Diplomacy: N
 
 Panther
 tags: animal
+Diplomacy: N
 
 Peasant
-tags: humanoid, civil
+tags: humanoid
 Diplomacy: Y
+
 Pegasus
-tags: celestial
+tags: monstrosity
+Diplomacy: N
 
 Phoenix
-tags: elemental
+tags: primordial, outsider
+Diplomacy: N
 
 Piranha, Swarm
-tags: animal, swarm
+tags: animal
+Diplomacy: N
 
 Pirate
-tags: humanoid, thieves
+tags: humanoid
 Diplomacy: Y
+
+Plesiosaurus
+tags: animal
+Diplomacy: N
+
 Priest
-tags: humanoid, civil
+tags: humanoid
 Diplomacy: Y
+
 Primordial Slime
-tags: outsider
+tags: ooze
+Diplomacy: N
 
 Pterodactyl
-tags: animal, dinosaur
+tags: animal
+Diplomacy: N
 
 Purple Worm
-tags: monstrosity, underdark
+tags: monstrosity
+Diplomacy: N
 
 Rakshasa
-tags: fiend
+tags: fiend, outsider
 Diplomacy: Y
+
+Rat
+tags: animal
+Diplomacy: N
+
 Rat, Dire
-tags: animal, horror
+tags: animal
+Diplomacy: N
 
 Rat, Giant
-tags: animal, horror
+tags: animal
+Diplomacy: N
 
 Rat, Swarm
-tags: animal, horror, swarm
+tags: animal
+Diplomacy: N
 
 Reaver
-tags: horror
+tags: humanoid
+Diplomacy: N
 
 Remorhaz
-tags: monstrosity, underdark
+tags: monstrosity
+Diplomacy: N
 
 Rhinoceros
 tags: animal
+Diplomacy: N
 
 Rime Walker
-tags: horror, outsider
+tags: undead
+Diplomacy: N
 
 Roc
 tags: monstrosity
+Diplomacy: N
 
 Roper
-tags: monstrosity, underdark
+tags: monstrosity
+Diplomacy: N
 
 Rot Flower
 tags: plant
+Diplomacy: N
 
 Rust Monster
-tags: monstrosity, underdark
+tags: monstrosity
+Diplomacy: N
 
 Sahuagin
-tags: humanoid, sahuagin
+tags: humanoid
 Diplomacy: Y
+
 Salamander
-tags: elemental
+tags: primordial, outsider
+Diplomacy: N
 
 Scarab, Swarm
-tags: animal, swarm
+tags: animal
+Diplomacy: N
 
 Scarecrow
-tags: construct, horror
+tags: construct
+Diplomacy: N
+
+Scorpion
+tags: animal
+Diplomacy: N
 
 Scorpion, Giant
-tags: animal, horror
+tags: animal
+Diplomacy: N
 
 Shadow
-tags: horror, undead, underdark
+tags: undead
 Diplomacy: Y
+
 Shambling Mound
-tags: horror, plant, underdark
+tags: plant
+Diplomacy: N
 
 Shark
 tags: animal
+Diplomacy: N
+
+Shark, Megalodon
+tags: animal
+Diplomacy: N
 
 Siren
-tags: fey, horror
+tags: fey, outsider
 Diplomacy: Y
+
 Skeleton
-tags: horror, undead, underdark
+tags: undead
+Diplomacy: N
 
 Smilodon
 tags: animal
+Diplomacy: N
 
 Snake, Cobra
-tags: animal, snake
+tags: animal
+Diplomacy: N
 
 Snake, Giant
-tags: animal, snake
+tags: animal
+Diplomacy: N
 
 Snake, Swarm
-tags: animal, horror, snake, swarm
+tags: animal
+Diplomacy: N
 
 Soldier
-tags: humanoid, civil
+tags: humanoid
 Diplomacy: Y
+
 Sphinx
-tags: monstrosity
+tags: celestial, outsider
+Diplomacy: N
+
+Spider
+tags: animal
+Diplomacy: N
 
 Spider, Giant
-tags: animal, horror, underdark
+tags: animal
+Diplomacy: N
 
 Spider, Swarm
-tags: animal, horror, swarm, underdark
+tags: animal
+Diplomacy: N
 
 Stingbat
-tags: horror, underdark
+tags: monstrosity
+Diplomacy: N
 
 Strangler
-tags: horror, underdark
+tags: aberration, outsider
+Diplomacy: N
 
 The Tarrasque
 tags: monstrosity
-
-The Ten-Eyed Oracle
-tags: horror
+Diplomacy: N
 
 Thief
-tags: humanoid, thieves
+tags: humanoid
+Diplomacy: N
 
 Thug
-tags: humanoid, thieves
+tags: humanoid
 Diplomacy: Y
+
 Treant
-tags: plant
+tags: fey, outsider
 Diplomacy: Y
+
 Triceratops
-tags: animal, dinosaur
+tags: animal
+Diplomacy: N
 
 Troll
-tags: giant, underdark
+tags: giant
 Diplomacy: Y
+
 Troll, Frost
-tags: troll
+tags: giant
 Diplomacy: Y
+
 Tyrannosaurus
-tags: animal, dinosaur
+tags: animal
+Diplomacy: N
 
 Unicorn
-tags: celestial
+tags: fey, outsider
+Diplomacy: N
 
 Vampire
-tags: horror, shapechanger, undead
+tags: undead
 Diplomacy: Y
+
 Vampire Spawn
-tags: horror, undead, thieves
+tags: undead
 Diplomacy: Y
+
 Velociraptor
-tags: animal, dinosaur
+tags: animal
+Diplomacy: N
 
 Violet Fungus
-tags: horror, plant, underdark
+tags: plant
+Diplomacy: N
 
 Viperian
-tags: horror
+tags: humanoid
 Diplomacy: Y
+
 Viperian, Ophid
-tags: horror
+tags: humanoid
 Diplomacy: Y
+
 Viperian, Wizard
-tags: horror
+tags: humanoid
 Diplomacy: Y
+
 Void Spawn
-tags: horror, outsider
+tags: aberration, outsider
+Diplomacy: N
 
 Void Spider
-tags: horror, outsider, underdark
+tags: monstrosity
+Diplomacy: N
 
 Vulture
 tags: animal
-
-Wasp, Giant
-tags: animal
+Diplomacy: N
 
 Wererat
-tags: horror, humanoid, lycanthrope, shapechanger, thieves
+tags: lycanthrope
 Diplomacy: Y
+
 Werewolf
-tags: fiend, horror, humanoid, lycanthrope, shapechanger
+tags: lycanthrope
 Diplomacy: Y
+
 Wight
-tags: horror, undead
+tags: undead
 Diplomacy: Y
+
 Will-O'-Wisp
-tags: horror, undead, underdark
+tags: undead
+Diplomacy: N
 
 Wolf
 tags: animal
+Diplomacy: N
 
 Wolf, Dire
-tags: animal, horror, wolf
+tags: animal
+Diplomacy: N
 
 Wolf, Winter
-tags: animal, horror, wolf
+tags: monstrosity
+Diplomacy: N
 
 Worg
 tags: monstrosity
+Diplomacy: N
 
 Wraith
-tags: horror, undead
+tags: undead
 Diplomacy: Y
+
 Wyvern
 tags: dragon
+Diplomacy: N
 
 Zombie
-tags: undead, underdark
+tags: undead
+Diplomacy: N

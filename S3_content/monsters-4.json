@@ -59,6 +59,7 @@
         "**AL**": "N",
         "**LV**": "4",
         "tags": [
+            "monstrosity",
             "horror",
             "underdark"
         ],
@@ -111,7 +112,9 @@
         ],
         "abilities": {},
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Doppelganger",
@@ -128,9 +131,9 @@
         "**AL**": "C",
         "**LV**": "4",
         "tags": [
-            "horror",
-            "monstrosity",
-            "shapechanger"
+            "aberration",
+            "outsider",
+            "horror"
         ],
         "abilities": {
             "**Change Shape**": "In place of attacks, transform into any similarly-sized humanoid.",
@@ -153,7 +156,8 @@
         "**AL**": "N",
         "**LV**": "4",
         "tags": [
-            "fey"
+            "fey",
+            "outsider"
         ],
         "abilities": {
             "**Charm**": "Near, one creature, DC 14 CHA or friendship for 1d8 days.",
@@ -176,7 +180,8 @@
         "**AL**": "C",
         "**LV**": "4",
         "tags": [
-            "ooze",
+            "primordial",
+            "outsider",
             "underdark"
         ],
         "abilities": {
@@ -199,7 +204,7 @@
         "**AL**": "C",
         "**LV**": "4",
         "tags": [
-            "aberration",
+            "undead",
             "horror",
             "underdark"
         ],
@@ -226,6 +231,7 @@
         "**LV**": "4",
         "tags": [
             "aberration",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -249,8 +255,8 @@
         "**AL**": "C",
         "**LV**": "4",
         "tags": [
-            "goblinoid",
-            "humanoid"
+            "humanoid",
+            "goblinoid"
         ],
         "abilities": {
             "**Keen Senses**": "Can't be surprised."
@@ -272,8 +278,8 @@
         "**AL**": "C",
         "**LV**": "4",
         "tags": [
-            "goblinoid",
-            "humanoid"
+            "humanoid",
+            "goblinoid"
         ],
         "abilities": {
             "**Keen Senses**": "Can't be surprised.",
@@ -319,8 +325,8 @@
         "**AL**": "N",
         "**LV**": "4",
         "tags": [
-            "animal",
-            "monstrosity",
+            "aberration",
+            "outsider",
             "underdark"
         ],
         "abilities": {
@@ -328,7 +334,9 @@
             "**Grab**": "Target is immobilized. DC 15 Strength check on turn to break free."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Griffon",
@@ -345,7 +353,6 @@
         "**AL**": "N",
         "**LV**": "4",
         "tags": [
-            "animal",
             "monstrosity"
         ],
         "abilities": {},
@@ -367,6 +374,7 @@
         "**LV**": "4",
         "tags": [
             "fiend",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -390,7 +398,8 @@
         "**AL**": "N",
         "**LV**": "4",
         "tags": [
-            "animal"
+            "fey",
+            "outsider"
         ],
         "abilities": {
             "**Alert**": "Cannot be surprised.",
@@ -454,7 +463,9 @@
             "**Split**": "If cut or chopped, split into two smaller oozes (divide remaining HP between both). Can split up to four times."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Orc, Chieftain",
@@ -540,8 +551,8 @@
         "**AL**": "N",
         "**LV**": "4",
         "tags": [
-            "horror",
-            "plant"
+            "plant",
+            "horror"
         ],
         "abilities": {
             "**Impervious**": "Fire immune. Healed by electricity.",
@@ -564,15 +575,18 @@
         "**AL**": "C",
         "**LV**": "4",
         "tags": [
+            "fey",
+            "outsider",
             "horror",
-            "undead",
             "underdark"
         ],
         "abilities": {
             "**Song**": "Enemies who can hear within double near DC 15 CHA or paralyzed 1d4 rounds. Immune for 1 day if passed check."
         },
         "diplomacy": "Y",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Snake, Swarm",
@@ -614,7 +628,8 @@
         "**AL**": "L",
         "**LV**": "4",
         "tags": [
-            "celestial"
+            "fey",
+            "outsider"
         ],
         "abilities": {
             "**Healing Horn**": "A touch heals 2d6 HP or ends one curse or disease."
@@ -636,11 +651,8 @@
         "**AL**": "C",
         "**LV**": "4",
         "tags": [
-            "fiend",
-            "horror",
-            "humanoid",
             "lycanthrope",
-            "shapechanger"
+            "horror"
         ],
         "abilities": {
             "**Impervious**": "Only damaged by silver or magic sources.",

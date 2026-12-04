@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { wakeCreature } from './conditions.js';
 import { abilityScoreModifier, setCharacterHp } from './characters.js';
 import { rollCheck } from './interactions.js';
@@ -78,6 +79,7 @@ export function applyBurningHands(state, caster, { center = caster, diceCount = 
 }
 
 export function castBurningHands(state, caster, options = {}) {
+  assertWizardSpellcasting(caster);
   if (caster.pendingSpell) throw new Error('Finish the pending spell first.');
   if ((caster.failedSpellKeys || []).includes('burning hands')) throw new Error('Burning Hands is unavailable until recovery.');
   const modifier = abilityScoreModifier(caster.stats?.INT) + castingBonus(caster, 'wizard');

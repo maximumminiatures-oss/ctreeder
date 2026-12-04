@@ -1,8 +1,10 @@
+import {syncAfflictionIntelligence} from './spell-conditions.js';
 import { hasLineOfSightFrom } from './visibility.js';
 import { sameRoute } from './underpasses.js';
 import { wakeCreature } from './conditions.js';
 
 const labels = {
+  poisonControl:'Poisoned Allegiance',unconscious:'Unconscious',poisonWeb:'Poison Web',
   poison: 'Poison', toxin: 'Toxin', stupefied: 'Stupefied', dazed: 'Dazed', blind: 'Blindness',
   paralyzed: 'Paralysis', sleeping: 'Sleep', disease: 'Disease', lycanthropy: 'Lycanthropy',
   petrified: 'Petrification', charm: 'Charm', soulbind: 'Soulbind', mindControl: 'Mind Control',
@@ -22,12 +24,14 @@ export function restorableConditions(target) {
       key: 'wizard:' + effect.type, label: effect.type === 'petrification' ? 'Petrification' : 'Arcano-Mutagenesis'
     });
   }
+  if(Number(target?.dyingRounds)>0&&!target.dead&&!target.slain)conditions.push({key:'dying',label:'Death Timer'});
   return conditions;
 }
 
 export function removeAffliction(state, target, key, { observed = true } = {}) {
   if (!restorableConditions(target).some(entry => entry.key === key)) throw new Error('That affliction has already ended.');
   const condition = target.conditions?.[key];
+  if(key==='dying'){target.dyingRounds=0;target.conditions||={};target.conditions.stable=true;if(target.raw){target.raw.dyingRounds=0;target.raw.conditions=structuredClone(target.conditions);}}
   if (key === 'sleeping') wakeCreature(target, state);
   if (key === 'bugBrain' && condition?.previousInt != null && target.stats) target.stats.INT = condition.previousInt;
   if (key === 'lycanthropy') {
@@ -53,6 +57,7 @@ export function removeAffliction(state, target, key, { observed = true } = {}) {
     target.wizardEffects = target.wizardEffects.filter(entry => entry !== effect);
   }
   if (target.conditions) delete target.conditions[key];
+  syncAfflictionIntelligence(target);
   if (['charm', 'curse', 'lycanthropy'].includes(key)) delete target[key];
   if (observed && condition?.sourceId) {
     for (const observer of state.entities || []) {
@@ -74,7 +79,7 @@ export function markAfflictedTurn(actor) {
   for (const effect of Object.values(actor.conditions || {})) if (effect?.waitForFirstTurn) delete effect.waitForFirstTurn;
 }
 
-export const CONTROL_EFFECTS = ['possess', 'mindControl', 'enslave', 'soulbind', 'charm'];
+export const CONTROL_EFFECTS = ['possess', 'mindControl', 'enslave', 'soulbind', 'charm', 'poisonControl'];
 export const monsterControl = creature => CONTROL_EFFECTS.map(key => creature?.conditions?.[key]).find(effect => effect?.sourceId && !effect.regardsAsFriend);
-export const blockedByAffliction = creature => ['frozen', 'hypnotize', 'beguile', 'vomiting', 'stupefied', 'toxin', 'poison']
+export const blockedByAffliction = creature => ['frozen', 'vomiting', 'unconscious', 'stable']
   .some(key => Boolean(creature?.conditions?.[key]));

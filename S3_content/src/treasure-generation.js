@@ -3,7 +3,7 @@ import { SeededRng } from './rng.js';
 import { ensureMonsterGear } from './companions.js';
 import { monsterScore } from './encounters.js';
 import { getUsedGearSlots } from './characters.js';
-import { createTreasureDetails, createTableTreasureDetails, printedEquipmentUnitValue, applyPrintedEquipmentValue, setTreasurePileValue } from './treasure.js';
+import { createTreasureDetails, createTableTreasureDetails, createCoinTreasureForValue, printedEquipmentUnitValue, applyPrintedEquipmentValue } from './treasure.js';
 import { seedLeprechaunGold, isLeprechaun } from './leprechaun.js';
 import { coffinGear, isVampire } from './supernatural-traits.js';
 import { routeOf } from './underpasses.js';
@@ -84,7 +84,7 @@ function treasureGear(loot) {
   if (loot.gearItem) return structuredClone(loot.gearItem);
   return { name: loot.name, type: 'sundry', treasureItem: true, treasureKind: loot.kind,
     quantity: 1, totalUnits: 1, slots: loot.slots ?? 1, bonusSlots: loot.bonusSlots ?? 0,
-    value: loot.value, description: loot.description || '',
+    value: loot.value, description: loot.description || '', ...(loot.valuation?{valuation:structuredClone(loot.valuation)}:{}),
     ...(loot.coinBreakdown ? { coinBreakdown: structuredClone(loot.coinBreakdown) } : { generationMutable: true }) };
 }
 function priceInventory(item) {
@@ -140,27 +140,41 @@ function hideTreasure(entity, rng) {
   entity.visible = false; entity.revealed = false;
   entity.searchDc = Number(entity.searchDc) > 0 ? entity.searchDc : rng.nextInt(8, 14);
 }
-function assignValue(entry, copper) {
-  if (entry.entity) { setTreasurePileValue(entry.entity, copper / 100); entry.copper = entry.entity.coinBreakdown ? coinCopper(entry.entity.coinBreakdown) : cp(entry.entity.value); }
-  else { entry.item.value = copper / 100 / units(entry.item); entry.copper = inventoryWealthCopper(entry.item); }
-}
-function distribute(entries, copper) {
-  if (!entries.length) return copper === 0;
-  // Leave a non-coin table result last to absorb cents without changing any pouch's denomination.
-  entries.sort((a, b) => Number(!a.entity?.coinBreakdown) - Number(!b.entity?.coinBreakdown));
-  const weight = entries.reduce((n, e) => n + Math.max(1, e.copper), 0);
-  let remaining = copper, remainingWeight = weight;
-  for (let i = 0; i < entries.length; i++) {
-    const e = entries[i], w = Math.max(1, e.copper);
-    let amount = i === entries.length - 1 ? remaining : Math.floor(remaining * w / remainingWeight);
-    if (e.entity?.coinBreakdown) {
-      const denomination = e.entity.coinBreakdown.gold ? 100 : e.entity.coinBreakdown.silver ? 10 : 1;
-      amount = Math.max(denomination, Math.floor(amount / denomination) * denomination);
+// Replace only fresh, variable table draws that cannot fit. Fixed gear/magic and existing coins retain their prices/quantities.
+function fitGeneratedTableEntries(state,entries,budget,rng){
+  let remaining=budget;
+  const coins=entries.filter(e=>e.entity?.coinBreakdown||e.item?.coinBreakdown);
+  remaining-=coins.reduce((n,e)=>n+e.copper,0);
+  if(remaining<0)throw new FloorWealthAllocationError('Initial physical coin quantities exceed the floor budget.');
+  const tables=entries.filter(e=>!coins.includes(e));
+  for(let i=0;i<tables.length;i++){
+    const e=tables[i],allowance=Math.floor(remaining/(tables.length-i));
+    if(e.copper>allowance){
+      const loot=createTableTreasureDetails(state,rng,{maxValueGp:allowance/100,maxSlots:e.monster?Number(e.item.slots??1):Infinity});
+      if(!loot)throw new FloorWealthAllocationError('No affordable table treasure fits the remaining allocation.');
+      if(e.entity){
+        for(const field of ['gearItem','coinBreakdown','valuation'])delete e.entity[field];
+        Object.assign(e.entity,loot,{subtype:loot.kind,searchDc:e.entity.searchDc});
+      }else {
+        const replacement=treasureGear(loot);
+        for(const field of Object.keys(e.item))delete e.item[field];
+        Object.assign(e.item,replacement);
+      }
+      e.copper=cp(loot.value);
     }
-    if (amount < 1 || amount > remaining) return false;
-    assignValue(e, amount); remaining -= e.copper; remainingWeight -= w;
+    remaining-=e.copper;
   }
-  return remaining === 0;
+  return remaining;
+}
+function fillBucket(state,rng,copper,point,{easy=false,boss=false}={}){
+  const visibility=easy?{visible:true,revealed:true,searchDc:0,generationSecretGate:false,groundTreasure:true}:boss?{bossTreasure:true}:{};
+  let remaining=copper;
+  for(let i=0;i<8&&remaining>=100;i++){
+    const loot=createTableTreasureDetails(state,rng,{maxValueGp:remaining/100});
+    if(!loot)break;
+    groundEntity(state,loot,point,visibility);remaining-=cp(loot.value);
+  }
+  if(remaining>0)groundEntity(state,createCoinTreasureForValue(state,rng,remaining/100),point,visibility);
 }
 
 export class FloorWealthAllocationError extends Error {}
@@ -184,26 +198,29 @@ export function finalizeStartingWealth(state, rng, { targetGp, secretGated = () 
   if (easyBudget < 1) throw new FloorWealthAllocationError('Fixed unchallenged wealth exceeds this floor allocation.');
   const points = treasures(state).filter(e => !secretGated(e));
   const point = easyPoint || points.find(e => !trapped(state, e)) || state.player;
-  const easy = groundEntity(state, createTableTreasureDetails(state, rng), point,
-    { visible: true, revealed: true, searchDc: 0, generationSecretGate: false, groundTreasure: true });
   const hardBudget = target - fixedTotal - easyBudget;
-  let hard = entries.filter(e => e.mutable);
-  if (hardBudget < hard.length) throw new FloorWealthAllocationError('Insufficient variable treasure budget.');
-  // All-fixed floors and all-coin variable floors still need a table result for exact cent accounting.
-  if (!hard.some(e => !e.entity?.coinBreakdown)) {
-    const location = treasures(state).find(e => e.id !== easy.id) || state.player;
-    groundEntity(state, createTableTreasureDetails(state, rng), location);
-    hard = entryList(state).filter(e => e.mutable && e.entity !== easy);
+  const hard=entries.filter(e=>e.mutable);
+  let remaining=fitGeneratedTableEntries(state,hard,hardBudget,rng);
+  fillBucket(state,rng,easyBudget,point,{easy:true});
+  const hardPoints=treasures(state).filter(e=>e.visible===false&&e.searchDc>0);
+  const bossRooms=new Set(state.generation?.bossRooms||(state.rooms||[]).filter(room=>room.bossRoom).map(room=>room.id));
+  const isBoss=entry=>Boolean(entry.entity?.bossTreasure||entry.monster?.boss||bossRooms.has((entry.entity||entry.monster)?.roomId));
+  const bossPoint=hardPoints.find(entity=>isBoss({entity}));
+  if(bossPoint&&Number.isFinite(state.generation?.bossTreasureShare)){
+    const present=entryList(state).filter(isBoss).reduce((n,entry)=>n+entry.copper,0);
+    const addition=Math.min(remaining,Math.max(0,Math.round(target*state.generation.bossTreasureShare)-present));
+    fillBucket(state,rng,addition,bossPoint,{boss:true});remaining-=addition;
   }
-  const easyEntry = entryList(state).find(e => e.entity === easy);
-  assignValue(easyEntry, easyBudget);
-  if (!distribute(hard, hardBudget)) throw new FloorWealthAllocationError('Unable to assign exact physical treasure values.');
+  const scattered=hardPoints.filter(entity=>!isBoss({entity}));
+  const hardLocations=scattered.length?scattered:hardPoints;
+  const location=hardLocations.length?hardLocations[rng.nextInt(0,hardLocations.length-1)]:state.player;
+  fillBucket(state,rng,remaining,location);
   const audit = auditStartingWealth(state);
   if (cp(audit.totalGp) !== target || audit.eligibleShare < .8 || Math.abs(audit.challengedShare - .9) > .00001)
     throw new FloorWealthAllocationError(`Starting wealth audit failed: ${JSON.stringify({targetGp:target/100,...audit})}`);
   state.generation.treasureTargetGp = target / 100;
   state.generation.treasureActualGp = audit.totalGp;
-  state.generation.startingWealth = { version: 1, valuation: 'highest-possible-sale-value', minimumGp: minimum / 100, expectedGp: level * 4400,
+  state.generation.startingWealth = { version: 2, valuation: 'highest-possible-sale-value', minimumGp: minimum / 100, expectedGp: level * 4400,
     maximumGp: maximum / 100, targetGp: target / 100, ...audit };
   return state.generation.startingWealth;
 }

@@ -4,7 +4,9 @@ import { rollCheck } from './interactions.js';
 import { recoverWizardSpells } from './wizard-mishaps.js';
 import { learnQueuedScrolls } from './magic-items.js';
 import { isFloatingDisc } from './floating-disc.js';
+import {advanceTorchTime,TORCH_DURATION_MS} from './timers.js';
 import { planRestScene } from './rest-scene.js';
+import {createCampCooking} from './camp-cooking.js';
 
 export const REST_HOUR_MS = 1000;
 const isRestParticipant = character => !isFloatingDisc(character) && character.illusion?.kind !== 'creature' && !character.dead && !character.slain;
@@ -58,7 +60,7 @@ function units(item) {
   return Math.max(0, Math.floor(Number(item.totalUnits ?? item.quantity ?? 1) || 0));
 }
 function count(character, pattern) {
-  return (character.gear || []).reduce((total, item) => total + (pattern.test(item.name || '') ? units(item) : 0), 0);
+  return (character.gear || []).reduce((total, item) => total + (!/^ruined torch$/i.test(item.name||'')&&pattern.test(item.name || '') ? units(item) : 0), 0);
 }
 function supplyHolders(state, party) {
   return [...party, ...state.characters.filter(character => isFloatingDisc(character) && character.roomId === party[0]?.roomId)];
@@ -78,7 +80,7 @@ export function restSupplyStatus(state) {
 function consume(character, pattern, amount) {
   let left = amount;
   for (const item of character.gear || []) {
-    if (!pattern.test(item.name || '')) continue;
+    if (/^ruined torch$/i.test(item.name||'') || !pattern.test(item.name || '')) continue;
     const taken = Math.min(left, units(item));
     const remaining = units(item) - taken;
     item.quantity = remaining;
@@ -125,6 +127,7 @@ export function beginPartyRest(state, { memberId = 'solo', requiredMemberIds = [
     x: party[0].x, y: party[0].y, watchOrderIds: orderedIds,
     interrupted: suppliesPaid && previousRest.interrupted === true };
   if (suppliesPaid && previousRest.scene) state.rest.scene = previousRest.scene;
+  if (suppliesPaid && previousRest.cooking) state.rest.cooking = previousRest.cooking;
   const alarm = [state.preparedAlarm, previousRest?.phase === 'interrupted' ? previousRest.alarm : null]
     .filter(entry => entry?.roomId === party[0].roomId)
     .sort((a, b) => b.encounterDivisor - a.encounterDivisor)[0];
@@ -158,6 +161,7 @@ export function acceptPartyRest(state, memberId, now = Date.now()) {
     consume(character, /\btorch(?:es)?\b/i, taken);
     torches -= taken;
   }
+  if(!rest.suppliesPaid)rest.cooking=createCampCooking(party,{now});
   rest.phase = 'sleeping';
   for (const character of state.characters.filter(member => member.illusion?.kind !== 'creature' && rest.participantIds.includes(member.id))) {
     character.stealthed = false;
@@ -205,6 +209,7 @@ export function advancePartyRest(state, { now = Date.now(), encounter = () => fa
   if (rest?.phase !== 'sleeping' || now < rest.nextHourAt) return null;
   while (rest.hours < 8 && now >= rest.nextHourAt) {
     rest.hours += 1;
+    advanceTorchTime(state,TORCH_DURATION_MS);
     for (const character of state.characters.filter(character => character.illusion?.kind !== 'creature' && rest.participantIds.includes(character.id))) {
       character.restHours = Math.min(8, (Number(character.restHours) || 0) + 1);
     }

@@ -1,3 +1,4 @@
+import {enemyPoisonedPartyMember} from './poison-allegiance.js';
 import {reuseExactLightPolygon} from './light-polygon-cache.js';
 import { DOOR_STATES, TILE_SIZE_PX, TILE_TYPES } from "./constants.js";
 import { doorLightSegments, isClosedSecretDoor, doorBoundaryCenter } from './door-geometry.js';
@@ -17,6 +18,9 @@ const RADIUS_RAY_COUNT = 96;
 const PILLAR_SHADOW_SIZE_PX = TILE_SIZE_PX / 3;
 const PILLAR_SHADOW_INSET_PX = (TILE_SIZE_PX - PILLAR_SHADOW_SIZE_PX) / 2;
 const polygonBounds = new WeakMap();
+const polygonComputationInputs = new WeakMap();
+// Immutable mathematical inputs, independent of browser trig implementations.
+export const lightPolygonComputationInputs = polygon => polygonComputationInputs.get(polygon);
 const organicSegmentCache = new WeakMap();
 const reviewedSegmentCache = new WeakMap();
 const lightPolygonPasses = new WeakMap();
@@ -167,7 +171,7 @@ export function collectLightSources(state, { physical = false, logical = false }
   const sources = [];
   const seen = new Set();
   const viewerIds = state.viewerCharacterIds instanceof Set ? state.viewerCharacterIds : null;
-  const observers = (state.characters || []).filter(character => (!viewerIds || viewerIds.has(character.id)) && !character.dead && !character.slain && !character.conditions?.blind && !isSleeping(character, state));
+  const observers = (state.characters || []).filter(character => !enemyPoisonedPartyMember(state,character) && (!viewerIds || viewerIds.has(character.id)) && !character.dead && !character.slain && !character.conditions?.blind && !isSleeping(character, state));
   if (!physical && (state.characters || []).length && !observers.length) return [];
   const viewers = observers.length ? observers :
     !(state.characters || []).length && state.player ? [state.player] : [];
@@ -178,7 +182,7 @@ export function collectLightSources(state, { physical = false, logical = false }
         y: Number(logical ? character.y : character.visualY ?? character.y),
         radius: Number(character.lightRadius), routeId: logical ? routeOf(state, character) : character.visualRouteId ?? routeOf(state, character)
       };
-      if (!physical && viewerIds && !viewerIds.has(character.id) && !lightReachesViewer(state, source, viewers, logical)) {
+      if (!physical && (enemyPoisonedPartyMember(state,character) || viewerIds && !viewerIds.has(character.id)) && !lightReachesViewer(state, source, viewers, logical)) {
         continue;
       }
       addLightSource(
@@ -218,7 +222,7 @@ export function collectLightSources(state, { physical = false, logical = false }
       const holder = holders.get(spellSource.sourceId);
       const source = { ...spellSource, x: Number(logical ? holder?.x ?? spellSource.x : holder?.visualX ?? spellSource.x), y: Number(logical ? holder?.y ?? spellSource.y : holder?.visualY ?? spellSource.y),
         routeId: logical ? holder ? routeOf(state,holder) : spellSource.routeId : holder?.visualRouteId ?? spellSource.routeId };
-      const owned = (state.characters || []).includes(holder) && (!viewerIds || viewerIds.has(holder.id));
+      const owned = (state.characters || []).includes(holder) && !enemyPoisonedPartyMember(state,holder) && (!viewerIds || viewerIds.has(holder.id));
       if (!physical && !owned && !lightReachesViewer(state, source, viewers, logical)) continue;
       if (sources.some(existing => existing.routeId === source.routeId && existing.x === source.x && existing.y === source.y && existing.radius >= source.radius)) continue;
       addLightSource(sources, seen, source.x, source.y, source.radius, source.routeId);
@@ -537,6 +541,7 @@ export function computeLightPolygon(state, source, options = {}) {
   const segments = collectBlockingSegments(state, source, sourcePoint, radiusPx, options);
   const calculate=()=>computeLightPolygonFromSegments(sourcePoint,radiusPx,segments);
   const polygon=options.cache===false?calculate():reuseExactLightPolygon(state,sourcePoint,radiusPx,segments,calculate);
+  if (!polygonComputationInputs.has(polygon)) polygonComputationInputs.set(polygon, { origin: sourcePoint, radius: radiusPx, segments });
   if(options.cache!==false)cache?.set(key, polygon);
   return polygon;
 }

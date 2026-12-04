@@ -1,3 +1,4 @@
+import {tableTreasureValue} from './treasure-valuation.js';
 import {STARTING_ROOM_SHOP_ITEMS} from './shop-catalog.js';
 const DEFAULT_RULES_DATA = Object.freeze({
   gear: [
@@ -9,7 +10,7 @@ const DEFAULT_RULES_DATA = Object.freeze({
     { name: "flask", costGp: 0.3, slots: 1 },
     { name: "bottle", costGp: 0.3, slots: 1 },
     { name: "flint and steel", costGp: 0.5, slots: 1 },
-    { name: "gem", costGp: 14, slots: 1 },
+    { name: "gem", costGp: 14, slots: 0 },
     { name: "grappling hook", costGp: 1, slots: 1 },
     { name: "iron spikes", costGp: 1, quantityDie: "1d10", stackSize: 10, slots: 1 },
     { name: "lantern", costGp: 5, slots: 1, lightSource: "lantern", lit: false },
@@ -209,12 +210,11 @@ function roundTreasureValue(valueGp) {
   return Math.max(0.01, Math.round(value * 100) / 100);
 }
 
+// A price quote decomposes value; it never exchanges anyone's physical coins.
 function formatCoinLabelFromValue(valueGp) {
-  const gp = Math.max(0, Number(valueGp) || 0);
-  if (gp >= 1) return `${Math.round(gp)} gp`;
-  const sp = Math.round(gp * 10);
-  if (sp >= 1) return `${sp} sp`;
-  return `${Math.max(1, Math.round(gp * 100))} cp`;
+  const total=Math.max(0,Math.round((Number(valueGp)||0)*100));
+  const gp=Math.floor(total/100),sp=Math.floor((total%100)/10),cp=total%10;
+  return [[gp,'gp'],[sp,'sp'],[cp,'cp']].filter(([amount])=>amount>0).map(([amount,unit])=>`${amount} ${unit}`).join(' ')||'0 gp';
 }
 
 function normalizeTreasureKey(value) {
@@ -224,25 +224,16 @@ function normalizeTreasureKey(value) {
     .trim();
 }
 
-function getLinearRank(index, count) {
-  if (count <= 1) {
-    return 0.5;
-  }
-  return Math.max(0, Math.min(1, index / (count - 1)));
-}
-
 function getTypedTreasureValue(category, adjective, adjectiveIndex, noun, nounIndex) {
   const overrideKey = `${normalizeTreasureKey(adjective)}|${normalizeTreasureKey(noun)}`;
-  if (Object.prototype.hasOwnProperty.call(category.valueOverrides || {}, overrideKey)) {
-    return roundTreasureValue(category.valueOverrides[overrideKey]);
-  }
-  const range = Array.isArray(category.valueRangeGp) ? category.valueRangeGp : [category.baseValueGp || 1, (category.baseValueGp || 1) * 100];
-  const min = Math.max(0.01, Number(range[0]) || 0.01);
-  const max = Math.max(min, Number(range[1]) || min);
-  const nounRank = getLinearRank(nounIndex, category.nouns.length);
-  const adjectiveRank = adjectiveIndex >= 0 ? getLinearRank(adjectiveIndex, category.adjectives.length) : nounRank;
-  const quality = Math.max(0, Math.min(1, (nounRank * 0.45) + (adjectiveRank * 0.55)));
-  return roundTreasureValue(min + ((max - min) * quality));
+  if (Object.prototype.hasOwnProperty.call(category.valueOverrides || {}, overrideKey)) return roundTreasureValue(category.valueOverrides[overrideKey]);
+  return tableTreasureValue(category.key,adjective,noun);
+}
+
+export function recordedTreasureValue(valuation){
+  const category=TREASURE_TYPES.find(type=>type.key===valuation?.category);
+  if(!category||!category.nouns?.includes(valuation.noun)||!category.adjectives?.includes(valuation.adjective))return null;
+  return getTypedTreasureValue(category,valuation.adjective,0,valuation.noun,0)*Math.max(1,Number(valuation.quantity)||1);
 }
 
 function getCoinDenominationWeights(level) {
@@ -310,13 +301,6 @@ export function setTreasurePileValue(entity,valueGp){
 export function rebalancePrintedTreasure(state,targetGp){
   const treasures=(state.entities||[]).filter(e=>e.type==='treasure'&&!e.collected);
   const fixed=new Set(treasures.filter(e=>e.gearItem?.magic||applyPrintedEquipmentValue(e)));
-  const reserved=treasures.filter(e=>fixed.has(e)).reduce((n,e)=>n+Number(e.value||0),0);
-  const mutable=treasures.filter(e=>!fixed.has(e)),available=Math.max(0,targetGp-reserved);
-  const previous=mutable.reduce((n,e)=>n+Number(e.value||0),0);let assigned=0;
-  for(const [i,e] of mutable.entries()){
-    const next=i===mutable.length-1?available-assigned:available*(previous?Number(e.value||0)/previous:1/mutable.length);
-    setTreasurePileValue(e,Math.max(.01,next));assigned+=e.value;
-  }
   state.generation ||= {};state.generation.treasureTargetGp=targetGp;
   state.generation.treasureActualGp=treasures.reduce((n,e)=>n+Number(e.value||0),0);
   return Math.max(0,targetGp-state.generation.treasureActualGp);
@@ -386,6 +370,7 @@ function buildTypedTreasure(state, rng, category) {
   const value = getTypedTreasureValue(category, adjective, adjectiveIndex, noun, nounIndex);
   return {
     kind: category.key,
+    valuation: {version:2,category:category.key,adjective,noun,quantity:1},
     name: buildName(rng, category, adjective, noun),
     value,
     slots: getTypedTreasureSlots(category.key),
@@ -437,9 +422,31 @@ export function treasureArmorBases(rules) {
   });
 }
 
-export function createTableTreasureDetails(state, rng) {
-  const category = weightedPick(rng, TREASURE_TYPES.filter(entry => !entry.equipmentTable), entry => entry.weight);
-  return buildTypedTreasure(state, rng, category);
+export function createTableTreasureDetails(state, rng, {maxValueGp=Infinity,maxSlots=Infinity}={}) {
+  const categories=TREASURE_TYPES.filter(entry=>!entry.equipmentTable&&getTypedTreasureSlots(entry.key)<=maxSlots);
+  for(let attempt=0;attempt<128;attempt++){
+    const category=weightedPick(rng,categories,entry=>entry.weight),loot=buildTypedTreasure(state,rng,category);
+    if(loot.value<=maxValueGp)return loot;
+  }
+  // Bounded fallback selects from real affordable table entries, never a fictitious rescaled price.
+  const choices=[];
+  for(const category of categories)for(const noun of category.nouns)for(const adjective of category.adjectives||['']){
+    const value=getTypedTreasureValue(category,adjective,0,noun,0);
+    if(value<=maxValueGp)choices.push({kind:category.key,name:buildName(rng,category,adjective,noun),value,
+      slots:getTypedTreasureSlots(category.key),bonusSlots:0,priceless:false,description:'',searchDc:null,
+      valuation:{version:2,category:category.key,adjective,noun,quantity:1}});
+  }
+  return choices.length?weightedPick(rng,choices,()=>1):null;
+}
+
+export function createCoinTreasureForValue(state,rng,valueGp){
+  const copper=Math.max(1,Math.round(valueGp*100)),key=pickCoinDenomination(clampLevel(state?.level),rng);
+  const gold=key==='gold'?Math.floor(copper/100):0;
+  const remainder=copper-gold*100,silver=key!=='copper'?Math.floor(remainder/10):0;
+  const coins={gold,silver,copper:remainder-silver*10},count=Object.values(coins).reduce((a,b)=>a+b,0);
+  return {kind:'coin-cache',name:gold?'g.p. pouch':silver?'s.p. pouch':'c.p. pouch',value:copper/100,
+    slots:Math.max(0,Math.ceil((count-100)/100)),bonusSlots:0,priceless:false,searchDc:null,
+    description:`Coins: ${gold} gp, ${silver} sp, ${coins.copper} cp.`,coinBreakdown:coins};
 }
 
 export function createTreasureDetails(state, rng) {
@@ -478,5 +485,5 @@ export function unweightedTreasureNames(state) {
 }
 
 export function formatTreasureValue(valueGp) {
-  return formatCoinLabelFromValue(roundTreasureValue(valueGp));
+  return formatCoinLabelFromValue(valueGp);
 }

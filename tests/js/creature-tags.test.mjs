@@ -6,15 +6,15 @@ import {
 } from '../../S3_content/src/creature-tags.js';
 import { buildMonsterCompanion } from '../../S3_content/src/companions.js';
 
-test('approved broad families are the entire selector; humanoids and species are not choices', () => {
+test('approved primary families and derived Outsider grouping are selectable; species are not categories', () => {
   assert.deepEqual(CREATURE_TAGS.map(([key]) => key), [
     'fiend', 'fey', 'undead', 'primordial', 'celestial', 'aberration', 'animal', 'construct',
-    'dragon', 'giant', 'monstrosity', 'ooze', 'plant', 'shapechanger'
+    'dragon', 'giant', 'monstrosity', 'ooze', 'plant', 'lycanthrope', 'humanoid', 'outsider'
   ]);
   assert.ok(Object.isFrozen(CREATURE_TAGS));
   assert.ok(CREATURE_TAGS.every(Object.isFrozen));
-  for (const rejected of ['humanoid', 'human', 'elf', 'goblinoid', 'orc', 'dwarf', 'snake', 'wolf',
-    'horror', 'outsider', 'underdark', 'swarm', 'demon lord', 'fire elemental', null, {}, 12]) {
+  for (const rejected of ['shapechanger', 'human', 'elf', 'goblinoid', 'orc', 'dwarf', 'snake', 'wolf',
+    'horror', 'underdark', 'swarm', 'demon lord', 'fire elemental', null, {}, 12]) {
     assert.equal(canonicalCreatureTag(rejected), null, String(rejected));
   }
 });
@@ -26,18 +26,18 @@ test('singular/plural raw tags and approved subtypes canonicalize without fuzzy 
     ['Celestials', 'celestial'], ['angel', 'celestial'], ['angels', 'celestial'],
     ['Aberrations', 'aberration'], ['Animals', 'animal'], ['beast', 'animal'],
     ['Constructs', 'construct'], ['golems', 'construct'], ['Dragons', 'dragon'], ['Giants', 'giant'],
-    ['Monstrosities', 'monstrosity'], ['Oozes', 'ooze'], ['Plants', 'plant'], ['Shapechangers', 'shapechanger']
+    ['Monstrosities', 'monstrosity'], ['Oozes', 'ooze'], ['Plants', 'plant'], ['Lycanthropes','lycanthrope'],['Humanoids','humanoid'],['Outsiders','outsider']
   ]) assert.equal(canonicalCreatureTag(raw), expected, raw);
   assert.deepEqual(canonicalCreatureTags('devil, fiend; undead|angel'), ['fiend', 'undead', 'celestial']);
   assert.deepEqual(canonicalCreatureTags(['golem', 'construct', 'elf', 'elemental']), ['primordial', 'construct']);
   assert.deepEqual(canonicalCreatureTags(undefined), []);
 });
 
-test('actual/raw/companion tags combine read-only; player ancestry never supplies a tag', () => {
+test('approved primary categories override stale tags read-only; ordinary character ancestry identifies humanoids', () => {
   const actor = { name: 'Human', ancestry: 'Elf', tags: ['devil', 'humanoid'], raw: { tags: ['undead'] },
     companion: { source: { name: 'Angel', tags: ['golem'], raw: { tags: ['elemental'] } } } };
   const before = structuredClone(actor);
-  assert.deepEqual(creatureTags(actor), ['fiend', 'undead', 'primordial', 'construct']);
+  assert.deepEqual(creatureTags(actor), ['fiend', 'undead', 'primordial', 'construct', 'humanoid']);
   assert.equal(hasCreatureTag(actor, 'golems'), true);
   assert.equal(hasCreatureTag(actor, 'elf'), false);
   assert.equal(creatureMatchesTags(actor, ['fey', 'construct']), true);
@@ -45,7 +45,7 @@ test('actual/raw/companion tags combine read-only; player ancestry never supplie
   assert.deepEqual(actor, before);
   for (const ancestry of ['Human', 'Undead', 'Dragon', 'Golem', 'Fiend']) {
     assert.deepEqual(creatureTags({ name: 'Skeleton', ancestry, className: 'Monster',
-      abilities: { Possess: 'An undead demon takes control.' } }), []);
+      abilities: { Possess: 'An undead demon takes control.' } }), ancestry==='Human'?['humanoid']:[]);
   }
   assert.deepEqual(creatureTags({ raw: { companion: { source: { tags: ['undead'] } } } }), ['undead']);
   assert.deepEqual(creatureTags(null), []);
@@ -61,7 +61,7 @@ test('recruited or summoned undead companions retain actual source tags independ
   assert.equal(hasCreatureTag(JSON.parse(JSON.stringify(companion)), 'undead'), true);
   companion.companion.source.tags = ['animal'];
   companion.ancestry = 'Undead';
-  assert.deepEqual(creatureTags(companion), ['animal']);
+  assert.deepEqual(creatureTags(companion), ['undead']);
 });
 
 test('all ten existing catalogs are read canonically without rewriting any records', () => {

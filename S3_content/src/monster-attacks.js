@@ -1,3 +1,5 @@
+import {monsterDamageProfile} from './monster-damage.js';
+
 export function parseMonsterAttack(segment) {
   const value = String(segment || '').trim();
   const match = value.match(/^(\d+\s+)?(.+?)\s*(\([^)]+\)\s*)?([+\-]\d+)\b(.*)$/);
@@ -22,8 +24,7 @@ export function monsterAttackSequence(attacks, selected) {
 
 /** Damage comes from an attack, never an elemental creature name alone. */
 export function monsterAttackDamageSource(monster,attack){
-  const explicit=attack.damageType||attack.damageTypes;
-  if(explicit)return {damageTypes:explicit};
-  if(/^(?:fire elemental|elemental,? fire)$/i.test(monster.waterBaseName||monster.name||'')&&/^touch$/i.test(attack.name||''))return {damageType:'fire'};
-  return {damageSource:[attack.name,attack.detail,attack.text,attack.segment].filter(Boolean).join(' ')};
+  const profile=monsterDamageProfile(monster,attack);
+  // A mixed hit must use resolveMonsterDamage, never type its whole total.
+  return {damageType:profile.bonusDice?[]:profile.damageType||[]};
 }

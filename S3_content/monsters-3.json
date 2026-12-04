@@ -14,7 +14,8 @@
         "**AL**": "L",
         "**LV**": "3",
         "tags": [
-            "angel"
+            "celestial",
+            "outsider"
         ],
         "abilities": {
             "**Bless**": "3/day, touch one target to give it a luck token."
@@ -57,7 +58,8 @@
         "**AL**": "L",
         "**LV**": "3",
         "tags": [
-            "elemental"
+            "primordial",
+            "outsider"
         ],
         "abilities": {
             "**Impervious**": "Fire immune."
@@ -101,7 +103,7 @@
         "**AL**": "C",
         "**LV**": "3",
         "tags": [
-            "monstrosity",
+            "humanoid",
             "underdark"
         ],
         "abilities": {
@@ -124,7 +126,7 @@
         "**AL**": "N",
         "**LV**": "3",
         "tags": [
-            "animal",
+            "humanoid",
             "horror",
             "underdark"
         ],
@@ -146,8 +148,8 @@
         "**AL**": "N",
         "**LV**": "3",
         "tags": [
-            "horror",
-            "monstrosity"
+            "monstrosity",
+            "horror"
         ],
         "abilities": {
             "**Petrify**": "DC 12 CON or petrified."
@@ -169,7 +171,8 @@
         "**AL**": "C",
         "**LV**": "3",
         "tags": [
-            "devil"
+            "fiend",
+            "outsider"
         ],
         "abilities": {
             "**Barb**": "Each spine sticks, dealing 1d4 damage each round. DC 12 STR check on turn to remove."
@@ -191,8 +194,9 @@
         "**AL**": "C",
         "**LV**": "3",
         "tags": [
-            "horror",
-            "monstrosity"
+            "fey",
+            "outsider",
+            "horror"
         ],
         "abilities": {
             "**Poison Web**": "One target stuck in place and 1d4 damage/round. DC 12 DEX on turn to escape."
@@ -214,7 +218,7 @@
         "**AL**": "N",
         "**LV**": "3",
         "tags": [
-            "golem"
+            "humanoid"
         ],
         "abilities": {},
         "diplomacy": "Y"
@@ -256,8 +260,8 @@
         "**AL**": "C",
         "**LV**": "3",
         "tags": [
-            "horror",
-            "monstrosity"
+            "monstrosity",
+            "horror"
         ],
         "abilities": {
             "**Song**": "Enemies who can hear within double near DC 12 CHA or dazed and drawn to harpy for 1d4 rounds. Immune for 1 day if passed check."
@@ -299,9 +303,8 @@
         "**AL**": "L",
         "**LV**": "3",
         "tags": [
-            "animal",
-            "horror",
-            "monstrosity"
+            "humanoid",
+            "horror"
         ],
         "abilities": {
             "**Oath**": "3/day, ADV on a roll made in service of knight's order."
@@ -367,7 +370,6 @@
         "**AL**": "N",
         "**LV**": "3",
         "tags": [
-            "humanoid",
             "plant"
         ],
         "abilities": {
@@ -411,7 +413,7 @@
         "**AL**": "N",
         "**LV**": "3",
         "tags": [
-            "celestial"
+            "monstrosity"
         ],
         "abilities": {},
         "diplomacy": "N"
@@ -440,7 +442,10 @@
             "**Savage**": "ADV on attacks against creatures below half their HP."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true, "bound": true}
+        "waterHabitat": {
+            "eligible": true,
+            "bound": true
+        }
     },
     {
         "Monster Name": "Scarab, Swarm",
@@ -487,7 +492,9 @@
             "**Scream**": "Creatures who hear in double near DC 12 CHA or paralyzed for 1d4 rounds."
         },
         "diplomacy": "N",
-        "waterHabitat": {"averse": true}
+        "waterHabitat": {
+            "averse": true
+        }
     },
     {
         "Monster Name": "Scorpion, Giant",
@@ -528,8 +535,8 @@
         "**AL**": "C",
         "**LV**": "3",
         "tags": [
+            "undead",
             "horror",
-            "plant",
             "underdark"
         ],
         "abilities": {
@@ -556,7 +563,10 @@
         ],
         "abilities": {},
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true, "bound": true}
+        "waterHabitat": {
+            "eligible": true,
+            "bound": true
+        }
     },
     {
         "Monster Name": "Smilodon",
@@ -617,6 +627,8 @@
         "**AL**": "C",
         "**LV**": "3",
         "tags": [
+            "aberration",
+            "outsider",
             "horror",
             "underdark"
         ],
@@ -668,8 +680,8 @@
         "**AL**": "C",
         "**LV**": "3",
         "tags": [
-            "horror",
-            "outsider"
+            "humanoid",
+            "horror"
         ],
         "abilities": {},
         "diplomacy": "Y"
@@ -689,8 +701,8 @@
         "**AL**": "C",
         "**LV**": "3",
         "tags": [
+            "lycanthrope",
             "horror",
-            "undead",
             "underdark"
         ],
         "abilities": {
@@ -714,8 +726,8 @@
         "**AL**": "C",
         "**LV**": "3",
         "tags": [
-            "horror",
-            "undead"
+            "undead",
+            "horror"
         ],
         "abilities": {
             "**Greater Undead**": "Immune to morale checks. Only damaged by silver or magical sources.",

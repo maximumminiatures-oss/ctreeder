@@ -1,8 +1,8 @@
 # Orphan Guardians
 
-Catalog audit: October 21, 2026. Source: `S3_content/data/shadowdark-content.json`,
+Catalog audit: December 4, 2026. Source: `S3_content/data/shadowdark-content.json`,
 using its complete `monsters` array rather than a dungeon-level encounter subset.
-No monster files, canonical IDs, statistics, or gameplay names were changed.
+This audit follows the user-approved removal of non-PDF records and five excluded named NPCs; the guardian eligibility rule is unchanged.
 
 ## Eligibility
 
@@ -10,12 +10,12 @@ The only eligibility rule is a recorded Intelligence **modifier of 0 or higher**
 (`I > -1`). Alignment, creature category, dungeon level, and apparent suitability
 as a guardian do not add restrictions.
 
-- Total catalog records: **557**.
-- Eligible source records: **111**.
-- Records with negative Intelligence modifiers: **153**.
-- Records with missing or invalid Intelligence modifiers: **293**.
+- Total catalog records: **235**.
+- Eligible source records: **96**.
+- Records with negative Intelligence modifiers: **131**.
+- Records with missing or invalid Intelligence modifiers: **8**.
 - Unique eligible guardian types after display-name normalization: **95**.
-- Eligible repeated records removed from the pool: **16**.
+- Eligible repeated records removed from the pool: **1**.
 
 Missing, empty, or invalid Intelligence is not treated as zero. The helper reads
 `I`, the current encounter-table key `**I**`, or an explicit `intelligence`
@@ -30,8 +30,7 @@ modifier. It does not infer a modifier from an ability score or creature type.
 - `indefiniteArticle(name)`: `a` or `an`, including pronunciation exceptions.
 
 For each unique formatted type, the first eligible input record supplies the raw
-`sourceName` and numeric `intelligence`. This preserves the catalog's existing
-core-before-SRD ordering. All repeated eligible types in this audit agree on
+`sourceName` and numeric `intelligence`. This preserves the current catalog ordering; excluded non-PDF records cannot re-enter through guardian selection. All repeated eligible types in this audit agree on
 Intelligence; there are no conflicting modifiers to resolve.
 
 Example sentences:

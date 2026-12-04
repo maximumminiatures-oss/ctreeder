@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { ENERGY_PROTECTION, castEnergyProtection, resolveEnergyProtection, maintainEnergyProtection, syncEnergyProtection, energyProtectionPresentation } from './energy-protection.js';
 import { SPEAK_WITH_DEAD_KEY, castSpeakWithDead, resolveSpeakWithDead, speakWithDeadPresentation } from './speak-with-dead.js';
 import { TIER_THREE_MOBILITY_SPELLS, castTierThreeMobilitySpell, resolveTierThreeMobilitySpell, tierThreeMobilityPresentation } from './tier-three-mobility.js';
@@ -6,6 +7,7 @@ import { MAGIC_CIRCLE, castMagicCircle, resolveMagicCircle, maintainMagicCircle,
 
 export const TIER_THREE_UTILITY_SPELLS = new Set([ENERGY_PROTECTION, SPEAK_WITH_DEAD_KEY, ...TIER_THREE_MOBILITY_SPELLS, 'animate dead', MAGIC_CIRCLE]);
 export function castTierThreeUtility(state, caster, spell, options = {}) {
+  assertWizardSpellcasting(caster);
   if (spell === ENERGY_PROTECTION) return castEnergyProtection(state, caster, options);
   if (spell === SPEAK_WITH_DEAD_KEY) return castSpeakWithDead(state, caster, options);
   if (TIER_THREE_MOBILITY_SPELLS.has(spell)) return castTierThreeMobilitySpell(state, caster, spell, options);

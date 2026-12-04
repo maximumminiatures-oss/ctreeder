@@ -14,7 +14,8 @@
         "**AL**": "L",
         "**LV**": "9",
         "tags": [
-            "angel"
+            "celestial",
+            "outsider"
         ],
         "abilities": {
             "**Horn**": "All enemies in near DC 15 CHA or paralyzed 1d4 rounds."
@@ -36,7 +37,8 @@
         "**AL**": "L",
         "**LV**": "9",
         "tags": [
-            "animal"
+            "celestial",
+            "outsider"
         ],
         "abilities": {
             "**Change Shape**": "In place of attacks, transform into any similarly-sized creature.",
@@ -60,8 +62,8 @@
         "**AL**": "C",
         "**LV**": "9",
         "tags": [
-            "demon",
             "fiend",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -84,8 +86,8 @@
         "**AL**": "C",
         "**LV**": "9",
         "tags": [
-            "devil",
             "fiend",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -108,7 +110,8 @@
         "**AL**": "C",
         "**LV**": "9",
         "tags": [
-            "elemental"
+            "primordial",
+            "outsider"
         ],
         "abilities": {
             "**Impervious**": "Only damaged by magical sources. Fire immune.",
@@ -132,7 +135,7 @@
         "**AL**": "C",
         "**LV**": "9",
         "tags": [
-            "elemental"
+            "giant"
         ],
         "abilities": {
             "**Fireblood**": "Fire immune."
@@ -221,7 +224,8 @@
         "**AL**": "C",
         "**LV**": "9",
         "tags": [
-            "monstrosity"
+            "celestial",
+            "outsider"
         ],
         "abilities": {
             "**Poison**": "DC 15 CON or paralyzed 1d4 rounds.",
@@ -246,8 +250,8 @@
         "**AL**": "C",
         "**LV**": "9",
         "tags": [
-            "horror",
-            "outsider"
+            "undead",
+            "horror"
         ],
         "abilities": {
             "**Impervious**": "Immune to cold.",
@@ -270,7 +274,8 @@
         "**AL**": "L",
         "**LV**": "9",
         "tags": [
-            "monstrosity"
+            "celestial",
+            "outsider"
         ],
         "abilities": {
             "**Roar**": "In place of attacks, all creatures who can hear within far DC 18 CHA or paralyzed 1d4 rounds.",

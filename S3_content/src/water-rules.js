@@ -41,18 +41,11 @@ export function quenchImmersedEffects(state,creature,position=creature){
   for(const key of ['hellfire','burning','onFire'])if(creature.conditions?.[key]){
     delete creature.conditions[key];changed=true;
   }
-  const ongoing=effect=>effect&&/\b(?:fire|acid)\b/i.test(String(effect.damageType||effect.damageSource||''))&&
+  const ongoing=effect=>effect&&/\bfire\b/i.test(String(effect.damageType||effect.damageSource||''))&&
     Boolean(effect.ongoing||effect.perRound||effect.damagePerRound||effect.tickDamage);
   for(const property of ['spellEffects','effects'])if(Array.isArray(creature[property])){
     const before=creature[property].length;
     creature[property]=creature[property].filter(e=>!ongoing(e));changed||=before!==creature[property].length;
-  }
-  for(const caster of [...(state.characters||[]),...(state.entities||[])]){
-    const focus=caster.focusSpell;
-    if(focus?.spell==='acid arrow'&&focus.targetIds?.includes(creature.id)){
-      focus.targetIds=focus.targetIds.filter(id=>id!==creature.id);changed=true;
-      if(!focus.targetIds.length&&!caster.pendingSpell)caster.focusSpell=null;
-    }
   }
   return changed;
 }

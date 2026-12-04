@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier } from './characters.js';
 import { rollCheck } from './interactions.js';
 import { castingBonus } from './spell-effects.js';
@@ -41,6 +42,7 @@ export function wizardSpellCheck(state, caster, spell, { advantage = false, disa
 }
 
 export function castWizardTierOne(state, caster, spell, options = {}) {
+  assertWizardSpellcasting(caster);
   if (!WIZARD_TIER_ONE.has(spell)) throw new Error('Unknown implemented wizard spell.');
   if (caster.pendingSpell && spell !== 'feather fall') throw new Error('Resolve the pending spell first.');
   if ((caster.failedSpellKeys || []).includes(spell)) throw new Error('This spell is unavailable until recovery.');

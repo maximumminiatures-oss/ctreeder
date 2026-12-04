@@ -21,7 +21,9 @@
             "**Corrosive**": "Wood or metal that touches the ooze dissolves on a d6 roll of 1-3."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Cave Brute",
@@ -63,6 +65,7 @@
         "**LV**": "6",
         "tags": [
             "aberration",
+            "outsider",
             "underdark"
         ],
         "abilities": {
@@ -86,7 +89,8 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
-            "devil",
+            "fiend",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -111,8 +115,8 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
-            "elf",
-            "monstrosity"
+            "monstrosity",
+            "elf"
         ],
         "abilities": {
             "**Poison**": "DC 15 CON or paralyzed 1d4 rounds.",
@@ -135,8 +139,8 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
-            "elf",
-            "humanoid"
+            "humanoid",
+            "elf"
         ],
         "abilities": {
             "**Poison**": "DC 15 CON or paralyzed 1d4 rounds.",
@@ -161,7 +165,8 @@
         "**AL**": "N",
         "**LV**": "6",
         "tags": [
-            "elemental"
+            "primordial",
+            "outsider"
         ],
         "abilities": {
             "**Impervious**": "Only damaged by magical sources.",
@@ -184,7 +189,8 @@
         "**AL**": "N",
         "**LV**": "6",
         "tags": [
-            "elemental"
+            "primordial",
+            "outsider"
         ],
         "abilities": {
             "**Impervious**": "Only damaged by magical sources.",
@@ -207,7 +213,8 @@
         "**AL**": "N",
         "**LV**": "6",
         "tags": [
-            "elemental"
+            "primordial",
+            "outsider"
         ],
         "abilities": {
             "**Impervious**": "Only damaged by magical sources. Fire immune.",
@@ -230,14 +237,18 @@
         "**AL**": "N",
         "**LV**": "6",
         "tags": [
-            "elemental"
+            "primordial",
+            "outsider"
         ],
         "abilities": {
             "**Impervious**": "Only damaged by magical sources.",
             "**Whirlpool**": "All within close DC 15 STR or immobilized inside water elemental (treat as underwater). DC 15 STR on turn to escape. Elementals are semi-humanoid beings of pure energy that speak rudimentary Primordial. Earth and air are anathema to each other, as are fire and water. Lesser elementals are LV 6 and their slam deals 2 dice of damage. Greater elementals are LV 9 and their slam deals 3 dice of damage."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true, "prefersWater": true}
+        "waterHabitat": {
+            "eligible": true,
+            "prefersWater": true
+        }
     },
     {
         "Monster Name": "Ghost",
@@ -254,8 +265,8 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
-            "horror",
-            "undead"
+            "undead",
+            "horror"
         ],
         "abilities": {
             "**Greater Undead**": "Immune to morale checks. Only damaged by silver or magical sources.",
@@ -281,6 +292,8 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
+            "fey",
+            "outsider",
             "hag",
             "horror"
         ],
@@ -289,7 +302,10 @@
             "**Terrify**": "A creature who first sees her true form DC 15 CHA or DISADV on attacks 1d4 rounds."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true, "prefersWater": true}
+        "waterHabitat": {
+            "eligible": true,
+            "prefersWater": true
+        }
     },
     {
         "Monster Name": "Hag, Weald",
@@ -306,6 +322,8 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
+            "fey",
+            "outsider",
             "hag",
             "horror"
         ],
@@ -330,7 +348,8 @@
         "**AL**": "N",
         "**LV**": "6",
         "tags": [
-            "elemental",
+            "primordial",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -381,7 +400,7 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
-            "animal"
+            "monstrosity"
         ],
         "abilities": {
             "**Spikes**": "Manticores have 4d6 tail spikes. They regrow each day."
@@ -403,7 +422,6 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
-            "monstrosity",
             "undead"
         ],
         "abilities": {
@@ -427,6 +445,7 @@
         "**LV**": "6",
         "tags": [
             "fiend",
+            "outsider",
             "horror"
         ],
         "abilities": {
@@ -477,7 +496,6 @@
         "**AL**": "N",
         "**LV**": "6",
         "tags": [
-            "animal",
             "monstrosity"
         ],
         "abilities": {
@@ -500,14 +518,16 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
-            "outsider"
+            "ooze"
         ],
         "abilities": {
             "**Impervious**": "Only harmed by fire.",
             "**Dissolve**": "One random piece of non-magical gear the target carries is destroyed."
         },
         "diplomacy": "N",
-        "waterHabitat": {"eligible": true}
+        "waterHabitat": {
+            "eligible": true
+        }
     },
     {
         "Monster Name": "Rat, Swarm",
@@ -557,6 +577,7 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
+            "humanoid",
             "horror"
         ],
         "abilities": {
@@ -605,6 +626,7 @@
         "**AL**": "C",
         "**LV**": "6",
         "tags": [
+            "humanoid",
             "horror"
         ],
         "abilities": {

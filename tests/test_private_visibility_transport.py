@@ -89,3 +89,16 @@ def test_host_creation_preserves_exact_memory_without_public_fog_leak(clients, m
     joined=join(guest,response.json)
     assert 'explorationMemory' not in joined['viewer_visibility']
     assert 'explorationMemory' not in joined['state_json']['visibility']
+
+
+def test_cold_replay_receipt_survives_private_transport_without_changing_coverage():
+    value=large_visibility()
+    receipt={'version':1,'polygonEncoding':'float64-le-base64','observations':[['',['AAAA'],None,False,True]],'cells':[],'definitions':[]}
+    value['explorationMemory']['replay']=receipt
+    restored=validate_viewer_visibility(pack_private_visibility(value),dungeon())
+    assert restored['explorationMemory']==value['explorationMemory']
+    oversized=deepcopy(value);oversized['explorationMemory']['replay']={'version':1,'observations':[],'padding':['x'*8000]*67}
+    # The optional computation cache may be omitted; exact terrain never may.
+    result=validate_viewer_visibility(pack_private_visibility(oversized),dungeon())
+    assert 'replay' not in result['explorationMemory']
+    assert result['explorationMemory']['routes']==value['explorationMemory']['routes']

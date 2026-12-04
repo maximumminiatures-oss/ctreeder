@@ -6,7 +6,7 @@ import {syncTreasureGearUnitValue,createTreasureDetails,printedEquipmentUnitValu
 import {placeMagicTreasure,magicPotion} from '../../S3_content/src/magic-items.js';
 import {SeededRng} from '../../S3_content/src/rng.js';
 import {collectLoot} from '../../S3_content/src/interactions.js';
-import {normalizeCharacterState,getCharacterCoinBagSlots} from '../../S3_content/src/characters.js';
+import {normalizeCharacterState,getCharacterCoinBagSlots,extractShadowdarkCharacters} from '../../S3_content/src/characters.js';
 import {serializeDungeonState,hydrateDungeonState} from '../../S3_content/src/persistence.js';
 const root=new URL('../../S3_content/',import.meta.url),dom=new JSDOM(await readFile(new URL('index.html',root),'utf8'),{url:'http://localhost/site/'});
 Object.assign(globalThis,{window:dom.window,document:dom.window.document,Image:dom.window.Image,__SD_SERVER_RUNTIME__:true});
@@ -77,11 +77,11 @@ test('budget redistribution protects printed gear and magic, retaining copper po
  const s=scene();const ordinary=pile(2000,18),magic={id:'magic',type:'treasure',value:100,gearItem:magicPotion('healing-2')};
  const copper={id:'coins',type:'treasure',kind:'coin-cache',name:'c.p. pouch',value:1900,coinBreakdown:{gold:0,silver:0,copper:190000}};
  s.entities=[ordinary,magic,copper];const before=structuredClone(magic);
- assert.equal(rebalancePrintedTreasure(s,4000),0);
+ assert.equal(rebalancePrintedTreasure(s,4000),1999.1);
  assert.equal(ordinary.value,.9);assert.deepEqual(magic,before);
- assert.equal(copper.coinBreakdown.gold,0);assert.equal(copper.coinBreakdown.silver,0);assert.equal(copper.coinBreakdown.copper,389910);
- assert.equal(copper.description,'Coins: 0 gp, 0 sp, 389910 cp.');
- assert.equal(s.generation.treasureActualGp,4000);
+ assert.equal(copper.coinBreakdown.gold,0);assert.equal(copper.coinBreakdown.silver,0);assert.equal(copper.coinBreakdown.copper,190000);
+ assert.equal(copper.description,undefined,'existing coin metadata is left unchanged');
+ assert.equal(s.generation.treasureActualGp,2000.9);
 });
 
 
@@ -100,4 +100,41 @@ test('stealing a physical copper pouch adds copper to the wallet or leaves the w
   const dropped=result.state_json.entities.find(e=>e.type==='treasure'&&e.coinBreakdown?.copper===700&&!e.collected);
   if(full){assert.ok(dropped);assert.equal(dropped.coinBreakdown.gold,0);assert.equal(dropped.value,7);}else assert.equal(dropped,undefined);
  }
+});
+
+
+test('imported torches use five silver per unit through save, single-unit drop, pickup and sale',async()=>{
+ for(const quantity of [1,4]){
+  const s=scene(),original={...s.characters[0],gear:[{instanceId:'imported-torches',name:'Torch',type:'sundry',quantity,totalUnits:quantity,slots:quantity,cost:quantity*5,currency:'sp',value:20,lit:false,equipped:false}]};
+  Object.assign(s.characters[1],{lightSource:'torch',lightRadius:6,gear:[{name:'Torch',quantity:1,slots:1,lit:true,equipped:true}]});
+  const untouched=structuredClone(original);
+  const [imported]=extractShadowdarkCharacters(JSON.stringify(original));s.characters[0]=imported;normalizeCharacterState(s);
+  assert.deepEqual(original,untouched,'parsing must not mutate the export');
+  const torch=s.characters[0].gear[0];
+  assert.equal(torch.cost,5);assert.equal(torch.currency,'sp');assert.equal(torch.costGp,.5);assert.equal(torch.value,.5);
+  assert.equal(torch.totalUnits,quantity);assert.equal(torch.slots,quantity);assert.equal(torch.instanceId,'imported-torches');
+  assert.deepEqual(s.characters[0].raw.gear,s.characters[0].gear);
+  let saved=serializeDungeonState(hydrateDungeonState(JSON.parse(JSON.stringify(serializeDungeonState(s)))));
+  assert.equal(saved.characters[0].gear[0].costGp,.5);assert.equal(saved.characters[0].gear[0].value,.5);
+  let result=await executeGameCommand(saved,{type:'drop_gear',character_id:'hero-0',gear_index:0});
+  const dropped=result.state_json.entities.find(e=>e.subtype==='dropped-equipment'&&!e.collected);
+  assert.equal(dropped.gearItem.totalUnits,1);assert.equal(dropped.gearItem.value,.5);
+  result=await executeGameCommand(result.state_json,{type:'pickup',character_id:'hero-0',entity_id:dropped.id});
+  const owner=result.state_json.characters[0],items=owner.gear.map((item,index)=>({index,name:item.name}));
+  assert.equal(owner.gear.reduce((n,item)=>n+item.totalUnits,0),quantity);
+  result=await executeGameCommand(result.state_json,{type:'sell_treasure',character_id:'hero-0',items,coins:{}});
+  assert.equal(assetCopper(result.state_json),quantity*50);
+  assert.equal(result.state_json.characters[0].copper,700);
+  assert.equal(getCharacterCoinBagSlots(result.state_json.characters[0]),6);
+  assert.deepEqual(result.state_json.characters[0].stats,imported.stats);
+ }
+});
+
+test('torch correction preserves magical, authored, worthless and fire-damaged valuations and unrelated gear',()=>{
+ const special=[{name:'Torch',magic:{kind:'weapon',bonus:1},value:120},{name:'Torch',tags:['Magic Gear'],value:120},
+  {name:'Torch',treasureItem:true,value:40},{name:'Torch',worthlessLoot:true,value:0},
+  {name:'Torch',fireDamage:{response:'charred',originalName:'Torch'},value:.25},
+  {name:'Lantern',cost:20,currency:'gp',value:20}];
+ const s=scene();s.characters[0].gear=structuredClone(special);normalizeCharacterState(s);
+ assert.deepEqual(s.characters[0].gear,special);
 });

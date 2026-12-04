@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier, setCharacterHp } from './characters.js';
 import { rollCheck } from './interactions.js';
 import { castingBonus } from './spell-effects.js';
@@ -31,6 +32,7 @@ const alive = creature => creature && !creature.dead && !creature.slain && !crea
 const clearLine = (state, from, to) => hasLineOfSightFrom(state, from.x, from.y, to.x, to.y, { source: from, target: to });
 
 export function castTierThreeSpell(state, caster, spell, options = {}) {
+  assertWizardSpellcasting(caster);
   spell = String(spell || '').trim().toLowerCase();
   if (!TIER_THREE_SPELLS.has(spell)) throw new Error('Unknown tier-three spell.');
   if (caster.pendingSpell) throw new Error('Finish the pending spell first.');

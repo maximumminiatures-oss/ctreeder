@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier } from './characters.js';
 import { rollCheck } from './interactions.js';
 import { castingBonus, canTouchCharacter } from './spell-effects.js';
@@ -8,6 +9,7 @@ import { makeInvisible } from './concealment.js';
 export const INVISIBILITY_CRITICAL_CHOICES = [['duration','20 Rounds'],['range','10-Foot Range'],['targets','Two Creatures']];
 
 export function castInvisibility(state,caster,{advantage=false,disadvantage=false,checkRoll=rollCheck}={}) {
+  assertWizardSpellcasting(caster);
   if(caster.pendingSpell) throw new Error('Resolve the pending spell first.');
   if((caster.failedSpellKeys||[]).includes('invisibility'))throw new Error('Invisibility is unavailable until recovery.');
   const modifier=abilityScoreModifier(caster.stats?.INT)+castingBonus(caster,'wizard');

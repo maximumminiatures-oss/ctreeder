@@ -1,3 +1,4 @@
+import {assertWizardSpellcasting} from './spell-conditions.js';
 import { abilityScoreModifier } from './characters.js';
 import { canMoveBetweenTiles, rollCheck } from './interactions.js';
 import { castingBonus } from './spell-effects.js';
@@ -49,6 +50,7 @@ function applyMobility(state, caster, pending) {
 }
 
 export function castTierThreeMobilitySpell(state, caster, spell, options = {}) {
+  assertWizardSpellcasting(caster);
   spell = String(spell || '').trim().toLowerCase();
   if (!TIER_THREE_MOBILITY_SPELLS.has(spell)) throw new Error('Unknown tier-three mobility spell.');
   if (caster.pendingSpell) throw new Error('Finish the pending spell first.');

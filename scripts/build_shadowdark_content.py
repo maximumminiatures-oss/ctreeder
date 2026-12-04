@@ -195,7 +195,21 @@ def normalize_gear(item: dict[str, Any], kind: str) -> dict[str, Any]:
 
 def build_snapshot() -> dict[str, Any]:
     stat_lookup = load_monster_stat_lookup()
-    monsters = [normalize_monster(item, stat_lookup) for item in fetch_all_details("monster")]
+    taxonomy = json.loads((MONSTER_TABLES_DIR / "data" / "creature-taxonomy.json").read_text(encoding="utf-8"))
+    def taxonomy_key(name):
+        normalize = lambda value: " ".join(sorted(re.findall(r"[a-z0-9]+", re.sub(r"\bthe\s+", "", value.lower()).replace("'", ""))))
+        aliases = {normalize(a): normalize(b) for a, b in taxonomy["aliases"].items()}
+        value = normalize(name)
+        return aliases.get(value, value)
+    monsters = []
+    for item in fetch_all_details("monster"):
+        monster = normalize_monster(item, stat_lookup)
+        definition = taxonomy["creatures"].get(taxonomy_key(monster["name"]))
+        if not definition or monster.get("source") == ["srd5e"]:
+            continue
+        category = definition["category"]
+        monster["tags"] = [category] + (["outsider"] if category in taxonomy["outsiderCategories"] else [])
+        monsters.append(monster)
     loot = {
         "gear": [normalize_gear(item, "gear") for item in fetch_all_details("gear")],
         "armor": [normalize_gear(item, "armor") for item in fetch_all_details("armor")],

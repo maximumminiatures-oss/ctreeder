@@ -1,3 +1,4 @@
+import {createCombatFeedback} from '../../S3_content/src/combat-feedback.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -15,7 +16,7 @@ function history(entries = [], characters = [actor], entities = []) {
   const dom = new JSDOM('<button id="toggle"></button><ol hidden id="history"></ol>', { url: 'http://localhost/' });
   const state = { characters, entities, rollHistory: entries, luckEvents: [{ id: 'unchanged-luck', context: { damage: 7 } }] };
   const context = vm.createContext({ SERVER_RUNTIME: false, document: dom.window.document, window: dom.window,
-    state, diceHistory: entries, rollTextSegments, checkHistoryPresentation, historyMonsterColor,
+    state, crypto:globalThis.crypto, createCombatFeedback, isCombatActive:()=>false, multiplayerSession:{}, diceHistory: entries, rollTextSegments, checkHistoryPresentation, historyMonsterColor,
     ui: { diceHistory: dom.window.document.querySelector('#history'), diceHistoryToggle: dom.window.document.querySelector('#toggle') },
     canReadFeedback: (_state, entry) => !entry.privateCharacterId || entry.privateCharacterId === actor.id,
     getCharacterColorValue: character => character.color || '#be2d2d'

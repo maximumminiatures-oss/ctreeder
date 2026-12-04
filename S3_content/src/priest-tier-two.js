@@ -8,10 +8,11 @@ import { grantLuckToken } from './luck.js';
 import { isFloatingDisc } from './floating-disc.js';
 import { isSleeping, wakeCreature } from './conditions.js';
 import { isMonsterCurrentlyVisible, isFeatureCurrentlyVisible } from './monster-perception.js';
-import { normalizeLanguages, automaticMonsterLanguages, isTelepathicMonster } from './monster-languages.js';
+import {canUnderstandCreature,canSpeakCreature,monsterSpeech, normalizeLanguages, automaticMonsterLanguages, isTelepathicMonster } from './monster-languages.js';
 import { normalizeSpellLookupKey } from './spells.js';
 import { blocksSpellTier, isRaving } from './arcane-effects.js';
 import { syncAreaSpellConditions } from './area-spells.js';
+import {elementalDamage} from './elemental-effects.js';
 
 export const PRIEST_TIER_TWO_SPELLS = new Set(['augury', 'bless', 'blind deafen', 'cleansing weapon', 'smite', 'zone of truth']);
 export const PRIEST_TIER_TWO_CHOICES = {
@@ -179,13 +180,7 @@ function hasLuck(target) {
   return target.raw?.luckToken === true || Number(target.raw?.luckTokens) > 0;
 }
 
-function sharedLanguage(caster, target) {
-  if (isTelepathicMonster(caster) || isTelepathicMonster(target)) return true;
-  const casterLanguages = normalizeLanguages(caster.languages ?? caster.raw?.languages).map(name => name.toLowerCase());
-  const targetLanguages = normalizeLanguages(target.languages ?? target.raw?.languages ?? target.companion?.source?.languages ??
-    automaticMonsterLanguages(target)).map(name => name.toLowerCase());
-  return casterLanguages.some(name => targetLanguages.includes(name));
-}
+function sharedLanguage(caster,target){return monsterSpeech(target)==='brains.'||canUnderstandCreature(target,caster);}
 
 function answerOutcome(answer, fallback) {
   if (typeof answer === 'string') return { answer, message: answer };
@@ -201,7 +196,7 @@ function askZoneQuestion(state, caster, selection, options) {
   validTarget(state, caster, { ...focus, usedTargetIds: [] }, target);
   const question = String(selection.question ?? selection.questionKey ?? '').trim();
   if (!question) throw new Error('Choose a question.');
-  const answer = options.answerQuestion?.(state, caster, target, question, focus);
+  const answer = monsterSpeech(target)==='brains.'?'brains.':!canSpeakCreature(target)?{message:target.name+' cannot speak.',answer:null}:options.answerQuestion?.(state,caster,target,question,focus);
   focus.questionAvailable = false; focus.questionOpen = false; focus.questionsAsked++;
   return { ...answerOutcome(answer, 'The target must answer truthfully.'), targetId: target.id, question, questionsAsked: focus.questionsAsked,
     events: [{ type: 'truth-question', casterId: caster.id, targetId: target.id, question, answered: answer != null }] };
@@ -209,16 +204,18 @@ function askZoneQuestion(state, caster, selection, options) {
 
 function smiteDamage(state, caster, target, pending, options) {
   const rolls = Array.from({ length: pending.diceCount }, () => die(pending.diceSides, options.rng));
-  const damage = rolls.reduce((total, roll) => total + roll, 0), before = Number(target.hp);
-  const context = { state, caster, spell: 'smite', damageType: 'radiant', damageSource: 'radiant', rolls, diceCount: pending.diceCount, diceSides: pending.diceSides };
-  if ((state.characters || []).includes(target)) setCharacterHp(target, before - damage, { state, sourceId: caster.id, damageSource: 'radiant' });
+  const rawDamage = rolls.reduce((total, roll) => total + roll, 0), before = Number(target.hp);
+  const damageType=/^(?:c|chaotic)$/i.test(caster.alignment||'')?'necrotic':'radiant';
+  const damage=elementalDamage(target,rawDamage,{damageType},state).total;
+  const context = { state, caster, spell: 'smite', damageType, damageSource: damageType, rolls, diceCount: pending.diceCount, diceSides: pending.diceSides };
+  if ((state.characters || []).includes(target)) setCharacterHp(target, before - damage, { state, sourceId: caster.id });
   else { target.hp = Math.max(0, before - damage); wakeCreature(target, state); }
   options.onDamage?.(target, damage, context);
   let defeatHandled = Boolean(target.defeated);
   if (target.hp <= 0 && !defeatHandled && options.onDefeat) { options.onDefeat(target, context); defeatHandled = true; }
-  return { targetId: target.id, damage, hpLost: before - target.hp, rolls, damageType: 'radiant', diceCount: pending.diceCount,
+  return { targetId: target.id, damage, hpLost: before - target.hp, rolls, damageType, diceCount: pending.diceCount,
     diceSides: pending.diceSides, damageApplied: true, defeated: target.hp <= 0, defeatHandled,
-    message: `${target.name} takes ${damage} radiant damage.` };
+    message: `${target.name} takes ${damage} ${damageType} damage.` };
 }
 
 export function resolvePriestTierTwoSpell(state, caster, selection = {}, options = {}) {
