@@ -30,3 +30,9 @@ unused-assets/
 
 # Authored art masters are not runtime/deployment assets.
 **/*.clip
+
+# Private compressed deployment history is never source or public artwork.
+rollback-archives/
+**/rollback-archives/
+*.docker.tar.gz
+*.docker.tar.zst

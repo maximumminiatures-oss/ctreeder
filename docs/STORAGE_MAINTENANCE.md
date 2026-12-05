@@ -5,6 +5,39 @@ ShadowSpawner, native nginx, the app/importer containers, PostgreSQL and Redis.
 GitHub contains the source; it is not the live server. A source push does not
 free server disk space or publish a frozen frontend release.
 
+## Current retention policy - December 4, 2026
+
+This user-approved policy supersedes the older keep-all/two-rollback recommendations
+below. Keep running service images plus ONE latest verified relevant application
+rollback on the server. Portfolio-only releases do not need an app rebuild and do
+not advance the application rollback generation. Current retained predecessor:
+`07c1a20974d6886e0c22948f137ba7b7fc5ac90f8dfa4c9e78a75797d0281ff9`
+(the November 30 app, tagged pre-publish-20261204T220823Z).
+
+On every publication, compress rollback images and save them OFF the Droplet before
+removing obsolete local copies. Default private local destination:
+`C:/SD_game/ShadowSpawner/rollback-archives`, outside the Git checkout/build context.
+Restrict its permissions to the owner and SYSTEM. Use a private GHCR package only
+after checking historical image contents; never put archives in public Git/Releases.
+
+`python scripts/archive_host_images.py --host root@157.230.143.58 --output <private-local-directory> --keep <full-retained-image-id>`
+
+The helper inventories inactive historical app images (including untagged builds),
+streams a gzip Docker-save archive directly to the destination, and checks content
+hashes, tags and image identities. It performs NO deletion. Keep its JSON inventory
+and verification receipt beside the archive. Check that a Docker load restores the
+expected identity; use an independent engine when available. Do not create large
+intermediate archives on the nearly full Droplet. Compression ratios vary; verify
+actual output rather than assuming the listed logical sizes are reclaimable bytes.
+
+After the new site passes live checks and archives are verified, remove only the
+explicit inventoried obsolete images, checking current container references again.
+An obsolete stopped migration container may be removed only after confirming its
+successful exit, archiving its image, and preserving all volumes. Keep the current
+app/importer/Postgres/Redis images and latest relevant app rollback. Record exact
+archive paths, SHA-256 checksums, restore results, removed/retained IDs and free space.
+Keep database/config backups separately: Docker images do not contain live volumes.
+
 ## Every deployment
 
 1. Record `df -h /`, `docker system df`, running container IDs, image tags and
@@ -64,12 +97,12 @@ Ordinary Git rejects files over 100 MiB and is not designed for large SQL files.
 [GitHub's repository guidance](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github).
 
 Recommended next storage architecture: build reviewed new images in CI, publish
-them to private GHCR, pin deployed digests, and keep the running image plus two
-verified rollback generations on the Droplet. Retain older generations off-host
+them to private GHCR and pin deployed digests. The December 4 policy above now
+requires the running service images plus ONE verified application rollback on the Droplet. Retain older generations off-host
 only after an image-content audit and a pull/restore check. Use client-encrypted
 private R2 or B2 objects for database/configuration backups, verify restoration,
 and define retention before removing local copies. These are recommendations;
 this change creates no accounts, subscriptions, registry uploads or new cloud
-credentials. Preserve all currently tagged rollback images until that migration
-is explicitly configured and verified. Avoid moving the live PostgreSQL data
+credentials. Preserve an obsolete rollback until its compressed off-host archive is verified
+and its removal is recorded under the December 4 retention policy. Avoid moving the live PostgreSQL data
 directory to object storage; object storage holds backup files, not live volumes.

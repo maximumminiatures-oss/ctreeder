@@ -174,7 +174,6 @@ img {
 .site-header nav a,
 .site-footer a,
 .project-links a,
-.resume-link,
 .button {
   color: var(--ink);
   text-decoration: none;
@@ -187,8 +186,7 @@ img {
 
 .site-header nav a:hover,
 .site-footer a:hover,
-.project-links a:hover,
-.resume-link:hover {
+.project-links a:hover {
   color: var(--accent);
 }
 
@@ -223,7 +221,7 @@ p {
 }
 
 .hero h1 {
-  margin-bottom: 4px;
+  margin-bottom: 24px;
   font-size: clamp(54px, 11vw, 130px);
   line-height: 0.88;
   letter-spacing: 0;
@@ -235,11 +233,19 @@ p {
   font-size: clamp(17px, 2vw, 22px);
 }
 
-.resume-link {
-  display: inline-block;
-  margin-bottom: 24px;
-  color: var(--gold);
-  font-size: 17px;
+.hero-booking-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+}
+
+.hero-booking-actions > .button:first-child {
+  white-space: normal;
+}
+
+.hero-booking-actions > .button:last-child {
+  flex-shrink: 0;
 }
 
 .button {
@@ -256,7 +262,9 @@ p {
   white-space: nowrap;
 }
 
-.button-primary {
+.button-primary,
+.button:hover,
+.button:focus-visible {
   border-color: transparent;
   background: var(--accent);
   color: #071013;

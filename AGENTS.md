@@ -549,3 +549,25 @@ The user's clarifications supersede earlier interpretations. Ask before resolvin
 ## Camp cooking — December 4, 2026
 Cooking is flavor only: preserve ration costs, supplies, rest benefits and conditions. Choose a random resting character once when supplies are consumed after all multiplayer consents. Store the cook, two independent WIS rolls and narrative in rest.cooking; preserve them through save/load and interrupted-rest resumption. Halflings roll both checks at advantage and use their special meal-type table; Dwarf, Orc, Half-Orc and Goblin roll both at disadvantage. Other ancestries roll normally.
 Confirmed meal totals: <=5, 6-9, 10-14, 15-17, >=18. The 15-17 tier has equal odds of 2-4 distinct dishes from the preceding table or one rich dish; >=18 gives 2-4 distinct rich dishes. Result totals: <=5 random failure sentence, 6-12 filling/good, 13-17 delicious, >=18 exquisite. Use the supplied tables in data/camp-meals.json; regenerate the browser copy with scripts/build-camp-cooking.mjs. Reveal cook immediately on first display for each client, meal after one second, result after another second (network/setup delay must not shorten these visible intervals); these text-only reveals must not redraw the dungeon or reroll on render.
+
+
+## Rollback retention - December 4, 2026 (supersedes older keep-all guidance)
+The user requires compressed off-server rollback storage as part of publishing.
+Keep the running service images and ONE most recent verified, relevant application
+rollback image on the Droplet. A portfolio-only update does not create a new app
+image or justify replacing that known-good rollback with the current app image.
+Before removing an older image, save it with `docker image save` and gzip/zstd to
+private local storage outside the repository, or an inspected PRIVATE GHCR package.
+The configured local destination is `C:/SD_game/ShadowSpawner/rollback-archives`.
+Use scripts/archive_host_images.py to stream compressed archives directly there,
+record IDs/tags and hashes, and verify archive content. Test a load/restore using
+an independent engine when available, or a bounded representative archive on the
+host; retain the known-good rollback until verification completes. Never fill the
+Droplet with temporary archives. Do not upload unreviewed historical image contents,
+credentials, database dumps or saves to a public repository or public release.
+Remove only explicitly inventoried obsolete image IDs/tags after successful live
+checks and verified archival; protect all running services, volumes, account data,
+private backups and immutable frontend releases. No broad image/system/volume prune.
+Record archive paths/checksums, restore checks, kept/deleted image IDs, and before/
+after free space. Future agents must follow docs/STORAGE_MAINTENANCE.md for every
+publication; a source push alone neither publishes the site nor cleans the server.
