@@ -17,7 +17,7 @@ def remote(host, command):
 
 def inventory(host, keep):
     # Inspect in memory; never persist Config.Env, credentials or container configuration.
-    images = json.loads(remote(host, 'docker image inspect $(docker image ls -q --no-trunc | sort -u)'))
+    images = json.loads(remote(host, 'docker image inspect $(docker image ls -aq --no-trunc | sort -u)'))
     refs = []
     command = "docker container inspect --format '{{.Name}}|{{.Image}}|{{.State.Status}}|{{.Id}}' $(docker ps -aq)"
     for line in remote(host, command).splitlines():
