@@ -38,6 +38,13 @@ app/importer/Postgres/Redis images and latest relevant app rollback. Record exac
 archive paths, SHA-256 checksums, restore results, removed/retained IDs and free space.
 Keep database/config backups separately: Docker images do not contain live volumes.
 
+The user authorized a ONE-TIME December 4 deletion of all older rollback generations.
+For that cleanup, save/verify the retained November 30 image locally and remove the
+older 20 generations after publishing. The abandoned full-history transfer is not a
+backup. This exception is limited to that recorded inventory, not future deletions.
+On future publications, `--only-keep` archives the newly retained rollback; verify
+that the older generation already has a valid off-host receipt before removing it.
+
 ## Every deployment
 
 1. Record `df -h /`, `docker system df`, running container IDs, image tags and

@@ -44,6 +44,7 @@ def verify(archive, manifest):
     blobs = set()
     documents = {}
     total = 0
+    content_bytes = 0
     files = set()
     with gzip.open(archive, 'rb') as uncompressed:
         with tarfile.open(fileobj=uncompressed, mode='r|') as bundle:
@@ -72,6 +73,7 @@ def verify(archive, manifest):
                     except (ValueError, UnicodeDecodeError):
                         pass
                 total += 1
+                content_bytes += member.size
         # Read the gzip trailer too, validating its checksum and stream completion.
         while uncompressed.read(4 * 1024 * 1024):
             pass
@@ -99,7 +101,7 @@ def verify(archive, manifest):
     if not expected_tags <= tags:
         raise ValueError('Archive is missing selected image tags.')
     return dict(archive=str(archive.resolve()), sha256=digest.hexdigest(), bytes=archive.stat().st_size,
-                images=len(expected), tags=len(expected_tags), checked_files=total, content_verified=True,
+                images=len(expected), tags=len(expected_tags), checked_files=total, content_bytes=content_bytes, content_verified=True,
                 verified_at=datetime.now(timezone.utc).isoformat())
 
 
@@ -109,6 +111,7 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--keep')
     parser.add_argument('--verify', type=Path)
+    parser.add_argument('--only-keep', action='store_true', help='Archive only the retained rollback; inventory still records the prior generations.')
     args = parser.parse_args()
     if args.verify:
         manifest = json.loads(args.verify.with_suffix('.inventory.json').read_text())
@@ -120,6 +123,9 @@ def main():
         parser.error('--host, --output and --keep are required for archival.')
     args.output.mkdir(parents=True, exist_ok=True)
     manifest = inventory(args.host, args.keep)
+    if args.only_keep:
+        manifest['prior_inventory'] = manifest['images']
+        manifest['images'] = [image for image in manifest['images'] if image['Id'] == manifest['keep']]
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     archive = args.output / ('images-' + stamp + '.docker.tar.gz')
     archive.with_suffix('.inventory.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')

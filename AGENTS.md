@@ -571,3 +571,11 @@ private backups and immutable frontend releases. No broad image/system/volume pr
 Record archive paths/checksums, restore checks, kept/deleted image IDs, and before/
 after free space. Future agents must follow docs/STORAGE_MAINTENANCE.md for every
 publication; a source push alone neither publishes the site nor cleans the server.
+
+For the ONE-TIME December 4 cleanup the user explicitly requested deletion of all
+older rollback generations: archive and retain the November 30 rollback; the older
+20 historical generations may be removed without completing the abandoned full-
+history transfer. Record their exact IDs. This exception does not authorize future
+unarchived deletions. For subsequent deployments, use `--only-keep` to archive each
+new retained rollback and verify the receipts for the previous generation before
+removing its local copy.
