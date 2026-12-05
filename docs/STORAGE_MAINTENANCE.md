@@ -22,12 +22,16 @@ after checking historical image contents; never put archives in public Git/Relea
 
 `python scripts/archive_host_images.py --host root@157.230.143.58 --output <private-local-directory> --keep <full-retained-image-id>`
 
-The helper inventories inactive historical app images (including untagged builds),
+The helper inventories tagged inactive historical application images,
 streams a gzip Docker-save archive directly to the destination, and checks content
 hashes, tags and image identities. It performs NO deletion. Keep its JSON inventory
 and verification receipt beside the archive. Check that a Docker load restores the
 expected identity; use an independent engine when available. Do not create large
-intermediate archives on the nearly full Droplet. Compression ratios vary; verify
+intermediate archives on the nearly full Droplet. If direct streams are interrupted,
+use a size-capped temporary archive with a measured free-space reserve, resumable
+chunk downloads, and an exact remote/local hash comparison; delete that temporary
+file after verifying the local copy. Untagged platform manifests may be components
+of running images: never treat all hidden/untagged images as independent rollbacks. Compression ratios vary; verify
 actual output rather than assuming the listed logical sizes are reclaimable bytes.
 
 After the new site passes live checks and archives are verified, remove only the
